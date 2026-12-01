@@ -24,6 +24,7 @@ import (
 	"p11.local/compute/internal/market"
 	"p11.local/compute/internal/payments"
 	"p11.local/compute/internal/rental"
+	"p11.local/compute/internal/reputation"
 	"p11.local/compute/internal/routecontract"
 	"p11.local/compute/internal/seller"
 	"p11.local/compute/internal/trade"
@@ -61,6 +62,7 @@ type Config struct {
 	EndpointDirectory                *endpointregistry.Service
 	BlindTransfer                    *blindtransfer.Service
 	BlindExecution                   *blindtransfer.Execution
+	Reputation                       *reputation.Service
 }
 type Server struct {
 	c                          Config
@@ -76,6 +78,9 @@ type actor struct {
 }
 
 func New(c Config) (*Server, error) {
+	if c.Reputation != nil && (!c.Reputation.UsesDB(c.Sessions.DB) || !c.Reputation.UsesDB(c.Trade.DB)) {
+		return nil, fault.New(fault.Unavailable, "Reputation and original identity/trade must share one store")
+	}
 	if c.BlindExecution != nil && !c.BlindExecution.UsesTransfer(c.BlindTransfer) {
 		return nil, fault.New(fault.Unavailable, "E2E execution and original blind transport must share one service")
 	}

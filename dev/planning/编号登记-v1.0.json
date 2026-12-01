@@ -139,7 +139,14 @@
     "reserveOriginalBlindDelivery": "INT-135",
     "getOriginalBlindDelivery": "INT-136",
     "recordOriginalBlindReadReceipt": "INT-137",
-    "getOriginalBlindExecutionEvidence": "INT-138"
+    "getOriginalBlindExecutionEvidence": "INT-138",
+    "getOrderReviews": "INT-139",
+    "getTradeReview": "INT-140",
+    "getSellerReputation": "INT-141",
+    "createReviewAppeal": "INT-142",
+    "listReviewModerationQueue": "INT-143",
+    "decideReviewModeration": "INT-144",
+    "getReviewHistory": "INT-145"
   },
   "tables": {
     "acceptances": "DATA-001",
@@ -237,6 +244,10 @@
     "blind_delivery_intents": "DATA-093",
     "blind_delivery_receipts": "DATA-094",
     "blind_claim_receipts": "DATA-095",
-    "blind_claim_cursors": "DATA-096"
+    "blind_claim_cursors": "DATA-096",
+    "review_contexts": "DATA-097",
+    "review_decisions": "DATA-098",
+    "review_appeals": "DATA-099",
+    "review_appeal_outcomes": "DATA-100"
   }
 }

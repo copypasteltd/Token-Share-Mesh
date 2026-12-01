@@ -1,7 +1,7 @@
 {
   "version": "P11_CONTROL_HTTP_R026",
   "base_path": "/v1/p11",
-  "scope": "98 explicit original control/content/public-directory/E2E source HTTP registrations; includes historical read-only issuance recovery, not an execution grant. SOURCE_ONLY.",
+  "scope": "106 original control/content/E2E/reputation source HTTP registrations; subjective trade reviews never grant device/privacy/usage/payment authority. SOURCE_ONLY.",
   "operations": [
     {
       "operation_id": "createPaymentIntent",
@@ -687,6 +687,62 @@
       "method": "GET",
       "path": "/blind-calls/{call_id}/execution/evidence",
       "handler": "getOriginalBlindExecutionEvidence",
+      "anonymous": false
+    },
+    {
+      "operation_id": "createReview",
+      "method": "POST",
+      "path": "/orders/{order_id}/reviews",
+      "handler": "createReview",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getOrderReviews",
+      "method": "GET",
+      "path": "/orders/{order_id}/reviews",
+      "handler": "getOrderReviews",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getTradeReview",
+      "method": "GET",
+      "path": "/reviews/{review_id}",
+      "handler": "getTradeReview",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getSellerReputation",
+      "method": "GET",
+      "path": "/sellers/{seller_id}/reputation",
+      "handler": "getSellerReputation",
+      "anonymous": false
+    },
+    {
+      "operation_id": "createReviewAppeal",
+      "method": "POST",
+      "path": "/reviews/{review_id}/appeals",
+      "handler": "createReviewAppeal",
+      "anonymous": false
+    },
+    {
+      "operation_id": "listReviewModerationQueue",
+      "method": "GET",
+      "path": "/support/reviews",
+      "handler": "listReviewModerationQueue",
+      "anonymous": false
+    },
+    {
+      "operation_id": "decideReviewModeration",
+      "method": "POST",
+      "path": "/support/reviews/{review_id}/decisions",
+      "handler": "decideReviewModeration",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getReviewHistory",
+      "method": "GET",
+      "path": "/reviews/{review_id}/history",
+      "handler": "getReviewHistory",
       "anonymous": false
     }
   ]

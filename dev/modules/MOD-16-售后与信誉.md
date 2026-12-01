@@ -18,7 +18,7 @@ P11｜开发细则 v1.0｜MOD-16｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | 计划路径 | dev/src/internal/support |
 | 协作模块 | [MOD-01](MOD-01-身份授权.md)、[MOD-04](MOD-04-合同订单路由预算.md)、[MOD-13](MOD-13-文件媒体.md) |
 | 应用服务 | ReviewEligibility、DisputeService、AppealService |
-| 权威表 | reviews、disputes、appeals、evidence_grants |
+| 权威表 | reviews、disputes、appeals、evidence_grants、review_contexts、review_decisions、review_appeals、review_appeal_outcomes |
 | 适用约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-014](../docs/02-表格化需求约束.md#CON-014)、[CON-018](../docs/02-表格化需求约束.md#CON-018)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-039](../docs/02-表格化需求约束.md#CON-039)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-046](../docs/02-表格化需求约束.md#CON-046) |
 | 核心规范 | [14-前端路由状态与接口集成.md](../../docs/技术开发/14-前端路由状态与接口集成.md) |
 
@@ -31,6 +31,13 @@ P11｜开发细则 v1.0｜MOD-16｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | INT-027 | createReview | POST /orders/{order_id}/reviews | [DEV-50](../开发细则总表.md#DEV-50) | review:create | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
 | INT-036 | getDispute | GET /disputes/{dispute_id} | [DEV-49](../开发细则总表.md#DEV-49) | dispute:read | READ_PROJECTION / 见权威契约 |
 | INT-070 | recordDisputeDecision | POST /admin/disputes/{dispute_id}/decisions | [DEV-49](../开发细则总表.md#DEV-49) | admin:dispute | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-139 | getOrderReviews | GET /orders/{order_id}/reviews | [DEV-50](../开发细则总表.md#DEV-50) | review:read | READ_PROJECTION / 见权威契约 |
+| INT-140 | getTradeReview | GET /reviews/{review_id} | [DEV-50](../开发细则总表.md#DEV-50) | review:read | READ_PROJECTION / 见权威契约 |
+| INT-141 | getSellerReputation | GET /sellers/{seller_id}/reputation | [DEV-50](../开发细则总表.md#DEV-50) | market:read | READ_PROJECTION / 见权威契约 |
+| INT-142 | createReviewAppeal | POST /reviews/{review_id}/appeals | [DEV-50](../开发细则总表.md#DEV-50) | review:appeal | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-143 | listReviewModerationQueue | GET /support/reviews | [DEV-50](../开发细则总表.md#DEV-50) | review:moderate | READ_PROJECTION / 见权威契约 |
+| INT-144 | decideReviewModeration | POST /support/reviews/{review_id}/decisions | [DEV-50](../开发细则总表.md#DEV-50) | review:moderate | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-145 | getReviewHistory | GET /reviews/{review_id}/history | [DEV-50](../开发细则总表.md#DEV-50) | review:read | READ_PROJECTION / 见权威契约 |
 
 [完整控制面、数据表与需求追踪](../docs/04-接口数据与需求追踪.md)；请求/响应 Schema 和响应码沿用既有 OpenAPI。
 
@@ -79,7 +86,7 @@ NB-R1需求增量：NB-R042；[正反向验收及契约缺口](../../docs/需求
 | 实施目标 | 实现仅真实成交主体评价、关联/刷单信号和可申诉可解释限制。 |
 | 原完成证据 | 测试/关联/退款交易分开统计；不能购买删差评或把长期包当收益保底。 |
 | 门槛 | E13 |
-| 控制操作 | createReview |
+| 控制操作 | createReview、getOrderReviews、getTradeReview、getSellerReputation、createReviewAppeal、listReviewModerationQueue、decideReviewModeration、getReviewHistory |
 | 需求约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-014](../docs/02-表格化需求约束.md#CON-014)、[CON-018](../docs/02-表格化需求约束.md#CON-018)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-039](../docs/02-表格化需求约束.md#CON-039)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-046](../docs/02-表格化需求约束.md#CON-046) |
 | 统一交付 | 适用 CHK-01—08；不适用项注明理由；证据规则见 DOC-06 |
 

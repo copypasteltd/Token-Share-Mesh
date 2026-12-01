@@ -1,0 +1,396 @@
+{
+  "profile_id": "P11_ORIGINAL_TRADE_REPUTATION_SOURCE_1",
+  "authority": "docs/技术开发/附录-原成交评价信誉与独立申诉源码.md",
+  "source_refs": [
+    "dev/planning/编号登记-v1.0.json",
+    "dev/src/api/cmd/p11-api/main.go",
+    "dev/src/api/internal/http/reputation.go",
+    "dev/src/api/internal/http/routes.go",
+    "dev/src/api/internal/http/routes.json",
+    "dev/src/api/internal/http/server.go",
+    "dev/src/api/tests/reputation_http_test.go",
+    "dev/src/frontend/packages/core/src/index.ts",
+    "dev/src/frontend/packages/core/src/model.ts",
+    "dev/src/frontend/packages/core/src/reputation.ts",
+    "dev/src/frontend/packages/core/tests/reputation.test.ts",
+    "dev/src/internal/identity/sessions.go",
+    "dev/src/internal/persistence/migrations/027_original_trade_reputation.sql",
+    "dev/src/internal/persistence/migrations/source-v27.json",
+    "dev/src/internal/reputation/governance.go",
+    "dev/src/internal/reputation/public.go",
+    "dev/src/internal/reputation/service.go",
+    "dev/src/internal/reputation/types.go",
+    "dev/src/internal/reputation/types_test.go",
+    "dev/src/miniapp/src/app.css",
+    "dev/src/miniapp/src/components/reputation.tsx",
+    "dev/src/miniapp/src/pages/order/index.tsx",
+    "dev/src/miniapp/src/pages/service/index.tsx",
+    "dev/src/tests/integration/reputation_test.go",
+    "dev/src/web/src/main.tsx",
+    "dev/src/web/src/reputation.tsx",
+    "dev/src/web/src/styles.css",
+    "dev/tools/整理R026原成交评价源码.py",
+    "dev/开发轮次执行规则.md",
+    "docs/技术开发/contracts/original-trade-reputation-source-v1.json",
+    "docs/技术开发/database/migrations/027_original_trade_reputation.sql",
+    "docs/技术开发/附录-原成交评价信誉与独立申诉源码.md",
+    "scripts/技术开发数据.py",
+    "scripts/白皮书契约数据.py"
+  ],
+  "development_policy": "dev/开发轮次执行规则.md",
+  "policy_id": "P11_TRADE_REPUTATION_1",
+  "visibility_consent_version": "review_public_v1",
+  "public_window_days": 180,
+  "maximum_public_rows": 50,
+  "operations": [
+    {
+      "id": "INT-027",
+      "operation_id": "createReview",
+      "method": "POST",
+      "path": "/orders/{order_id}/reviews"
+    },
+    {
+      "id": "INT-139",
+      "operation_id": "getOrderReviews",
+      "method": "GET",
+      "path": "/orders/{order_id}/reviews"
+    },
+    {
+      "id": "INT-140",
+      "operation_id": "getTradeReview",
+      "method": "GET",
+      "path": "/reviews/{review_id}"
+    },
+    {
+      "id": "INT-141",
+      "operation_id": "getSellerReputation",
+      "method": "GET",
+      "path": "/sellers/{seller_id}/reputation"
+    },
+    {
+      "id": "INT-142",
+      "operation_id": "createReviewAppeal",
+      "method": "POST",
+      "path": "/reviews/{review_id}/appeals"
+    },
+    {
+      "id": "INT-143",
+      "operation_id": "listReviewModerationQueue",
+      "method": "GET",
+      "path": "/support/reviews"
+    },
+    {
+      "id": "INT-144",
+      "operation_id": "decideReviewModeration",
+      "method": "POST",
+      "path": "/support/reviews/{review_id}/decisions"
+    },
+    {
+      "id": "INT-145",
+      "operation_id": "getReviewHistory",
+      "method": "GET",
+      "path": "/reviews/{review_id}/history"
+    }
+  ],
+  "requirements": "RP001—050",
+  "tests": [
+    {
+      "id": "RP-T001",
+      "name": "TestReviewRequiresExplicitConsentRelationshipAndAllServiceDimensions",
+      "source": "dev/src/internal/reputation/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T002",
+      "name": "TestReviewRejectsInvalidUTF8ControlsAndOverlongPublicText",
+      "source": "dev/src/internal/reputation/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T003",
+      "name": "TestReviewModerationCannotPurchaseRemovalOrInventAssociationEvidence",
+      "source": "dev/src/internal/reputation/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T004",
+      "name": "TestReviewConfirmationRequiresOriginalAppealAndExplicitUphold",
+      "source": "dev/src/internal/reputation/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T005",
+      "name": "TestReviewAppealRejectsUnknownResolutionAndOversizedStatement",
+      "source": "dev/src/internal/reputation/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T006",
+      "name": "TestReviewUnconfiguredServiceCannotFabricateOriginalTrade",
+      "source": "dev/src/internal/reputation/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T007",
+      "name": "TestReputationOriginalSandboxTradeStaysSeparateFromProductionScore",
+      "source": "dev/src/tests/integration/reputation_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T008",
+      "name": "TestReputationPaymentWithoutQualifiedAcceptanceCannotReview",
+      "source": "dev/src/tests/integration/reputation_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T009",
+      "name": "TestReputationForeignAccountCannotReadOrCreateOriginalReview",
+      "source": "dev/src/tests/integration/reputation_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T010",
+      "name": "TestReputationOriginalKeyReplaysAndChangedBodyCannotReplaceReview",
+      "source": "dev/src/tests/integration/reputation_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T011",
+      "name": "TestReputationConcurrentDistinctKeysStillCreateOneReviewPerParty",
+      "source": "dev/src/tests/integration/reputation_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T012",
+      "name": "TestReputationSellerReciprocalReviewDoesNotScoreItsOwnPublicProfile",
+      "source": "dev/src/tests/integration/reputation_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T013",
+      "name": "TestReputationCurrentRoleRevocationIsCheckedBeforeCachedReplay",
+      "source": "dev/src/tests/integration/reputation_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T014",
+      "name": "TestReputationHoldPreservesTradeJournalAndPrivateOriginalText",
+      "source": "dev/src/tests/integration/reputation_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T015",
+      "name": "TestReputationAppealRequiresDifferentIndependentModerator",
+      "source": "dev/src/tests/integration/reputation_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T016",
+      "name": "TestReputationRawSQLCannotRewriteOriginalOpinionOrGovernanceHistory",
+      "source": "dev/src/tests/integration/reputation_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T017",
+      "name": "TestReputationManipulationVerdictCannotUseUnapprovedEvidence",
+      "source": "dev/src/tests/integration/reputation_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T018",
+      "name": "TestReputationHistoryPagesRetainOriginalAppealAndDecisionReferences",
+      "source": "dev/src/tests/integration/reputation_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T019",
+      "name": "TestReputationCounterpartDeclarationIsVisibleWithoutInventingFraud",
+      "source": "dev/src/tests/integration/reputation_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T020",
+      "name": "TestReputationFormerSellerRetainsOriginalReadAndAppealRights",
+      "source": "dev/src/tests/integration/reputation_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T021",
+      "name": "TestHTTPReputationRoutesRequireAuthenticatedAccount",
+      "source": "dev/src/api/tests/reputation_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T022",
+      "name": "TestHTTPReviewUnavailableServiceNeverReturnsInventedScore",
+      "source": "dev/src/api/tests/reputation_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T023",
+      "name": "TestHTTPReviewMutationPreservesCookieCsrfBoundary",
+      "source": "dev/src/api/tests/reputation_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T024",
+      "name": "TestHTTPReviewStrictBodyRejectsSecretsAmountsAndBuyerSuppliedAuthority",
+      "source": "dev/src/api/tests/reputation_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T025",
+      "name": "TestHTTPReputationPaginationRejectsUnknownDuplicateAndNoncanonicalQueries",
+      "source": "dev/src/api/tests/reputation_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T026",
+      "name": "TestHTTPBuyerCannotEnterIndependentReviewModerationQueue",
+      "source": "dev/src/api/tests/reputation_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T027",
+      "name": "review DTO rejects private fields and array-coerced authority labels",
+      "source": "dev/src/frontend/packages/core/tests/reputation.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T028",
+      "name": "review eligibility cannot contradict reasons or retarget its returned order",
+      "source": "dev/src/frontend/packages/core/tests/reputation.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T029",
+      "name": "sandbox samples cannot masquerade as independent scored production buyers",
+      "source": "dev/src/frontend/packages/core/tests/reputation.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T030",
+      "name": "public reputation rejects buyer identity or order linkage in public review items",
+      "source": "dev/src/frontend/packages/core/tests/reputation.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T031",
+      "name": "review publication requires an explicit current public consent decision",
+      "source": "dev/src/frontend/packages/core/tests/reputation.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T032",
+      "name": "unknown review result retains original key and complete original public body",
+      "source": "dev/src/frontend/packages/core/tests/reputation.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T033",
+      "name": "a second changed review cannot replace an unknown original operation",
+      "source": "dev/src/frontend/packages/core/tests/reputation.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T034",
+      "name": "late response after account change cannot repopulate another buyer screen",
+      "source": "dev/src/frontend/packages/core/tests/reputation.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T035",
+      "name": "owner partition prevents another account from replaying the previous review",
+      "source": "dev/src/frontend/packages/core/tests/reputation.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T036",
+      "name": "wrong returned original review reference retains pending request instead of acknowledging it",
+      "source": "dev/src/frontend/packages/core/tests/reputation.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T037",
+      "name": "client refuses unapproved manipulation verdict before creating a command journal",
+      "source": "dev/src/frontend/packages/core/tests/reputation.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T038",
+      "name": "late seller reputation reply cannot replace newly selected seller state",
+      "source": "dev/src/frontend/packages/core/tests/reputation.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RP-T039",
+      "name": "sandbox and refund facts remain independent axes instead of hiding one another",
+      "source": "dev/src/frontend/packages/core/tests/reputation.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "status": "SOURCE_ONLY_UNVERIFIED",
+  "annex": "docs/技术开发/附录-原成交评价信誉与独立申诉源码.md",
+  "source_contract": "docs/技术开发/contracts/original-trade-reputation-source-v1.json",
+  "original_trade_review_eligibility_projection_governance_http_ui_source_wired": true,
+  "subjective_review_is_device_privacy_income_or_money_evidence": false,
+  "general_dispute_or_settlement_implemented": false,
+  "source_migration": "027_original_trade_reputation.sql",
+  "migration_applied": false,
+  "compiled_or_executed": false,
+  "real_production_trade_device_payment_verified": false,
+  "new_media_captured": false,
+  "full_development_round_complete": false,
+  "test_definition_count": 39,
+  "remaining": [
+    "DEV49通用订单争议/选择性内容披露",
+    "DEV40实际个人卖家渠道结算",
+    "真实审核证据/退款争议交叉链/生产评分及真机性能页面验证",
+    "Sub2API、LMA/JNI/媒体、可信配对/批准更新、独立用量/正式接受、密文未知状态恢复/全局流控及全部其他56/222生产接线与测试源码"
+  ],
+  "planned_control_operations": 145,
+  "registered_control_schemas": 192,
+  "platform_tables": 100,
+  "control_http_operations": 106,
+  "native_sdk_data_plane_operations": 3,
+  "local_buyer_sdk_operations": 3
+}

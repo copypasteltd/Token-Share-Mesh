@@ -97,3 +97,4 @@ page, body { margin: 0; background: #FFF5C5; color: #000; font-family: 'Noto San
   .resource-upper .dual-price + .dual-price { border-top: 0; padding-top: 0; margin-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) { .nb-button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; } }
+.review-textarea { box-sizing: border-box; display: block; width: 100%; min-height: 176rpx; padding: 16rpx; border: 3px solid var(--ink, #171717); background: var(--paper, #fff); color: inherit; font-size: 28rpx; }

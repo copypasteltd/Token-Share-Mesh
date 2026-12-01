@@ -352,10 +352,11 @@ func rolesTx(ctx context.Context, tx pgx.Tx, p Principal) (Principal, error) {
 	if err = rows.Err(); err != nil {
 		return Principal{}, err
 	}
-	p.Scopes = []string{"identity:read", "session:manage", "market:read"}
+	p.Scopes = []string{"identity:read", "session:manage", "market:read", "review:read", "review:appeal"}
 	for _, role := range p.Roles {
 		switch role {
 		case "BUYER":
+			p.Scopes = append(p.Scopes, "review:create", "review:read", "review:appeal")
 			p.Scopes = append(p.Scopes, "cipher:transfer")
 			p.Scopes = append(p.Scopes, "recipient:manage", "recipient:read")
 			p.Scopes = append(p.Scopes, "job:read", "job:decide", "job:cancel", "bill:read")
@@ -364,6 +365,7 @@ func rolesTx(ctx context.Context, tx pgx.Tx, p Principal) (Principal, error) {
 			p.Scopes = append(p.Scopes, "rental:create", "rental:read", "rental:ready", "rental:stop", "rental:access")
 			p.Scopes = append(p.Scopes, "key:manage", "quote:create", "quote:read", "order:create", "order:read", "route:create", "route:read", "seller:apply", "seller:read", "seller:manage", "identity:consent", "identity:delete")
 		case "SELLER":
+			p.Scopes = append(p.Scopes, "review:create", "review:read", "review:appeal")
 			p.Scopes = append(p.Scopes, "recipient:manage", "recipient:read")
 			p.Scopes = append(p.Scopes, "job:read", "bill:read")
 			p.Scopes = append(p.Scopes, "refund:read")
@@ -372,6 +374,8 @@ func rolesTx(ctx context.Context, tx pgx.Tx, p Principal) (Principal, error) {
 			p.Scopes = append(p.Scopes, "order:read", "seller:read", "seller:manage", "listing:write", "identity:consent", "identity:delete", "device:pair", "device:read", "device:manage")
 		case "PAYMENT_REVIEWER":
 			p.Scopes = append(p.Scopes, "refund:review")
+		case "SUPPORT":
+			p.Scopes = append(p.Scopes, "review:read", "review:moderate")
 		}
 	}
 	sort.Strings(p.Scopes)

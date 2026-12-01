@@ -465,7 +465,11 @@
         "reviews",
         "disputes",
         "appeals",
-        "evidence_grants"
+        "evidence_grants",
+        "review_contexts",
+        "review_decisions",
+        "review_appeals",
+        "review_appeal_outcomes"
       ],
       "application_services": [
         "ReviewEligibility",

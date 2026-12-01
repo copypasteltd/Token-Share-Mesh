@@ -4,6 +4,7 @@ import Taro from '@tarojs/taro';
 import { parseYuan, yuan, estimate, splitIncludedFee, privacyLabel, modeLabels, type Spec } from '@tsm/core';
 import { BottomNav, Feedback, LoginGate, PageTitle, PriceBlock, Empty, useApp } from '../../components';
 import { model } from '../../runtime';
+import { SellerReputation } from '../../components/reputation';
 export default function Service() {
   const s = useApp(), o = s.selected;
   const [budget, setBudget] = useState('5.00'), [minutes, setMinutes] = useState(o?.public_spec.duration_ms ? String(Math.min(30, Math.floor(o.public_spec.duration_ms / 60000))) : '30');
@@ -26,6 +27,7 @@ export default function Service() {
   return <View className='nb-page'><Button className='text-button' onClick={() => void Taro.navigateBack().catch(() => Taro.redirectTo({ url: '/pages/market/index' }))}><Text>‹ 返回市场</Text></Button><PageTitle>服务详情</PageTitle><Feedback />
     <LoginGate>{!o ? <Empty>请先在市场选择一项服务。</Empty> : <>
       <View className='ticket'><View className='panel'><Text className='resource-title'>{o.device_displays.map(d => d.model_name).join(' / ')}</Text><Text>{o.public_spec.model_id || o.public_spec.workflow_id || '受控GPU工作区'}</Text><Text className='seller-name'>{o.seller_display_name} · 个人卖家</Text><Text className='caption'>挂牌价版 {o.listing_revision} · {modeLabels[o.policy.service_mode]}</Text></View><View className='detail-prices'><PriceBlock price={o.price} /></View></View>
+      <SellerReputation model={model} seller={o.seller_id}/>
       <View className='ticket panel'><Text className='section-title'>隐私与使用边界</Text><View className='privacy-panel'><Text>{modeLabels[o.policy.service_mode]}</Text><Text>{privacyLabel(o.policy)}</Text></View>
         {o.policy.service_mode === 'E2E' ? <><Text>原始内容由买方可信程序加密后传输。此页面不收集Prompt，也不代替本地网关。</Text><View className='notice'><Text>本地网关未连接</Text><Text className='caption'>可信程序配对尚未开放，加密调用暂不可用。</Text></View><Button className='nb-button' disabled><Text>连接网关并继续</Text></Button></> : <Text>执行设备需要处理任务内容。GPU租赁通过受控工作区使用，不提供设备管理员权限。</Text>}
       </View>

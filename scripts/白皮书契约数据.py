@@ -936,7 +936,7 @@ def extend_endpoint_directory_contracts(api: dict) -> dict:
 
 
 def make_openapi() -> dict:
-    return extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer()))))
+    return extend_trade_reputation_contracts(extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer())))))
 
 
 def extend_blind_transfer_contracts(api: dict) -> dict:
@@ -1085,6 +1085,80 @@ def extend_blind_execution_recovery_contracts(api: dict) -> dict:
         'responses':{'200':{'description':'Original revision-one signed metadata; execution_permitted=false',
             'content':{'application/json':{'schema':ref('OriginalBlindExecutionEvidence')}}},
             **{str(code):{'$ref':'#/components/responses/'+str(code)} for code in [400,401,403,404,409,429,503]}}}
+    return api
+
+
+def extend_trade_reputation_contracts(api: dict) -> dict:
+    """RP authoring: original C2C review and append-only governance, source only."""
+    s=api['components']['schemas']
+    classes=enum('QUALIFIED','SANDBOX','ASSOCIATED','REFUND_PENDING','REFUNDED','DISPUTED','UNVERIFIED')
+    financial=enum('PAID','REFUND_PENDING','PARTIAL_REFUND','FULL_REFUND','FINANCIAL_REVIEW','UNCONFIRMED')
+    state=enum('VISIBLE','HELD','REMOVED')
+    signals=arr(enum('SELF_DECLARED_ASSOCIATION','COUNTERPART_DECLARED_ASSOCIATION','REPEAT_COUNTERPART_30D'),3)
+    score={'type':'integer','minimum':1,'maximum':5}
+    s['ReviewDimensions']=obj({'reliability':score,'communication':score,'description_accuracy':score})
+    s['ReviewWrite']=obj({'expected_order_version':VERSION,'rating':score,'comment':{'type':'string','maxLength':2000},
+        'visibility_consent_version':{'const':'review_public_v1'},'dimensions':ref('ReviewDimensions'),'relationship_declared':BOOL},
+        description='双方各一单一次，原已确认付款及成交资格；公开服务文字由本人明确同意。不能提交prompt、生成结果、款项或身份权限。')
+    s['ReviewDecision']=obj({'decision_id':ID,'version':VERSION,'actor_id':{'anyOf':[ID,{'const':''}]},
+        'action':enum('HOLD','REMOVE','RESTORE','CONFIRM'),'reason_code':ID,'statement':{'type':'string','minLength':1,'maxLength':500},
+        'from_state':state,'to_state':state,'created_at':TIME},description='普通交易方响应隐藏审核人身份；原追加历史不覆盖。')
+    s['ReviewAppeal']=obj({'appeal_id':ID,'review_id':ID,'decision_version':VERSION,'author_id':ID,
+        'reason_code':enum('PRIVACY_CONCERN','UNRELATED_CONTENT','ASSOCIATION_DISAGREEMENT','MODERATION_DISAGREEMENT'),
+        'statement':{'type':'string','minLength':1,'maxLength':1000},'created_at':TIME})
+    sample_facts={'sample_class':classes,'transaction_environment':enum('SANDBOX','PRODUCTION','UNVERIFIED'),
+        'financial_state':financial,'dispute_open':BOOL,'signals':signals}
+    s['TradeReview']=obj({'review_id':ID,'order_id':ID,'author_id':ID,'subject_id':ID,'author_role':enum('BUYER','SELLER'),
+        'version':VERSION,'rating':score,'comment':{'type':'string','maxLength':2000},'dimensions':ref('ReviewDimensions'),
+        'state':state,**sample_facts,'policy_id':{'const':'P11_TRADE_REPUTATION_1'},'created_at':TIME,
+        'last_decision':ref('ReviewDecision'),'open_appeals':arr(ref('ReviewAppeal'),10)},
+        ['review_id','order_id','author_id','subject_id','author_role','version','rating','comment','dimensions','state',*sample_facts,'policy_id','created_at','open_appeals'])
+    s['OrderReviewEligibility']=obj({'order_id':ID,'order_version':VERSION,'can_review':BOOL,
+        'reason_codes':arr(enum('ALREADY_REVIEWED','NO_QUALIFIED_TRADE','NO_CONFIRMED_ORIGINAL_PAYMENT','FINANCIAL_FACTS_REQUIRE_REVIEW'),5),
+        'policy_id':{'const':'P11_TRADE_REPUTATION_1'},'visibility_consent_version':{'const':'review_public_v1'},'items':arr(ref('TradeReview'),2)})
+    s['PublicTradeReview']=obj({'review_id':ID,'rating':score,'comment':{'type':'string','maxLength':2000},
+        'dimensions':ref('ReviewDimensions'),**sample_facts,'created_at':TIME},description='不含买方/订单/支付/审核人身份或申诉文字。')
+    s['SellerReputation']=obj({'seller_id':ID,'policy_id':{'const':'P11_TRADE_REPUTATION_1'},'window_days':{'const':180},
+        'score_hundredths':{'type':'integer','minimum':0,'maximum':500},'scored_buyers':UINT,
+        'sample_counts':obj({k:UINT for k in classes['enum']}),'financial_counts':obj({k:UINT for k in financial['enum']}),'withheld_counts':obj({'HELD':UINT,'REMOVED':UINT}),'disputed_samples':UINT,
+        'dimension_hundredths':obj({k:{'type':'integer','minimum':0,'maximum':500} for k in ['reliability','communication','description_accuracy']}),
+        'evidence_meaning':{'const':'SUBJECTIVE_SERVICE_ONLY_NOT_DEVICE_PRIVACY_OR_INCOME_PROOF'},
+        'items':arr(ref('PublicTradeReview'),50),'next_cursor':{'anyOf':[ID,{'type':'null'}]}},
+        description='180天窗口，每买方最新正常合格可见评价一票。测试/关联/退款/争议不计普通评分；资金与样本分类独立统计，同一数据库快照。零样本为0，不伪造默认五星。')
+    s['ReviewAppealInput']=obj({'expected_review_version':VERSION,'reason_code':enum('PRIVACY_CONCERN','UNRELATED_CONTENT','ASSOCIATION_DISAGREEMENT','MODERATION_DISAGREEMENT'),
+        'statement':{'type':'string','minLength':1,'maxLength':1000}})
+    s['ReviewModerationInput']=obj({'expected_review_version':VERSION,'action':enum('HOLD','REMOVE','RESTORE','CONFIRM'),
+        'reason_code':enum('CONTENT_REVIEW','ASSOCIATION_REVIEW','PERSONAL_DATA','THREATS_OR_SPAM','UNRELATED_CONTENT','PROVEN_MANIPULATION','REVIEW_CLEARED','APPEAL_UPHELD','ORIGINAL_DECISION_CONFIRMED'),
+        'statement':{'type':'string','minLength':1,'maxLength':500},'appeal_id':ID,'appeal_outcome':enum('UPHELD','OVERTURNED'),'decision_evidence_ref':ID},
+        ['expected_review_version','action','reason_code','statement'],
+        description='SUPPORT独立当前角色，原双方不得处理自身交易。申诉须不同审核人；CONFIRM只可维持原申诉。PROVEN_MANIPULATION需当前独立AUDITOR批准、同原review/order/contract的REPUTATION_ASSOCIATION_1证据。无支付删评或款项字段。')
+    s['ReviewHistoryEntry']=obj({'event_id':ID,'kind':enum('DECISION','APPEAL','APPEAL_OUTCOME'),'version':VERSION,
+        'action':ID,'reason_code':ID,'statement':{'type':'string','minLength':1,'maxLength':1000},'appeal_id':ID,'created_at':TIME},
+        ['event_id','kind','version','action','reason_code','statement','created_at'])
+    s['ReviewHistoryPage']=obj({'review_id':ID,'items':arr(ref('ReviewHistoryEntry'),50),'next_cursor':{'anyOf':[ID,{'type':'null'}]}},
+        description='按不可变随机ID升序分页，不承诺为时间排序；原created_at和version保留。')
+    s['ReviewModerationPage']=obj({'items':arr(ref('TradeReview'),50),'next_cursor':{'anyOf':[ID,{'type':'null'}]}})
+    rows=[('/orders/{order_id}/reviews','post','createReview','ReviewWrite','TradeReview','201','review:create'),
+        ('/orders/{order_id}/reviews','get','getOrderReviews',None,'OrderReviewEligibility','200','review:read'),
+        ('/reviews/{review_id}','get','getTradeReview',None,'TradeReview','200','review:read'),
+        ('/sellers/{seller_id}/reputation','get','getSellerReputation',None,'SellerReputation','200','market:read'),
+        ('/reviews/{review_id}/appeals','post','createReviewAppeal','ReviewAppealInput','TradeReview','201','review:appeal'),
+        ('/support/reviews','get','listReviewModerationQueue',None,'ReviewModerationPage','200','review:moderate'),
+        ('/support/reviews/{review_id}/decisions','post','decideReviewModeration','ReviewModerationInput','TradeReview','200','review:moderate'),
+        ('/reviews/{review_id}/history','get','getReviewHistory',None,'ReviewHistoryPage','200','review:read')]
+    paged={'getSellerReputation','listReviewModerationQueue','getReviewHistory'}
+    for path,method,operation,request,response,success,scope in rows:
+        params=[{'in':'path','name':key,'required':True,'schema':ID} for key in __import__('re').findall(r'\{([^}]+)\}',path)]
+        if operation in paged:params += [{'in':'query','name':'cursor','schema':ID},{'in':'query','name':'limit','schema':{'type':'integer','minimum':1,'maximum':50,'default':20}}]
+        if method=='post':params.append({'in':'header','name':'Idempotency-Key','required':True,'schema':{'type':'string','minLength':8,'maxLength':128}})
+        item={'operationId':operation,'tags':['TradeReputation'],'summary':operation,'parameters':params,
+            'security':[{'BrowserCookie':[]},{'BearerAuth':[]}],'x-required-scopes':[scope],
+            'x-source-status':'SOURCE_ONLY_UNCOMPILED_UNEXECUTED','x-reputation-policy':'P11_TRADE_REPUTATION_1',
+            'description':'RP原C2C评价源码/027未迁移。主观评价不证明内核、隐私或收益，不改成交/资金/设备资格。原会话、当前角色、原订单和幂等恢复。',
+            'responses':{success:{'description':'原评价或只读主观服务投影','content':{'application/json':{'schema':ref(response)}}},
+            **{str(code):{'$ref':'#/components/responses/'+str(code)} for code in [400,401,403,404,409,429,503]}}}
+        if request:item['requestBody']={'required':True,'content':{'application/json':{'schema':ref(request)}}};item['x-browser-csrf']='Exact Origin/session-bound CSRF for Cookie writes'
+        api['paths'].setdefault(path,{})[method]=item
     return api
 
 

@@ -22,6 +22,7 @@ import (
 	"p11.local/compute/internal/market"
 	"p11.local/compute/internal/payments"
 	"p11.local/compute/internal/persistence"
+	"p11.local/compute/internal/reputation"
 	"p11.local/compute/internal/routecontract"
 	"p11.local/compute/internal/seller"
 	"p11.local/compute/internal/trade"
@@ -249,6 +250,7 @@ func run() error {
 		EndpointDirectory: &endpointregistry.Service{DB: db},
 		BlindTransfer:     blindTransfer,
 		BlindExecution:    blindExecution,
+		Reputation:        &reputation.Service{DB: db},
 		Routes:            routecontract.Service{DB: db, PaymentEnvironment: os.Getenv("P11_PAYMENT_ENVIRONMENT")}})
 	if err != nil {
 		return err

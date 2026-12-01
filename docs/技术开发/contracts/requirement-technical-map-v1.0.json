@@ -356,7 +356,14 @@
         "listServices",
         "createQuote",
         "getQuote",
-        "createReview"
+        "createReview",
+        "getOrderReviews",
+        "getTradeReview",
+        "getSellerReputation",
+        "createReviewAppeal",
+        "listReviewModerationQueue",
+        "decideReviewModeration",
+        "getReviewHistory"
       ],
       "tables": [
         "seller_profiles",
@@ -372,7 +379,11 @@
         "reviews",
         "disputes",
         "appeals",
-        "evidence_grants"
+        "evidence_grants",
+        "review_contexts",
+        "review_decisions",
+        "review_appeals",
+        "review_appeal_outcomes"
       ],
       "technical_documents": [
         "docs/技术开发/03-领域模块与应用服务设计.md",
@@ -1253,7 +1264,11 @@
         "reviews",
         "disputes",
         "appeals",
-        "evidence_grants"
+        "evidence_grants",
+        "review_contexts",
+        "review_decisions",
+        "review_appeals",
+        "review_appeal_outcomes"
       ],
       "technical_documents": [
         "docs/技术开发/14-前端路由状态与接口集成.md"
@@ -1667,13 +1682,24 @@
         "submitListing",
         "pauseListing",
         "listServices",
-        "createReview"
+        "createReview",
+        "getOrderReviews",
+        "getTradeReview",
+        "getSellerReputation",
+        "createReviewAppeal",
+        "listReviewModerationQueue",
+        "decideReviewModeration",
+        "getReviewHistory"
       ],
       "tables": [
         "reviews",
         "disputes",
         "appeals",
         "evidence_grants",
+        "review_contexts",
+        "review_decisions",
+        "review_appeals",
+        "review_appeal_outcomes",
         "seller_profiles",
         "seller_applications",
         "listings",
@@ -1717,7 +1743,14 @@
         "listOrders",
         "createOrder",
         "getOrder",
-        "createReview"
+        "createReview",
+        "getOrderReviews",
+        "getTradeReview",
+        "getSellerReputation",
+        "createReviewAppeal",
+        "listReviewModerationQueue",
+        "decideReviewModeration",
+        "getReviewHistory"
       ],
       "tables": [
         "quotes",
@@ -1737,7 +1770,11 @@
         "reviews",
         "disputes",
         "appeals",
-        "evidence_grants"
+        "evidence_grants",
+        "review_contexts",
+        "review_decisions",
+        "review_appeals",
+        "review_appeal_outcomes"
       ],
       "technical_documents": [
         "docs/技术开发/05-控制面接口实现规约.md",
@@ -2426,7 +2463,11 @@
         "reviews",
         "disputes",
         "appeals",
-        "evidence_grants"
+        "evidence_grants",
+        "review_contexts",
+        "review_decisions",
+        "review_appeals",
+        "review_appeal_outcomes"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -2508,7 +2549,11 @@
         "reviews",
         "disputes",
         "appeals",
-        "evidence_grants"
+        "evidence_grants",
+        "review_contexts",
+        "review_decisions",
+        "review_appeals",
+        "review_appeal_outcomes"
       ],
       "technical_documents": [
         "docs/技术开发/16-身份授权与安全工程.md",
@@ -2875,7 +2920,11 @@
         "reviews",
         "disputes",
         "appeals",
-        "evidence_grants"
+        "evidence_grants",
+        "review_contexts",
+        "review_decisions",
+        "review_appeals",
+        "review_appeal_outcomes"
       ],
       "technical_documents": [
         "docs/技术开发/12-显卡租赁与可用时间计量.md",
@@ -3127,7 +3176,11 @@
         "reviews",
         "disputes",
         "appeals",
-        "evidence_grants"
+        "evidence_grants",
+        "review_contexts",
+        "review_decisions",
+        "review_appeals",
+        "review_appeal_outcomes"
       ],
       "technical_documents": [
         "docs/技术开发/16-身份授权与安全工程.md",

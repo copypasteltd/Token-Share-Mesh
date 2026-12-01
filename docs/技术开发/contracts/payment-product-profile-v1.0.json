@@ -236,6 +236,15 @@
     "full_scope_complete": false,
     "compiled_or_executed": false
   },
+  "original_trade_reputation_source": {
+    "status": "SOURCE_ONLY_UNVERIFIED",
+    "annex": "docs/技术开发/附录-原成交评价信誉与独立申诉源码.md",
+    "source_contract": "docs/技术开发/contracts/original-trade-reputation-source-v1.json",
+    "original_eligibility_projection_governance_http_ui_source_wired": true,
+    "migration_applied": false,
+    "compiled_or_executed": false,
+    "full_scope_complete": false
+  },
   "unproven_capabilities": [
     "PERSONAL_COMPUTE_SELLER_ADMISSION",
     "C2C_COMMISSION_SPLIT",

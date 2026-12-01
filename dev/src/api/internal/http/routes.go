@@ -44,6 +44,22 @@ func (s *Server) loadRoutes() bool {
 }
 func (s *Server) handlerNamed(name string) handler {
 	switch name {
+	case "createReview":
+		return s.createReview
+	case "getOrderReviews":
+		return s.getOrderReviews
+	case "getTradeReview":
+		return s.getTradeReview
+	case "getSellerReputation":
+		return s.getSellerReputation
+	case "createReviewAppeal":
+		return s.createReviewAppeal
+	case "listReviewModerationQueue":
+		return s.listReviewModerationQueue
+	case "decideReviewModeration":
+		return s.decideReviewModeration
+	case "getReviewHistory":
+		return s.getReviewHistory
 	case "reserveOriginalBlindDelivery":
 		return s.reserveOriginalBlindDelivery
 	case "getOriginalBlindDelivery":

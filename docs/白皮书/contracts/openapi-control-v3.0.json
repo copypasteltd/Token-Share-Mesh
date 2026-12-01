@@ -7113,25 +7113,13 @@
       "post": {
         "operationId": "createReview",
         "tags": [
-          "AfterSales"
+          "TradeReputation"
         ],
-        "summary": "对有资格真实订单评价",
-        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。",
-        "security": [
-          {
-            "BearerAuth": []
-          },
-          {
-            "BrowserCookie": []
-          }
-        ],
-        "x-required-scopes": [
-          "review:create"
-        ],
+        "summary": "createReview",
         "parameters": [
           {
-            "name": "order_id",
             "in": "path",
+            "name": "order_id",
             "required": true,
             "schema": {
               "type": "string",
@@ -7140,38 +7128,37 @@
             }
           },
           {
-            "name": "Idempotency-Key",
             "in": "header",
+            "name": "Idempotency-Key",
             "required": true,
             "schema": {
               "type": "string",
               "minLength": 8,
               "maxLength": 128
-            },
-            "description": "同主体/操作/资源范围同键同输入复用；不同输入409。未知结果先查询。"
+            }
           }
         ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "review:create"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-reputation-policy": "P11_TRADE_REPUTATION_1",
+        "description": "RP原C2C评价源码/027未迁移。主观评价不证明内核、隐私或收益，不改成交/资金/设备资格。原会话、当前角色、原订单和幂等恢复。",
         "responses": {
           "201": {
-            "description": "设计响应；不是运行证据。跨对象归属、状态与资金门槛仍在服务端验证。",
-            "headers": {
-              "X-Request-ID": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-                  "maxLength": 128
-                }
-              },
-              "Date": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
+            "description": "原评价或只读主观服务投影",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Ack"
+                  "$ref": "#/components/schemas/TradeReview"
                 }
               }
             }
@@ -7191,9 +7178,6 @@
           "409": {
             "$ref": "#/components/responses/409"
           },
-          "422": {
-            "$ref": "#/components/responses/422"
-          },
           "429": {
             "$ref": "#/components/responses/429"
           },
@@ -7211,7 +7195,73 @@
             }
           }
         },
-        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie requests"
+        "x-browser-csrf": "Exact Origin/session-bound CSRF for Cookie writes"
+      },
+      "get": {
+        "operationId": "getOrderReviews",
+        "tags": [
+          "TradeReputation"
+        ],
+        "summary": "getOrderReviews",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "review:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-reputation-policy": "P11_TRADE_REPUTATION_1",
+        "description": "RP原C2C评价源码/027未迁移。主观评价不证明内核、隐私或收益，不改成交/资金/设备资格。原会话、当前角色、原订单和幂等恢复。",
+        "responses": {
+          "200": {
+            "description": "原评价或只读主观服务投影",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderReviewEligibility"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
       }
     },
     "/disputes": {
@@ -12701,6 +12751,503 @@
           }
         }
       }
+    },
+    "/reviews/{review_id}": {
+      "get": {
+        "operationId": "getTradeReview",
+        "tags": [
+          "TradeReputation"
+        ],
+        "summary": "getTradeReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "review:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-reputation-policy": "P11_TRADE_REPUTATION_1",
+        "description": "RP原C2C评价源码/027未迁移。主观评价不证明内核、隐私或收益，不改成交/资金/设备资格。原会话、当前角色、原订单和幂等恢复。",
+        "responses": {
+          "200": {
+            "description": "原评价或只读主观服务投影",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/sellers/{seller_id}/reputation": {
+      "get": {
+        "operationId": "getSellerReputation",
+        "tags": [
+          "TradeReputation"
+        ],
+        "summary": "getSellerReputation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seller_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "market:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-reputation-policy": "P11_TRADE_REPUTATION_1",
+        "description": "RP原C2C评价源码/027未迁移。主观评价不证明内核、隐私或收益，不改成交/资金/设备资格。原会话、当前角色、原订单和幂等恢复。",
+        "responses": {
+          "200": {
+            "description": "原评价或只读主观服务投影",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerReputation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/reviews/{review_id}/appeals": {
+      "post": {
+        "operationId": "createReviewAppeal",
+        "tags": [
+          "TradeReputation"
+        ],
+        "summary": "createReviewAppeal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "review:appeal"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-reputation-policy": "P11_TRADE_REPUTATION_1",
+        "description": "RP原C2C评价源码/027未迁移。主观评价不证明内核、隐私或收益，不改成交/资金/设备资格。原会话、当前角色、原订单和幂等恢复。",
+        "responses": {
+          "201": {
+            "description": "原评价或只读主观服务投影",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAppealInput"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF for Cookie writes"
+      }
+    },
+    "/support/reviews": {
+      "get": {
+        "operationId": "listReviewModerationQueue",
+        "tags": [
+          "TradeReputation"
+        ],
+        "summary": "listReviewModerationQueue",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "review:moderate"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-reputation-policy": "P11_TRADE_REPUTATION_1",
+        "description": "RP原C2C评价源码/027未迁移。主观评价不证明内核、隐私或收益，不改成交/资金/设备资格。原会话、当前角色、原订单和幂等恢复。",
+        "responses": {
+          "200": {
+            "description": "原评价或只读主观服务投影",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewModerationPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/support/reviews/{review_id}/decisions": {
+      "post": {
+        "operationId": "decideReviewModeration",
+        "tags": [
+          "TradeReputation"
+        ],
+        "summary": "decideReviewModeration",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "review:moderate"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-reputation-policy": "P11_TRADE_REPUTATION_1",
+        "description": "RP原C2C评价源码/027未迁移。主观评价不证明内核、隐私或收益，不改成交/资金/设备资格。原会话、当前角色、原订单和幂等恢复。",
+        "responses": {
+          "200": {
+            "description": "原评价或只读主观服务投影",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewModerationInput"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF for Cookie writes"
+      }
+    },
+    "/reviews/{review_id}/history": {
+      "get": {
+        "operationId": "getReviewHistory",
+        "tags": [
+          "TradeReputation"
+        ],
+        "summary": "getReviewHistory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "review:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-reputation-policy": "P11_TRADE_REPUTATION_1",
+        "description": "RP原C2C评价源码/027未迁移。主观评价不证明内核、隐私或收益，不改成交/资金/设备资格。原会话、当前角色、原订单和幂等恢复。",
+        "responses": {
+          "200": {
+            "description": "原评价或只读主观服务投影",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewHistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -16754,6 +17301,11 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "expected_order_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
           "rating": {
             "type": "integer",
             "minimum": 1,
@@ -16764,16 +17316,24 @@
             "maxLength": 2000
           },
           "visibility_consent_version": {
-            "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-            "maxLength": 128
+            "const": "review_public_v1"
+          },
+          "dimensions": {
+            "$ref": "#/components/schemas/ReviewDimensions"
+          },
+          "relationship_declared": {
+            "type": "boolean"
           }
         },
         "required": [
+          "expected_order_version",
           "rating",
           "comment",
-          "visibility_consent_version"
-        ]
+          "visibility_consent_version",
+          "dimensions",
+          "relationship_declared"
+        ],
+        "description": "双方各一单一次，原已确认付款及成交资格；公开服务文字由本人明确同意。不能提交prompt、生成结果、款项或身份权限。"
       },
       "DisputeWrite": {
         "type": "object",
@@ -23043,6 +23603,878 @@
           "issuer_key_id"
         ],
         "description": "原024 original_payload中的revision=1签名及原manifest。仅历史恢复，按原issued_at核验；不是当前租约、领取、续期、执行/清理权或资金资格，不能延长截止。"
+      },
+      "ReviewDimensions": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reliability": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "communication": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "description_accuracy": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "reliability",
+          "communication",
+          "description_accuracy"
+        ]
+      },
+      "ReviewDecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                "maxLength": 128
+              },
+              {
+                "const": ""
+              }
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "HOLD",
+              "REMOVE",
+              "RESTORE",
+              "CONFIRM"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "from_state": {
+            "type": "string",
+            "enum": [
+              "VISIBLE",
+              "HELD",
+              "REMOVED"
+            ]
+          },
+          "to_state": {
+            "type": "string",
+            "enum": [
+              "VISIBLE",
+              "HELD",
+              "REMOVED"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "decision_id",
+          "version",
+          "actor_id",
+          "action",
+          "reason_code",
+          "statement",
+          "from_state",
+          "to_state",
+          "created_at"
+        ],
+        "description": "普通交易方响应隐藏审核人身份；原追加历史不覆盖。"
+      },
+      "ReviewAppeal": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "appeal_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "review_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "decision_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "author_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "PRIVACY_CONCERN",
+              "UNRELATED_CONTENT",
+              "ASSOCIATION_DISAGREEMENT",
+              "MODERATION_DISAGREEMENT"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "appeal_id",
+          "review_id",
+          "decision_version",
+          "author_id",
+          "reason_code",
+          "statement",
+          "created_at"
+        ]
+      },
+      "TradeReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "order_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "author_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "subject_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "author_role": {
+            "type": "string",
+            "enum": [
+              "BUYER",
+              "SELLER"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "dimensions": {
+            "$ref": "#/components/schemas/ReviewDimensions"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "VISIBLE",
+              "HELD",
+              "REMOVED"
+            ]
+          },
+          "sample_class": {
+            "type": "string",
+            "enum": [
+              "QUALIFIED",
+              "SANDBOX",
+              "ASSOCIATED",
+              "REFUND_PENDING",
+              "REFUNDED",
+              "DISPUTED",
+              "UNVERIFIED"
+            ]
+          },
+          "transaction_environment": {
+            "type": "string",
+            "enum": [
+              "SANDBOX",
+              "PRODUCTION",
+              "UNVERIFIED"
+            ]
+          },
+          "financial_state": {
+            "type": "string",
+            "enum": [
+              "PAID",
+              "REFUND_PENDING",
+              "PARTIAL_REFUND",
+              "FULL_REFUND",
+              "FINANCIAL_REVIEW",
+              "UNCONFIRMED"
+            ]
+          },
+          "dispute_open": {
+            "type": "boolean"
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SELF_DECLARED_ASSOCIATION",
+                "COUNTERPART_DECLARED_ASSOCIATION",
+                "REPEAT_COUNTERPART_30D"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 3
+          },
+          "policy_id": {
+            "const": "P11_TRADE_REPUTATION_1"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_decision": {
+            "$ref": "#/components/schemas/ReviewDecision"
+          },
+          "open_appeals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewAppeal"
+            },
+            "minItems": 0,
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "review_id",
+          "order_id",
+          "author_id",
+          "subject_id",
+          "author_role",
+          "version",
+          "rating",
+          "comment",
+          "dimensions",
+          "state",
+          "sample_class",
+          "transaction_environment",
+          "financial_state",
+          "dispute_open",
+          "signals",
+          "policy_id",
+          "created_at",
+          "open_appeals"
+        ]
+      },
+      "OrderReviewEligibility": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "order_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "can_review": {
+            "type": "boolean"
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ALREADY_REVIEWED",
+                "NO_QUALIFIED_TRADE",
+                "NO_CONFIRMED_ORIGINAL_PAYMENT",
+                "FINANCIAL_FACTS_REQUIRE_REVIEW"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 5
+          },
+          "policy_id": {
+            "const": "P11_TRADE_REPUTATION_1"
+          },
+          "visibility_consent_version": {
+            "const": "review_public_v1"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TradeReview"
+            },
+            "minItems": 0,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "order_id",
+          "order_version",
+          "can_review",
+          "reason_codes",
+          "policy_id",
+          "visibility_consent_version",
+          "items"
+        ]
+      },
+      "PublicTradeReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "dimensions": {
+            "$ref": "#/components/schemas/ReviewDimensions"
+          },
+          "sample_class": {
+            "type": "string",
+            "enum": [
+              "QUALIFIED",
+              "SANDBOX",
+              "ASSOCIATED",
+              "REFUND_PENDING",
+              "REFUNDED",
+              "DISPUTED",
+              "UNVERIFIED"
+            ]
+          },
+          "transaction_environment": {
+            "type": "string",
+            "enum": [
+              "SANDBOX",
+              "PRODUCTION",
+              "UNVERIFIED"
+            ]
+          },
+          "financial_state": {
+            "type": "string",
+            "enum": [
+              "PAID",
+              "REFUND_PENDING",
+              "PARTIAL_REFUND",
+              "FULL_REFUND",
+              "FINANCIAL_REVIEW",
+              "UNCONFIRMED"
+            ]
+          },
+          "dispute_open": {
+            "type": "boolean"
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SELF_DECLARED_ASSOCIATION",
+                "COUNTERPART_DECLARED_ASSOCIATION",
+                "REPEAT_COUNTERPART_30D"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 3
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "review_id",
+          "rating",
+          "comment",
+          "dimensions",
+          "sample_class",
+          "transaction_environment",
+          "financial_state",
+          "dispute_open",
+          "signals",
+          "created_at"
+        ],
+        "description": "不含买方/订单/支付/审核人身份或申诉文字。"
+      },
+      "SellerReputation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "seller_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "policy_id": {
+            "const": "P11_TRADE_REPUTATION_1"
+          },
+          "window_days": {
+            "const": 180
+          },
+          "score_hundredths": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "scored_buyers": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sample_counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "QUALIFIED": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "SANDBOX": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "ASSOCIATED": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "REFUND_PENDING": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "REFUNDED": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "DISPUTED": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "UNVERIFIED": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "QUALIFIED",
+              "SANDBOX",
+              "ASSOCIATED",
+              "REFUND_PENDING",
+              "REFUNDED",
+              "DISPUTED",
+              "UNVERIFIED"
+            ]
+          },
+          "financial_counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "PAID": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "REFUND_PENDING": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "PARTIAL_REFUND": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "FULL_REFUND": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "FINANCIAL_REVIEW": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "UNCONFIRMED": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "PAID",
+              "REFUND_PENDING",
+              "PARTIAL_REFUND",
+              "FULL_REFUND",
+              "FINANCIAL_REVIEW",
+              "UNCONFIRMED"
+            ]
+          },
+          "withheld_counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "HELD": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "REMOVED": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "HELD",
+              "REMOVED"
+            ]
+          },
+          "disputed_samples": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "dimension_hundredths": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "reliability": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 500
+              },
+              "communication": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 500
+              },
+              "description_accuracy": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 500
+              }
+            },
+            "required": [
+              "reliability",
+              "communication",
+              "description_accuracy"
+            ]
+          },
+          "evidence_meaning": {
+            "const": "SUBJECTIVE_SERVICE_ONLY_NOT_DEVICE_PRIVACY_OR_INCOME_PROOF"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicTradeReview"
+            },
+            "minItems": 0,
+            "maxItems": 50
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "seller_id",
+          "policy_id",
+          "window_days",
+          "score_hundredths",
+          "scored_buyers",
+          "sample_counts",
+          "financial_counts",
+          "withheld_counts",
+          "disputed_samples",
+          "dimension_hundredths",
+          "evidence_meaning",
+          "items",
+          "next_cursor"
+        ],
+        "description": "180天窗口，每买方最新正常合格可见评价一票。测试/关联/退款/争议不计普通评分；资金与样本分类独立统计，同一数据库快照。零样本为0，不伪造默认五星。"
+      },
+      "ReviewAppealInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_review_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "PRIVACY_CONCERN",
+              "UNRELATED_CONTENT",
+              "ASSOCIATION_DISAGREEMENT",
+              "MODERATION_DISAGREEMENT"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "expected_review_version",
+          "reason_code",
+          "statement"
+        ]
+      },
+      "ReviewModerationInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_review_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "HOLD",
+              "REMOVE",
+              "RESTORE",
+              "CONFIRM"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "CONTENT_REVIEW",
+              "ASSOCIATION_REVIEW",
+              "PERSONAL_DATA",
+              "THREATS_OR_SPAM",
+              "UNRELATED_CONTENT",
+              "PROVEN_MANIPULATION",
+              "REVIEW_CLEARED",
+              "APPEAL_UPHELD",
+              "ORIGINAL_DECISION_CONFIRMED"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "appeal_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "appeal_outcome": {
+            "type": "string",
+            "enum": [
+              "UPHELD",
+              "OVERTURNED"
+            ]
+          },
+          "decision_evidence_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "expected_review_version",
+          "action",
+          "reason_code",
+          "statement"
+        ],
+        "description": "SUPPORT独立当前角色，原双方不得处理自身交易。申诉须不同审核人；CONFIRM只可维持原申诉。PROVEN_MANIPULATION需当前独立AUDITOR批准、同原review/order/contract的REPUTATION_ASSOCIATION_1证据。无支付删评或款项字段。"
+      },
+      "ReviewHistoryEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "DECISION",
+              "APPEAL",
+              "APPEAL_OUTCOME"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "action": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "reason_code": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "appeal_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "event_id",
+          "kind",
+          "version",
+          "action",
+          "reason_code",
+          "statement",
+          "created_at"
+        ]
+      },
+      "ReviewHistoryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewHistoryEntry"
+            },
+            "minItems": 0,
+            "maxItems": 50
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "review_id",
+          "items",
+          "next_cursor"
+        ],
+        "description": "按不可变随机ID升序分页，不承诺为时间排序；原created_at和version保留。"
+      },
+      "ReviewModerationPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TradeReview"
+            },
+            "minItems": 0,
+            "maxItems": 50
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
       }
     },
     "responses": {
