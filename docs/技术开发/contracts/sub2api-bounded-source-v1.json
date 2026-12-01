@@ -1,0 +1,334 @@
+{
+  "profile_id": "P11_SUB2API_BOUNDED_SOURCE_1",
+  "authority": "docs/技术开发/附录-Sub2API固定源码与有界协议转换.md",
+  "source_refs": [
+    ".gitattributes",
+    "dev/src/gateway/core/README.md",
+    "dev/src/gateway/core/bridge.go",
+    "dev/src/gateway/core/bridge_test.go",
+    "dev/src/gateway/core/http.go",
+    "dev/src/gateway/core/json.go",
+    "dev/src/gateway/core/types.go",
+    "dev/src/gateway/sub2compat/BUILDING.md",
+    "dev/src/gateway/sub2compat/COPYING",
+    "dev/src/gateway/sub2compat/COPYING.LESSER",
+    "dev/src/gateway/sub2compat/NOTICE.md",
+    "dev/src/gateway/sub2compat/README.md",
+    "dev/src/gateway/sub2compat/SOURCE.json",
+    "dev/src/gateway/sub2compat/bridge.go",
+    "dev/src/gateway/sub2compat/bridge_test.go",
+    "dev/src/gateway/sub2compat/buffered_sse.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/anthropic_to_responses.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/anthropic_to_responses_response.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/anthropic_tool_search.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/chatcompletions_anthropic_bridge.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/chatcompletions_responses_bridge.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/chatcompletions_to_responses.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/response_format.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/responses_client_tools.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/responses_namespace.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/responses_reasoning.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/responses_server_side_search.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/responses_stream_event_wire.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/responses_to_anthropic.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/responses_to_anthropic_request.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/responses_to_anthropic_tool_schema.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/responses_to_chatcompletions.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/responses_tool_output_media.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/responses_tool_search_discoveries.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/responses_web_search_sources.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/stream_string_buffer.go",
+    "dev/src/gateway/sub2compat/internal/apicompat/types.go",
+    "dev/src/gateway/sub2compat/internal/claude/model_spelling.go",
+    "dev/src/gateway/sub2compat/internal/openai/model_spelling.go",
+    "dev/src/internal/routecontract/service.go",
+    "dev/tools/固定Sub2API协议源码.py",
+    "dev/tools/整理R026Sub2API源码.py",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/LICENSE",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/README.md",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/go.mod",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/anthropic_to_responses.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/anthropic_to_responses_response.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/anthropic_tool_search.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/chatcompletions_anthropic_bridge.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/chatcompletions_responses_bridge.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/chatcompletions_to_responses.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/response_format.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_client_tools.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_namespace.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_reasoning.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_server_side_search.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_stream_event_wire.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_to_anthropic.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_to_anthropic_request.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_to_anthropic_tool_schema.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_to_chatcompletions.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_tool_output_media.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_tool_search_discoveries.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_web_search_sources.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/stream_string_buffer.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/types.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/claude/constants.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/claude/effort_catalog.go",
+    "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/openai/constants.go",
+    "dev/开发轮次执行规则.md",
+    "docs/技术开发/contracts/sub2api-bounded-source-v1.json",
+    "docs/技术开发/附录-Sub2API固定源码与有界协议转换.md",
+    "scripts/技术开发数据.py"
+  ],
+  "development_policy": "dev/开发轮次执行规则.md",
+  "source_manifest": "dev/src/gateway/sub2compat/SOURCE.json",
+  "profiles": [
+    {
+      "id": "P11_CHAT_TO_RESPONSES_TEXT_BUFFERED_1",
+      "client_dialect": "OPENAI_CHAT",
+      "backend_dialect": "OPENAI_RESPONSES",
+      "status": "SOURCE_ONLY_UNPUBLISHED",
+      "backend_stream": false,
+      "client_json_or_buffered_sse": true
+    },
+    {
+      "id": "P11_CHAT_TO_MESSAGES_TEXT_BUFFERED_1",
+      "client_dialect": "OPENAI_CHAT",
+      "backend_dialect": "ANTHROPIC_MESSAGES",
+      "status": "SOURCE_ONLY_UNPUBLISHED",
+      "backend_stream": false,
+      "client_json_or_buffered_sse": true
+    },
+    {
+      "id": "P11_RESPONSES_TO_CHAT_TEXT_BUFFERED_1",
+      "client_dialect": "OPENAI_RESPONSES",
+      "backend_dialect": "OPENAI_CHAT",
+      "status": "SOURCE_ONLY_UNPUBLISHED",
+      "backend_stream": false,
+      "client_json_or_buffered_sse": true
+    },
+    {
+      "id": "P11_RESPONSES_TO_MESSAGES_TEXT_BUFFERED_1",
+      "client_dialect": "OPENAI_RESPONSES",
+      "backend_dialect": "ANTHROPIC_MESSAGES",
+      "status": "SOURCE_ONLY_UNPUBLISHED",
+      "backend_stream": false,
+      "client_json_or_buffered_sse": true
+    },
+    {
+      "id": "P11_MESSAGES_TO_CHAT_TEXT_BUFFERED_1",
+      "client_dialect": "ANTHROPIC_MESSAGES",
+      "backend_dialect": "OPENAI_CHAT",
+      "status": "SOURCE_ONLY_UNPUBLISHED",
+      "backend_stream": false,
+      "client_json_or_buffered_sse": true
+    },
+    {
+      "id": "P11_MESSAGES_TO_RESPONSES_TEXT_BUFFERED_1",
+      "client_dialect": "ANTHROPIC_MESSAGES",
+      "backend_dialect": "OPENAI_RESPONSES",
+      "status": "SOURCE_ONLY_UNPUBLISHED",
+      "backend_stream": false,
+      "client_json_or_buffered_sse": true
+    }
+  ],
+  "limits": {
+    "request_bytes": 262144,
+    "original_and_converted_document_bytes_each": 524288,
+    "event_bytes_with_allowance": 65536,
+    "retained_frame_bytes": 2097152,
+    "maximum_frames": 1024,
+    "maximum_text_slice_bytes": 2048,
+    "whole_system_4mib_proven": false
+  },
+  "requirements": "SB001—050",
+  "tests": [
+    {
+      "id": "SB-T001",
+      "name": "TestSixConversionsKeepOneTokenLimitAndExplicitBufferedCarrier",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T002",
+      "name": "TestConversionNeverMutatesCallerInput",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T003",
+      "name": "TestNativeAndUnknownPairsAreNotImplicitConversionPlans",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T004",
+      "name": "TestModelNameCannotInjectReasoningSystemTextOrRaiseOutputFloor",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T005",
+      "name": "TestConversionRejectsPrivateRoutingToolsDuplicateAndInvalidUnicode",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T006",
+      "name": "TestMissingOrConflictingOutputLimitDoesNotUseUpstreamDefaults",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T007",
+      "name": "TestResponseSixPairsRetainExactTextAndOriginalCounts",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T008",
+      "name": "TestMissingUsageCannotBecomeZeroTokenEvidence",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T009",
+      "name": "TestToolOrReasoningOutputCannotDisappearDuringTextConversion",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T010",
+      "name": "TestBufferedSSEHasActualTerminalAndValidUtf8ForEveryPair",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T011",
+      "name": "TestNoBufferedSuccessForMissingTerminalOrOversizedFinalEvent",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T012",
+      "name": "TestFramesClearOnlyOwnedBytes",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T013",
+      "name": "TestUnrepresentableStopIsRejectedBeforeBackendSubmission",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T014",
+      "name": "TestNonzeroCacheReasoningOrOtherUsageCannotDisappearIntoBasicTotals",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T015",
+      "name": "TestMissingOptionalBreakdownDoesNotProduceInventedZeroDetails",
+      "source": "dev/src/gateway/sub2compat/bridge_test.go",
+      "kind": "GO_PROTOCOL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T016",
+      "name": "TestBridgedPreflightKeepsOriginalSdkBodyAndRequestDigest",
+      "source": "dev/src/gateway/core/bridge_test.go",
+      "kind": "GO_NATIVE_HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T017",
+      "name": "TestBridgedHttpPinsOriginalSellerGrantEndpointAndBackendCredential",
+      "source": "dev/src/gateway/core/bridge_test.go",
+      "kind": "GO_NATIVE_HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T018",
+      "name": "TestConvertedJsonAndSseUseSameRealUsageAndNativeTerminal",
+      "source": "dev/src/gateway/core/bridge_test.go",
+      "kind": "GO_NATIVE_HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T019",
+      "name": "TestUnsupportedConversionFieldsNeverReachAdmissionOrBackend",
+      "source": "dev/src/gateway/core/bridge_test.go",
+      "kind": "GO_NATIVE_HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T020",
+      "name": "TestMissingOriginalUsageOrMalformedSuccessCannotProduceBridgedSuccess",
+      "source": "dev/src/gateway/core/bridge_test.go",
+      "kind": "GO_NATIVE_HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T021",
+      "name": "TestBufferedProfileDoesNotExposeHeadersBeforeOriginalDocumentCompletes",
+      "source": "dev/src/gateway/core/bridge_test.go",
+      "kind": "GO_NATIVE_HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T022",
+      "name": "TestBridgeCancellationKeepsOneOriginalSubmissionWithoutSuccessfulTail",
+      "source": "dev/src/gateway/core/bridge_test.go",
+      "kind": "GO_NATIVE_HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SB-T023",
+      "name": "TestBridgeEndpointCannotBeReplacedByClientDialectPathOrArbitrarySuffix",
+      "source": "dev/src/gateway/core/bridge_test.go",
+      "kind": "GO_NATIVE_HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "status": "SOURCE_ONLY_UNVERIFIED",
+  "annex": "docs/技术开发/附录-Sub2API固定源码与有界协议转换.md",
+  "source_contract": "docs/技术开发/contracts/sub2api-bounded-source-v1.json",
+  "upstream_commit": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+  "upstream_license": "LGPL-3.0-or-later",
+  "original_source_files": 27,
+  "protocol_derivative_files": 21,
+  "new_profile_count": 6,
+  "source_fixed_semantic_bridge_original_bound_core_wired": true,
+  "new_profiles_published": false,
+  "converted_stream_kind": "BOUNDED_BUFFERED_SSE_AFTER_VALID_ORIGINAL_FINAL_DOCUMENT",
+  "incremental_cross_dialect_complete": false,
+  "migration_added_or_applied": false,
+  "compiled_or_executed": false,
+  "standalone_native_build_verified": false,
+  "real_sdk_engine_payment_verified": false,
+  "new_media_captured": false,
+  "full_development_round_complete": false,
+  "test_definition_count": 23,
+  "remaining": [
+    "真正增量跨方言与工具/缓存/推理/媒体全字段及资格化原生引擎/路线发布",
+    "实际native构建/SDK/设备/性能/完整许可交付和全局4MiB资源证明，当前不运行",
+    "全56/222其余生产接线、LMA/JNI/媒体、独立E2E计量接受、配对/密文流控恢复、带费金融和对账等继续待；DEV32无证明关闭/DEV55延后"
+  ],
+  "planned_control_operations": 166,
+  "registered_control_schemas": 226,
+  "platform_tables": 120,
+  "control_http_operations": 137,
+  "native_sdk_data_plane_operations": 3,
+  "local_buyer_sdk_operations": 3
+}

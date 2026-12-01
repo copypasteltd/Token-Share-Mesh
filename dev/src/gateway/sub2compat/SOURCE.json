@@ -1,0 +1,272 @@
+{
+  "profile_id": "P11_SUB2API_PROTOCOL_SOURCE_1",
+  "repository": "https://github.com/Wei-Shaw/sub2api",
+  "commit": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+  "license": "LGPL-3.0-or-later",
+  "copyright": "Copyright (c) 2026 Wesley Liddick and Sub2API contributors",
+  "source_only": true,
+  "compiled_or_executed": false,
+  "original_bytes_policy": "Immutable. Source changes require a new pinned snapshot and explicit derivative notice.",
+  "selected_package": "backend/internal/pkg/apicompat",
+  "transitive_selection": "Only referenced pure model spelling functions; no HTTP/OAuth/default headers/embedded system prompts.",
+  "dependencies": {
+    "added_external_go_modules": [],
+    "runtime_imports": "Go standard library plus existing p11 strict JSON. No upstream go.mod dependency is inherited."
+  },
+  "excluded": [
+    "account_pool",
+    "scheduler",
+    "wallet",
+    "pricing",
+    "usage_debit",
+    "oauth",
+    "provider_impersonation",
+    "content_logs",
+    "telemetry",
+    "database",
+    "redis",
+    "gin",
+    "deploy",
+    "docker",
+    "install_scripts"
+  ],
+  "model_helpers": {
+    "openai": {
+      "source": "backend/internal/pkg/openai/constants.go",
+      "functions": [
+        "CanonicalizeOpenAIModelAliasSpelling",
+        "IsGPT6SolOrLunaModelSpelling",
+        "GPT62ModelID",
+        "IsGPT61SolModelSpelling",
+        "IsGPT61TerraModelSpelling",
+        "ValidateGPT61SolReasoningEffort",
+        "ValidateGPT61TerraReasoningEffort",
+        "ValidateGPT61ReasoningEffort",
+        "ValidateGPT62ReasoningEffort"
+      ]
+    },
+    "claude": {
+      "sources": [
+        "backend/internal/pkg/claude/effort_catalog.go",
+        "backend/internal/pkg/claude/constants.go"
+      ],
+      "functions": [
+        "IsOpus55",
+        "IsSonnet55",
+        "IsHaiku55",
+        "IsFable52",
+        "IsMythos52",
+        "normalizeEffortModelID"
+      ],
+      "data": [
+        "ModelIDReverseOverrides"
+      ]
+    }
+  },
+  "files": [
+    {
+      "upstream_path": "LICENSE",
+      "git_blob": "153d416dc8d2d60076698ec3cbfce34d91436a03",
+      "sha256": "a5681bf9b05db14d86776930017c647ad9e6e56ff6bbcfdf21e5848288dfaf1b",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/LICENSE"
+    },
+    {
+      "upstream_path": "README.md",
+      "git_blob": "854e03c6b8ba8716d665fcc974eea66e0ac792d7",
+      "sha256": "d95bdbd4d229f6c154415d37897ebe8718dce91ee453e76db0a446120dbb21d9",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/README.md"
+    },
+    {
+      "upstream_path": "backend/go.mod",
+      "git_blob": "a2c9dc0a5e0c874d710173b6f638645f4dbc05f4",
+      "sha256": "be7e023882bff68282a2f026807e6441e5b9b200c56e681c3b01a90a7bbf789e",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/go.mod"
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/anthropic_to_responses.go",
+      "git_blob": "7bfaf10d758ce2667703df50f273f2c2de0886bf",
+      "sha256": "9ed8b4207c8ea52e8779b851abcffd22c4daba7226a59c12417972f36002a42d",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/anthropic_to_responses.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/anthropic_to_responses.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/anthropic_to_responses_response.go",
+      "git_blob": "4f7c3ed3dedb393b53263b23887d3a8a34e173fd",
+      "sha256": "08d95fc45e2400e72586a57b87c31920a934b4b024cf1cd65b20f44858ffa465",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/anthropic_to_responses_response.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/anthropic_to_responses_response.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/anthropic_tool_search.go",
+      "git_blob": "b21636d0b77bd794c8bacd30aa4daa2ad5860427",
+      "sha256": "24960537c4ead7aadc08d6dc3e861d10124388e0f1493ccb9f8994b426b04e1b",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/anthropic_tool_search.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/anthropic_tool_search.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/chatcompletions_anthropic_bridge.go",
+      "git_blob": "67efd883f4643c8595cb0f56f11785c6150de65a",
+      "sha256": "2931081d315a3413a487fa0b03b7b8f246385305db89785c75c1fddd8a659ba3",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/chatcompletions_anthropic_bridge.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/chatcompletions_anthropic_bridge.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/chatcompletions_responses_bridge.go",
+      "git_blob": "f711e3b6e379cc397af71ecb1b9eec1d1d1fe693",
+      "sha256": "39b96971bb2fdfafa7b24a1e92d8ac23414600d18bec5e4949d0a02275245319",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/chatcompletions_responses_bridge.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/chatcompletions_responses_bridge.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/chatcompletions_to_responses.go",
+      "git_blob": "4c1a4c87145deaebbe1cead4b9cd937bf4d8af38",
+      "sha256": "2305297b09ddb61d21323b256b951ed1e79e472b54a0b0c12748a3f1393f5466",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/chatcompletions_to_responses.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/chatcompletions_to_responses.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/response_format.go",
+      "git_blob": "ce123111022aac6281a52f559c7ba19d1d33234c",
+      "sha256": "780abde00ad90665fcda40684a3cc5f42b559ebad452c979f4b975fcca7fa36c",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/response_format.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/response_format.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/responses_client_tools.go",
+      "git_blob": "c5377610628534a9d322a79cb24741e92c18171a",
+      "sha256": "3017206885d49ff886b7369914b21e54d9bdacd645fe9f49ce0c21e205db3e4c",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_client_tools.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/responses_client_tools.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/responses_namespace.go",
+      "git_blob": "a5549760c5bb873b2465aad0cad43f54fc232d28",
+      "sha256": "36136e47c58cb206abef2084f829cbaa756f15d2b998440d783b056c23cc3a03",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_namespace.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/responses_namespace.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/responses_reasoning.go",
+      "git_blob": "1ab8798e65b7eab980e1a146f1f011bfefba41d3",
+      "sha256": "ff58ab6e50b0d722216c671042ca6ac240168fe84b4558cd99e0669e38fc9ac4",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_reasoning.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/responses_reasoning.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/responses_server_side_search.go",
+      "git_blob": "b8dfe010662f2db3e8ff1ba68bed212e1fa3b976",
+      "sha256": "64c0612c8ce954e9915a39f24e0bde992b45d77cd7eff5c0f3fcb0b9d2c6354e",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_server_side_search.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/responses_server_side_search.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/responses_stream_event_wire.go",
+      "git_blob": "79c8777a920d6a1c914880b5167415682c879847",
+      "sha256": "19a402d3cee3ea2966282c64d74212e609eaeddf3b1ed03c0753a5b79238fead",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_stream_event_wire.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/responses_stream_event_wire.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/responses_to_anthropic.go",
+      "git_blob": "0400fafdc83d8c89337d709ae7013ac6b97d8c34",
+      "sha256": "e45d11bd9dcc756feabc059b27df6a9b22145057455ae55f4860da62e30bf1a8",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_to_anthropic.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/responses_to_anthropic.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/responses_to_anthropic_request.go",
+      "git_blob": "5f8c5664fc7893abefa2afa27a82e00e447b4dd8",
+      "sha256": "99fd3acdb15b0b79fb48131ef1d901ef04a6badcd6fd14d45defc155b8385c04",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_to_anthropic_request.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/responses_to_anthropic_request.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/responses_to_anthropic_tool_schema.go",
+      "git_blob": "417d39e171a9a8f93d71327e425296e9002736c6",
+      "sha256": "e25dd9569eaebfb7f7f3abf7dd24d359eb677312057ccc1e17c8f1a10dd69940",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_to_anthropic_tool_schema.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/responses_to_anthropic_tool_schema.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/responses_to_chatcompletions.go",
+      "git_blob": "d62ba5d43f9b2c2e5a7f859d9f8eb2e334bffecc",
+      "sha256": "2b354a7215667bee727cfbb5c37b605c1a1f1afeea71d94b188e7576b72f864c",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_to_chatcompletions.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/responses_to_chatcompletions.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/responses_tool_output_media.go",
+      "git_blob": "c6df71cae006d44fed17fbc562c957009a7ad74b",
+      "sha256": "116b956f0c9fb6454ae96c6e093e15a94793d07b3631b0deb621a586c8b22e3e",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_tool_output_media.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/responses_tool_output_media.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/responses_tool_search_discoveries.go",
+      "git_blob": "55298c0eef29213c527c1d64a4bc9a8fcc2503f0",
+      "sha256": "f42c74bc5f1686710590761501419e7f36b82d5dda8e1745cd4b71b899c2b04e",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_tool_search_discoveries.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/responses_tool_search_discoveries.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/responses_web_search_sources.go",
+      "git_blob": "f6f0bf16a7bba11ae267519484545a749de37b91",
+      "sha256": "931eac21ff8dcfb3ad331d9c2e9f35b056100f5960368fcc54f6732179454e11",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/responses_web_search_sources.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/responses_web_search_sources.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/stream_string_buffer.go",
+      "git_blob": "fa16797846f8bd07bfa371022ee7143ac9adcca1",
+      "sha256": "41fd45bcb198cc74e7eb75b78e5a559a44afad49acfc66713f7a1dbd4886ca36",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/stream_string_buffer.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/stream_string_buffer.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/apicompat/types.go",
+      "git_blob": "12c1dee5c403965b05769ec967cc65a035a8ea1d",
+      "sha256": "5d235db6be1f70e410630c66fe3312e512f5cc527bffa30735d727188ffa1688",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/apicompat/types.go",
+      "derivative": "dev/src/gateway/sub2compat/internal/apicompat/types.go",
+      "modifications": "Notice header and local imports only. Runtime entry is the separately bounded wrapper; upstream defaults are not policy."
+    },
+    {
+      "upstream_path": "backend/internal/pkg/claude/constants.go",
+      "git_blob": "601f490c8afda48b6f24ddb082b48d2ce2902001",
+      "sha256": "6b141f070d16f0b17b04d4ed372dbf86b84b364f9334c21874c55bc9405d2ac5",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/claude/constants.go"
+    },
+    {
+      "upstream_path": "backend/internal/pkg/claude/effort_catalog.go",
+      "git_blob": "66efeab976efe1c040366f09a54cb60ec801f84c",
+      "sha256": "55439c08f61461ed256aaa59eacfbce7a7b8e6947360c06bbb6f5c7e2b08d9ab",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/claude/effort_catalog.go"
+    },
+    {
+      "upstream_path": "backend/internal/pkg/openai/constants.go",
+      "git_blob": "6bfc005c3f9f062cc9f45ee996d44bb940b19c89",
+      "sha256": "d50a51dc08d2baf5053bca91de857b9790e4e5df833ff746ac18f600f6f28fb6",
+      "original": "dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/backend/internal/pkg/openai/constants.go"
+    }
+  ]
+}

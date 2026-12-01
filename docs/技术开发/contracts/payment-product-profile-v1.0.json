@@ -264,6 +264,17 @@
     "compiled_or_executed": false,
     "full_scope_complete": false
   },
+  "sub2api_protocol_source": {
+    "status": "SOURCE_ONLY_UNVERIFIED",
+    "annex": "docs/技术开发/附录-Sub2API固定源码与有界协议转换.md",
+    "source_contract": "docs/技术开发/contracts/sub2api-bounded-source-v1.json",
+    "upstream_commit": "f53641e53c8da5efd959595c1eac696bdc0a3a57",
+    "pinned_protocol_bounded_buffered_bridge_core_source_wired": true,
+    "new_profiles_published": false,
+    "incremental_conversion_complete": false,
+    "compiled_or_executed": false,
+    "full_scope_complete": false
+  },
   "unproven_capabilities": [
     "PERSONAL_COMPUTE_SELLER_ADMISSION",
     "C2C_COMMISSION_SPLIT",

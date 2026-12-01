@@ -5,6 +5,9 @@
 # bytes. Preserve their recorded SHA-256; other whitespace rules still apply.
 dev/src/thirdparty/jsoncanonicalizer/jsoncanonicalizer.go whitespace=-blank-at-eol
 dev/src/thirdparty/jsoncanonicalizer/es6numfmt.go whitespace=-blank-at-eol
+# Read-only Sub2API snapshot: preserve upstream Markdown hard breaks and exact
+# source/license bytes. Formatting exceptions apply only to original provenance.
+dev/vendor-source/sub2api/f53641e53c8da5efd959595c1eac696bdc0a3a57/** whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 dev/tests/evidence/R*-frontend-*.log -whitespace
 *.png binary
 *.jpg binary

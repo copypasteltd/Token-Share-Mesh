@@ -123,7 +123,7 @@ type request struct {
 	hash                 string
 }
 
-func validateRequest(raw []byte, b Binding, l Limits) (request, error) {
+func validateNativeRequest(raw []byte, b Binding, l Limits) (request, error) {
 	o, e := parseObject(raw, l.RequestBytes)
 	bad := func() (request, error) { return request{}, errProtocol }
 	if e != nil || str(o, "model") != b.PublicModel {

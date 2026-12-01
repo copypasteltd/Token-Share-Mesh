@@ -16,16 +16,22 @@ import (
 type Profile string
 
 const (
-	ChatText         Profile = "P11_CHAT_TEXT_NATIVE_1"
-	ResponsesText    Profile = "P11_RESPONSES_TEXT_NATIVE_1"
-	MessagesText     Profile = "P11_MESSAGES_TEXT_NATIVE_1"
-	AnthropicVersion         = "2026-10-21"
-	PlatformPlain            = "PLATFORM_PLAIN"
-	SellerDecrypted          = "SELLER_DECRYPTED"
+	ChatText                    Profile = "P11_CHAT_TEXT_NATIVE_1"
+	ResponsesText               Profile = "P11_RESPONSES_TEXT_NATIVE_1"
+	MessagesText                Profile = "P11_MESSAGES_TEXT_NATIVE_1"
+	ChatToResponsesBuffered     Profile = "P11_CHAT_TO_RESPONSES_TEXT_BUFFERED_1"
+	ChatToMessagesBuffered      Profile = "P11_CHAT_TO_MESSAGES_TEXT_BUFFERED_1"
+	ResponsesToChatBuffered     Profile = "P11_RESPONSES_TO_CHAT_TEXT_BUFFERED_1"
+	ResponsesToMessagesBuffered Profile = "P11_RESPONSES_TO_MESSAGES_TEXT_BUFFERED_1"
+	MessagesToChatBuffered      Profile = "P11_MESSAGES_TO_CHAT_TEXT_BUFFERED_1"
+	MessagesToResponsesBuffered Profile = "P11_MESSAGES_TO_RESPONSES_TEXT_BUFFERED_1"
+	AnthropicVersion                    = "2026-10-21"
+	PlatformPlain                       = "PLATFORM_PLAIN"
+	SellerDecrypted                     = "SELLER_DECRYPTED"
 )
 
 func (p Profile) path() string {
-	switch p {
+	switch p.clientProfile() {
 	case ChatText:
 		return "/v1/chat/completions"
 	case ResponsesText:
@@ -34,6 +40,31 @@ func (p Profile) path() string {
 		return "/v1/messages"
 	}
 	return ""
+}
+
+// Converted profiles are explicit BUFFERED profiles. Existing native profiles,
+// release evidence and signed execution manifests never silently gain them.
+func (p Profile) clientProfile() Profile {
+	switch p {
+	case ChatToResponsesBuffered, ChatToMessagesBuffered:
+		return ChatText
+	case ResponsesToChatBuffered, ResponsesToMessagesBuffered:
+		return ResponsesText
+	case MessagesToChatBuffered, MessagesToResponsesBuffered:
+		return MessagesText
+	}
+	return p
+}
+func (p Profile) backendProfile() Profile {
+	switch p {
+	case ChatToResponsesBuffered, MessagesToResponsesBuffered:
+		return ResponsesText
+	case ChatToMessagesBuffered, ResponsesToMessagesBuffered:
+		return MessagesText
+	case ResponsesToChatBuffered, MessagesToChatBuffered:
+		return ChatText
+	}
+	return p
 }
 
 // Binding is supplied by a trusted, preconfirmed route resolver, never by model
@@ -157,7 +188,7 @@ func New(c Config) (*Core, error) {
 	}
 	u, err := url.Parse(b.Endpoint)
 	if err != nil || u == nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.ForceQuery ||
-		u.Fragment != "" || u.Opaque != "" || u.RawPath != "" || u.Path != b.Profile.path() {
+		u.Fragment != "" || u.Opaque != "" || u.RawPath != "" || u.Path != b.Profile.backendProfile().path() {
 		return nil, ErrConfig
 	}
 	ip := net.ParseIP(u.Hostname())

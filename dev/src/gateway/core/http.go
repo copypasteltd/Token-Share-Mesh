@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"p11.local/compute/gateway/sub2compat"
 )
 
 func (c *Core) ServeHTTP(w http.ResponseWriter, r *http.Request) { c.Forward(w, r) }
@@ -71,10 +73,10 @@ func (c *Core) Forward(w http.ResponseWriter, r *http.Request) (out Outcome) {
 	if r.ContentLength > int64(c.limits.RequestBytes) {
 		return fail(413, "request_too_large")
 	}
-	if !validHeaders(r, c.binding.Profile) {
+	if !validHeaders(r, c.binding.Profile.clientProfile()) {
 		return fail(400, "unsupported_headers")
 	}
-	cred, e := credential(r, c.binding.Profile)
+	cred, e := credential(r, c.binding.Profile.clientProfile())
 	if e != nil {
 		return fail(401, "invalid_credential")
 	}
@@ -92,6 +94,7 @@ func (c *Core) Forward(w http.ResponseWriter, r *http.Request) (out Outcome) {
 		return fail(400, "request_interrupted")
 	}
 	req, e := validateRequest(raw, c.binding, c.limits)
+	defer clear(raw)
 	if e != nil {
 		return fail(400, "unsupported_fields")
 	}
@@ -159,10 +162,12 @@ func (c *Core) Forward(w http.ResponseWriter, r *http.Request) (out Outcome) {
 	up.GetBody = nil // Never replay a possibly submitted model POST.
 	up.Header.Set("Content-Type", "application/json")
 	up.Header.Set("Accept", "application/json")
-	if req.stream {
+	convertedProfile := c.binding.Profile.clientProfile() != c.binding.Profile.backendProfile()
+	backendStream := req.stream && !convertedProfile
+	if backendStream {
 		up.Header.Set("Accept", "text/event-stream")
 	}
-	if c.binding.Profile == MessagesText {
+	if c.binding.Profile.backendProfile() == MessagesText {
 		up.Header.Set("x-api-key", secret)
 		up.Header.Set("anthropic-version", AnthropicVersion)
 	} else {
@@ -193,20 +198,39 @@ func (c *Core) Forward(w http.ResponseWriter, r *http.Request) (out Outcome) {
 	if ch, ok := params["charset"]; ok && !strings.EqualFold(ch, "utf-8") {
 		return fail(502, "backend_protocol")
 	}
-	if (!req.stream && typeName != "application/json") || (req.stream && typeName != "text/event-stream") {
+	if (!backendStream && typeName != "application/json") || (backendStream && typeName != "text/event-stream") {
 		return fail(502, "backend_protocol")
 	}
 	// Only valid semantic events refresh idle, never raw bytes or comments.
 	idle := time.AfterFunc(c.limits.Idle, grantCancel)
 	defer idle.Stop()
-	if !req.stream {
+	if !backendStream {
 		body, e := io.ReadAll(io.LimitReader(resp.Body, int64(c.limits.ResponseBytes)+1))
 		if e != nil || len(body) > c.limits.ResponseBytes || ctx.Err() != nil {
 			return fail(502, "upstream_interrupted")
 		}
-		body, kind, usage, e := responseJSON(body, c.binding, c.limits.ResponseBytes)
+		defer clear(body)
+		body, kind, usage, e := bridgedResponse(body, c.binding, c.limits.ResponseBytes)
 		if e != nil {
 			return fail(502, "backend_protocol")
+		}
+		defer clear(body)
+		if convertedProfile && req.stream {
+			frames, e := bufferedFrames(body, c.binding, req.includeUsage, c.limits, kind, usage)
+			if e != nil {
+				return fail(502, "backend_protocol")
+			}
+			defer sub2compat.ClearFrames(frames)
+			w.Header().Set("Content-Type", "text/event-stream")
+			w.Header().Set("Cache-Control", "no-store")
+			w.WriteHeader(200)
+			out.HeadersSent = true
+			if e = writeBufferedFrames(ctx, frames, write); e != nil {
+				out.Code = "downstream_interrupted"
+				return out
+			}
+			out.TerminalValidated, out.Delivered, out.Terminal, out.Usage = true, true, kind, usage
+			return out
 		}
 		out.TerminalValidated = true
 		out.Terminal = kind
@@ -320,6 +344,7 @@ func credential(r *http.Request, p Profile) (Credential, error) {
 	return Credential{"bearer", strings.TrimPrefix(a, "Bearer ")}, nil
 }
 func errorJSON(p Profile, code string) []byte {
+	p = p.clientProfile()
 	message := "Request could not be completed (" + code + ")."
 	if p == MessagesText {
 		t := "api_error"
@@ -344,6 +369,7 @@ func errorJSON(p Profile, code string) []byte {
 	return encode(map[string]any{"error": map[string]any{"message": message, "type": typeName, "param": nil, "code": code}})
 }
 func errorSSE(p Profile, code string) []byte {
+	p = p.clientProfile()
 	if p == MessagesText {
 		return []byte("event: error\ndata: " + string(errorJSON(p, code)) + "\n\n")
 	}
