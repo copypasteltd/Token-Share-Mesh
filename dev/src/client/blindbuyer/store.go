@@ -15,6 +15,7 @@ import (
 	"p11.local/compute/client/crypto-gateway/ciphercustody"
 	"p11.local/compute/client/crypto-gateway/endpoint"
 	"p11.local/compute/client/protocol/blindexecution"
+	"p11.local/compute/client/segmentedcache"
 	"p11.local/compute/shared/cipherwire"
 	"p11.local/compute/shared/ids"
 	"p11.local/compute/shared/strictjson"
@@ -29,6 +30,7 @@ type Store struct {
 	state             diskState
 	keys              *endpoint.Vault
 	cipher            *ciphercustody.Store
+	segments          *segmentedcache.Store
 	uses              map[string]context.CancelFunc
 	active            sync.WaitGroup
 	closing, poisoned bool
@@ -36,11 +38,14 @@ type Store struct {
 	done              chan struct{}
 }
 
-func OpenOwned(j Journal, key []byte, binding string, create *Config, keys *endpoint.Vault, custody *ciphercustody.Store) (_ *Store, answer error) {
+func OpenOwned(j Journal, key []byte, binding string, create *Config, keys *endpoint.Vault, custody *ciphercustody.Store) (*Store, error) {
+	return OpenOwnedWithSegments(j, key, binding, create, keys, custody, nil)
+}
+func OpenOwnedWithSegments(j Journal, key []byte, binding string, create *Config, keys *endpoint.Vault, custody *ciphercustody.Store, segments *segmentedcache.Store) (_ *Store, answer error) {
 	if j == nil || len(key) != 32 || !cipherwire.ValidHash(binding) || keys == nil || custody == nil {
 		return nil, ErrState
 	}
-	s := &Store{journal: j, key: append([]byte(nil), key...), keys: keys, cipher: custody, uses: map[string]context.CancelFunc{}, done: make(chan struct{}), state: diskState{Profile: Profile, Binding: binding, Commands: []command{}}}
+	s := &Store{journal: j, key: append([]byte(nil), key...), keys: keys, cipher: custody, segments: segments, uses: map[string]context.CancelFunc{}, done: make(chan struct{}), state: diskState{Profile: Profile, Binding: binding, Commands: []command{}}}
 	defer func() {
 		if answer != nil {
 			clear(s.key)

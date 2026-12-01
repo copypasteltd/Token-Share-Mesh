@@ -22,6 +22,10 @@ type buyerRuntime struct {
 }
 
 func manageBuyer(ctx context.Context, action string, args []string, input io.Reader, output, diagnostic io.Writer) int {
+	switch action {
+	case "buyer-cache-init", "buyer-cache-status", "buyer-cache-retire", "buyer-cache-clean":
+		return manageBuyerCache(ctx, action, args, input, output, diagnostic)
+	}
 	reject := func() int {
 		fmt.Fprintln(diagnostic, "original private buyer operation unavailable; retain original key, body, journal and ciphertext")
 		return 2

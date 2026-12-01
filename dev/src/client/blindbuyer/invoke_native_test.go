@@ -74,6 +74,7 @@ type fixturePlatform struct {
 	admission               testsupport.BlindAdmissionFixture
 	view                    blinddelivery.View
 	unknownOnce, badModel   bool
+	stream                  bool
 	issueUnknownOnce        bool
 	prepares, issues, posts int
 	postBodies              [][]byte
@@ -81,9 +82,12 @@ type fixturePlatform struct {
 }
 
 func fixtureBuyer(t *testing.T) (*Store, *memoryJournal, string, *fixturePlatform) {
+	return fixtureBuyerProfile(t, relay.ChatText)
+}
+func fixtureBuyerProfile(t *testing.T, protocol relay.Profile) (*Store, *memoryJournal, string, *fixturePlatform) {
 	t.Helper()
 	now := time.Now().UTC().Add(-time.Second)
-	f := testsupport.BlindText(t, string(relay.ChatText), now)
+	f := testsupport.BlindText(t, string(protocol), now)
 	b, e := endpoint.OpenOwned(&memoryJournal{}, bytes.Repeat([]byte{1}, 32), strings.Repeat("b", 64), true)
 	if e != nil {
 		t.Fatal(e)
@@ -164,8 +168,14 @@ func (r *fixturePlatform) issue() {
 		model = "other_model"
 	}
 	body, _ := json.Marshal(map[string]any{"id": "chatcmpl_" + o.Call, "object": "chat.completion", "created": time.Now().Unix(), "model": model, "choices": []any{map[string]any{"index": 0, "message": map[string]any{"role": "assistant", "content": "private fixed fixture"}, "finish_reason": "stop", "logprobs": nil}}, "usage": map[string]int{"prompt_tokens": 3, "completion_tokens": 2, "total_tokens": 5}})
+	contentType := "application/json"
+	if r.stream {
+		clear(body)
+		body = segmentProtocolFixture(r.t, r.admission)
+		contentType = "text/event-stream"
+	}
 	var raw bytes.Buffer
-	m, e := cryptogateway.SealObject(context.Background(), r.seller, send, cipherstream.PrivateHeaders{Profile: "P11_PRIVATE_HEADERS_1", Status: 200, ContentType: "application/json"}, bytes.NewReader(body), &raw, "SUCCESS", time.Now().UTC().Add(45*time.Second), time.Now().UTC())
+	m, e := cryptogateway.SealObject(context.Background(), r.seller, send, cipherstream.PrivateHeaders{Profile: "P11_PRIVATE_HEADERS_1", Status: 200, ContentType: contentType}, bytes.NewReader(body), &raw, "SUCCESS", time.Now().UTC().Add(45*time.Second), time.Now().UTC())
 	clear(body)
 	if e != nil {
 		r.t.Fatal(e)

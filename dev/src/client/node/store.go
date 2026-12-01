@@ -24,6 +24,7 @@ import (
 	"p11.local/compute/client/mediaworkspace"
 	"p11.local/compute/client/protocol/devicecontrol"
 	"p11.local/compute/client/protocol/executionlease"
+	"p11.local/compute/client/segmentedcache"
 	"p11.local/compute/shared/ids"
 	"p11.local/compute/shared/strictjson"
 	"path/filepath"
@@ -94,6 +95,7 @@ type state struct {
 	CryptoID     string       `json:"endpoint_key_vault_id,omitempty"`
 	CipherID     string       `json:"cipher_custody_id,omitempty"`
 	BuyerID      string       `json:"blind_buyer_journal_id,omitempty"`
+	SegmentID    string       `json:"buyer_segment_cache_id,omitempty"`
 }
 
 // Store holds an OS-level single-writer lock until Close, including during
@@ -113,6 +115,7 @@ type Store struct {
 	cryptoKeys            *endpoint.Vault
 	cipherCustody         *ciphercustody.Store
 	blindBuyer            *blindbuyer.Store
+	buyerSegments         *segmentedcache.Store
 	nativeMu              sync.Mutex
 	nativeRentals         map[string]*NativeRental
 	comfyRentals          map[string]*ComfyRental
@@ -354,6 +357,9 @@ func (s *Store) validate() error {
 	if v.BuyerID != "" && (!executionlease.Hash(v.BuyerID) || v.CryptoID == "" || v.CipherID == "") {
 		return ErrState
 	}
+	if v.SegmentID != "" && (!executionlease.Hash(v.SegmentID) || v.BuyerID == "" || v.CipherID == "" || v.CryptoID == "") {
+		return ErrState
+	}
 	if v.KernelID != "" && (!executionlease.Hash(v.KernelID) || v.DeviceID == "" || v.Config.Kind != "GPU_DEVICE") {
 		return ErrState
 	}
@@ -473,12 +479,16 @@ func (s *Store) finishClose() {
 		cryptoKeys := s.cryptoKeys
 		cipherCustody := s.cipherCustody
 		blindBuyer := s.blindBuyer
+		buyerSegments := s.buyerSegments
 		s.nativeMu.Unlock()
 		// Cancel all nested owners before joining any of them. A crypto use
 		// may own a custody callback, and vice versa; sequential cancellation
 		// could otherwise wait on an owner that has not received stop yet.
 		if blindBuyer != nil {
 			blindBuyer.BeginClose()
+		}
+		if buyerSegments != nil {
+			buyerSegments.BeginClose()
 		}
 		if cryptoKeys != nil {
 			cryptoKeys.BeginClose()
@@ -514,6 +524,12 @@ func (s *Store) finishClose() {
 			cipherCustody.Close()
 			s.nativeMu.Lock()
 			s.cipherCustody = nil
+			s.nativeMu.Unlock()
+		}
+		if buyerSegments != nil {
+			buyerSegments.Close()
+			s.nativeMu.Lock()
+			s.buyerSegments = nil
 			s.nativeMu.Unlock()
 		}
 		if cryptoKeys != nil {

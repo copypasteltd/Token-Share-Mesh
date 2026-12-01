@@ -190,3 +190,7 @@ READING 已开始但未保存签名、部分写入的原密文、未知替换残
 | BC-T037 | TestBuyerCLIRejectsUnknownCommandWithoutEchoingArguments | dev/src/client/cmd/p11-node/buyer_test.go | False | 未编译/未运行 |
 | BC-T038 | TestBuyerCLIRejectsWildcardRuntimeAndPrivateUnknownFieldsBeforeNodeOpen | dev/src/client/cmd/p11-node/buyer_test.go | False | 未编译/未运行 |
 | BC-T039 | TestBuyerCredentialGenerationRejectsArgumentsThatCouldExposeSecrets | dev/src/client/cmd/p11-node/buyer_test.go | False | 未编译/未运行 |
+
+## R026 LS-001—060 本地分段加密缓存 / Local segmented cache source
+
+R026新增[LS-001—060](附录-本地分段加密缓存与SDK重放源码.md)：LS新增原OS根下显式启用的LOCAL_SEGMENTED_1/AES256GCM_64K_1买方文本缓存：独立64KiB段/原scope与回执/完整最坏预留/WRITING先记、全Store两明文LRU槽、真实文件Sync/Close/READY后成功尾及三原生协议SDK原结果重放、原代数明确退役/空闲过期清理/父取消join及四元数据CLI源码。当前166控制规划/226schema/120表/137控制HTTP及3个平台SDK/3个本机SDK路径不变，无新SQL。原网络密文格式不改；1MiB存储旧草案未发布，以本suite细化。Android/JNI/媒体Range、跨语言审查、全局内存/多副本磁盘预算、未知根/暂存/孤儿/丢钥精确恢复及全部56/222其余接线继续待。全部子项未验收，同一R026全量生产及测试源码齐备后集中验证，本次不是整轮完成。 本次39项新测试定义未编译运行；没有真实设备/性能、密码审查、支付或SDK联调通过证据，无新截图或录屏。

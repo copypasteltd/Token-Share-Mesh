@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"p11.local/compute/client/blindbuyer"
+	"p11.local/compute/client/segmentedcache"
 	"strings"
 )
 
@@ -106,12 +107,24 @@ func (s *Store) OpenBlindBuyer() (*blindbuyer.Store, error) {
 	return s.openBlindBuyerLocked(nil)
 }
 func (s *Store) openBlindBuyerLocked(create *blindbuyer.Config) (*blindbuyer.Store, error) {
+	var segments *segmentedcache.Store
+	if s.s.SegmentID != "" {
+		var e error
+		if s.buyerSegments == nil {
+			segments, e = s.openBuyerSegmentsLocked(nil)
+			if e != nil {
+				return nil, e
+			}
+		} else {
+			segments = s.buyerSegments
+		}
+	}
 	binding := s.buyerBinding()
 	mac := hmac.New(sha256.New, s.master)
 	_, _ = mac.Write([]byte("P11_BLIND_BUYER_WRAP_KEY_1\x00" + binding))
 	key := mac.Sum(nil)
 	defer clear(key)
-	owner, e := blindbuyer.OpenOwned(buyerJournal{s}, key, binding, create, s.cryptoKeys, s.cipherCustody)
+	owner, e := blindbuyer.OpenOwnedWithSegments(buyerJournal{s}, key, binding, create, s.cryptoKeys, s.cipherCustody, segments)
 	if e != nil {
 		return nil, e
 	}

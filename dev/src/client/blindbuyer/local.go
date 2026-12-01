@@ -253,6 +253,8 @@ func RunLocal(ctx context.Context, s *Store, remote Remote, c LocalConfig) error
 	if e != nil {
 		return ErrState
 	}
+	stopMaintenance := s.startSegmentMaintenance(owned)
+	defer stopMaintenance()
 	h := &http.Server{Handler: l, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, IdleTimeout: 10 * time.Second, MaxHeaderBytes: 16384}
 	done := make(chan error, 1)
 	go func() { done <- h.Serve(listener) }()
@@ -266,6 +268,7 @@ func RunLocal(ctx context.Context, s *Store, remote Remote, c LocalConfig) error
 	}
 	_ = listener.Close()
 	_ = h.Close()
+	stopMaintenance()
 	closeCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	if l.Close(closeCtx) != nil {

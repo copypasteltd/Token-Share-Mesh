@@ -1,0 +1,407 @@
+{
+  "profile_id": "LOCAL_SEGMENTED_1",
+  "suite_id": "AES256GCM_64K_1",
+  "authority": "docs/技术开发/附录-本地分段加密缓存与SDK重放源码.md",
+  "source_refs": [
+    "dev/src/client/blindbuyer/README.md",
+    "dev/src/client/blindbuyer/invoke_native_test.go",
+    "dev/src/client/blindbuyer/local.go",
+    "dev/src/client/blindbuyer/receive.go",
+    "dev/src/client/blindbuyer/segmented.go",
+    "dev/src/client/blindbuyer/segmented_native_test.go",
+    "dev/src/client/blindbuyer/store.go",
+    "dev/src/client/cmd/p11-node/buyer.go",
+    "dev/src/client/cmd/p11-node/buyer_cache.go",
+    "dev/src/client/cmd/p11-node/buyer_cache_test.go",
+    "dev/src/client/node/blind_buyer.go",
+    "dev/src/client/node/segmented_cache.go",
+    "dev/src/client/node/segmented_cache_test.go",
+    "dev/src/client/node/store.go",
+    "dev/src/client/segmentedcache/README.md",
+    "dev/src/client/segmentedcache/cache_test.go",
+    "dev/src/client/segmentedcache/read.go",
+    "dev/src/client/segmentedcache/retire.go",
+    "dev/src/client/segmentedcache/store.go",
+    "dev/src/client/segmentedcache/types.go",
+    "dev/src/client/segmentedcache/write.go",
+    "dev/tools/整理R026本地分段缓存源码.py",
+    "dev/开发轮次执行规则.md",
+    "docs/技术开发/contracts/local-segmented-cache-source-v1.json",
+    "docs/技术开发/附录-本地分段加密缓存与SDK重放源码.md",
+    "scripts/技术开发数据.py",
+    "scripts/端对端加密数据.py"
+  ],
+  "development_policy": "dev/开发轮次执行规则.md",
+  "key_domains": {
+    "root": "P11_BUYER_SEGMENT_CACHE_ROOT_1",
+    "metadata": "P11/LOCAL_SEGMENTED/METADATA/1",
+    "object_data": "P11/LOCAL_SEGMENTED/DATA/1",
+    "scope_hash": "P11/LOCAL_SEGMENTED/SCOPE/1",
+    "domain_separator": "ZERO_BYTE",
+    "object_key_kind": "HMAC_SHA256_ROOT_RANDOM_128BIT_ID_SCOPE",
+    "nonce": "ASCII_SG01_UINT64BE_SEGMENT_INDEX",
+    "tag_bytes": 16,
+    "aad_order": [
+      "Profile",
+      "Suite",
+      "Root",
+      "ID",
+      "Scope",
+      "Index",
+      "Bytes"
+    ],
+    "aad_encoding": "GO_ENCODING_JSON_STRUCT_NATIVE_SUITE_SOURCE_ONLY"
+  },
+  "scope_fields": [
+    "profile_id",
+    "command_id",
+    "buyer_id",
+    "seller_id",
+    "order_id",
+    "call_id",
+    "delivery_id",
+    "contract_hash",
+    "original_request_body_mac",
+    "original_output_manifest_hash",
+    "original_read_receipt_hash",
+    "local_bundle_hash",
+    "peer_bundle_hash",
+    "protocol_profile_id",
+    "expires_at",
+    "maximum_plain_bytes"
+  ],
+  "limits": {
+    "segment_plain_bytes": 65536,
+    "maximum_plain_object_bytes": 67108864,
+    "native_nonstream_plain_limit_bytes": 524288,
+    "global_plain_lru_slots": 2,
+    "global_plain_lru_bytes": 131072,
+    "copy_buffer_bytes": 65536,
+    "maximum_active_uses": 2,
+    "maximum_policy_capacity_bytes": 536870912,
+    "maximum_active_objects": 64,
+    "maximum_history": 256,
+    "maximum_encrypted_journal_bytes": 2097152,
+    "maximum_native_directory_entries": 8192,
+    "cli_input_bytes": 16384,
+    "expiry_retirement_per_listener_pass": 1,
+    "expiry_pass_interval_seconds": 1
+  },
+  "states": [
+    "WRITING",
+    "READY",
+    "RETIRING",
+    "RETIRED"
+  ],
+  "retirement_decision": "RETIRE_LOCAL_COPY_ALLOW_ORIGINAL_REBUILD",
+  "cli": [
+    "buyer-cache-init",
+    "buyer-cache-status",
+    "buyer-cache-retire",
+    "buyer-cache-clean"
+  ],
+  "requirements": "LS001—060",
+  "tests": [
+    {
+      "id": "LS-T001",
+      "name": "TestSegmentRandomAccessAuthenticatesBoundariesAndNeverPersistsPlaintext",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T002",
+      "name": "TestSegmentLRUHasOnlyTwoGlobalSlotsAndErasesEvictedAndReleasedBuffers",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T003",
+      "name": "TestSegmentTwoReadersShareTwoSlotsAndThirdAdmissionDoesNotOpenFile",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T004",
+      "name": "TestSegmentTamperSwapTruncateAndAppendNeverBecomeReadableSuccess",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T005",
+      "name": "TestSegmentScopeAndHandleCannotCrossOriginalPartiesRequestOrReceipt",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T006",
+      "name": "TestSegmentFullReservationPrecedesProducerAndInterruptedWriteCannotReplayProducer",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T007",
+      "name": "TestSegmentCapacityRefusesBeforeAnyProducerAndRetiredObjectsFreeAdmission",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T008",
+      "name": "TestSegmentOverrunCannotPublishREADYOrAutomaticallyStartAgain",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T009",
+      "name": "TestSegmentREADYReplaysWithoutProducerAndSurvivesOriginalRootReopen",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T010",
+      "name": "TestSegmentExplicitRetirementUsesNewKeyDomainAndRejectsLateOldHandle",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T011",
+      "name": "TestSegmentInterruptedReopenKeepsWRITINGUntilExplicitRetirement",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T012",
+      "name": "TestSegmentMissingJournalWrongRootAndOrphanFailClosed",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T013",
+      "name": "TestSegmentUnknownREADYCommitPoisonsLiveOwnerWithoutReleasingSuccessfulTail",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T014",
+      "name": "TestSegmentExpiredCleanupIsIdleOnlyAndCannotCancelAnotherSDKReader",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T015",
+      "name": "TestSegmentRetireTimeoutRetainsGateAndResumesOnlyExactOriginalGeneration",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T016",
+      "name": "TestSegmentCloseCancelsActualBlockingFileAndJoinsBeforeErasingRoot",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T017",
+      "name": "TestSegmentExpiredScopeAndOutOfBoundsNeverReturnUnverifiedBytes",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T018",
+      "name": "TestSegmentAuthenticatedInvalidHistoryCannotUnderReserveOrReuseGeneration",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T019",
+      "name": "TestSegmentMissingREADYFileNeverReexecutesProducer",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T020",
+      "name": "TestSegmentEmptyProducerLeavesInterruptedIntentInsteadOfREADY",
+      "source": "dev/src/client/segmentedcache/cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T021",
+      "name": "TestBuyerNativeSegmentReplayDoesNotOpenOriginalCipherOrCreateAnotherReceipt",
+      "source": "dev/src/client/blindbuyer/segmented_native_test.go",
+      "kind": "NATIVE_CRYPTO_PROTOCOL_COMPOSITION_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T022",
+      "name": "TestBuyerNativeThreeSSETailsWaitForDurableSegmentCacheThenReplayExactly",
+      "source": "dev/src/client/blindbuyer/segmented_native_test.go",
+      "kind": "NATIVE_CRYPTO_PROTOCOL_COMPOSITION_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T023",
+      "name": "TestBuyerNativeUnknownSegmentREADYNeverReleasesJSONOrSSESuccessfulTail",
+      "source": "dev/src/client/blindbuyer/segmented_native_test.go",
+      "kind": "NATIVE_CRYPTO_PROTOCOL_COMPOSITION_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T024",
+      "name": "TestBuyerNativeSegmentReplayStillRequiresCurrentPeerAndOriginalRemoteReceipt",
+      "source": "dev/src/client/blindbuyer/segmented_native_test.go",
+      "kind": "NATIVE_CRYPTO_PROTOCOL_COMPOSITION_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T025",
+      "name": "TestBuyerNativeExplicitLocalRetirementRebuildsOnlySameOriginalOutput",
+      "source": "dev/src/client/blindbuyer/segmented_native_test.go",
+      "kind": "NATIVE_CRYPTO_PROTOCOL_COMPOSITION_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T026",
+      "name": "TestBuyerNativeClosedSegmentCacheFailsWithoutNewExecutionOrPlainFallback",
+      "source": "dev/src/client/blindbuyer/segmented_native_test.go",
+      "kind": "NATIVE_CRYPTO_PROTOCOL_COMPOSITION_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T027",
+      "name": "TestBuyerNativeSDKDisconnectAfterREADYKeepsExactLocalReplayAndOriginalReceipt",
+      "source": "dev/src/client/blindbuyer/segmented_native_test.go",
+      "kind": "NATIVE_CRYPTO_PROTOCOL_COMPOSITION_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T028",
+      "name": "TestBuyerSegmentMaintenanceWorkerIsOwnedAndJoinedWithoutStartingListener",
+      "source": "dev/src/client/blindbuyer/segmented_native_test.go",
+      "kind": "NATIVE_CRYPTO_PROTOCOL_COMPOSITION_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T029",
+      "name": "TestNodeSegmentCacheRequiresOriginalBuyerAndValidPolicyBeforeNewAnchor",
+      "source": "dev/src/client/node/segmented_cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T030",
+      "name": "TestNodeSegmentCacheInitAuthenticatesOriginalBuyerJournalBeforeAddingRoot",
+      "source": "dev/src/client/node/segmented_cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T031",
+      "name": "TestNodeSegmentCacheIsExplicitOptInAndSharesOriginalRootAfterReopen",
+      "source": "dev/src/client/node/segmented_cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T032",
+      "name": "TestNodeSegmentMissingAnchoredJournalBlocksBuyerAndCannotMintAnotherRoot",
+      "source": "dev/src/client/node/segmented_cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T033",
+      "name": "TestNodeSegmentUnknownStagingAndOrphanAreRetainedWithoutAdoption",
+      "source": "dev/src/client/node/segmented_cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T034",
+      "name": "TestNodeSegmentREADYFileSurvivesOriginalOwnerAndCorruptionDoesNotRebuild",
+      "source": "dev/src/client/node/segmented_cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T035",
+      "name": "TestNodeCloseCancelsAndJoinsSegmentOwnerBeforeMasterAndOSRootRelease",
+      "source": "dev/src/client/node/segmented_cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T036",
+      "name": "TestNodeSegmentFilesRejectTraversalAndNonOriginalFileNames",
+      "source": "dev/src/client/node/segmented_cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T037",
+      "name": "TestBuyerCacheCLIRejectsUnknownPrivateArgumentsWithoutEcho",
+      "source": "dev/src/client/cmd/p11-node/buyer_cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T038",
+      "name": "TestBuyerCacheCLIRejectsNonCanonicalPolicyAndUnscopedRetirementBeforeOpen",
+      "source": "dev/src/client/cmd/p11-node/buyer_cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "LS-T039",
+      "name": "TestBuyerCacheCLIRejectsDuplicateKeysOversizedMetadataAndPositionalContent",
+      "source": "dev/src/client/cmd/p11-node/buyer_cache_test.go",
+      "kind": "NATIVE_FILE_AES_OR_CLI_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "status": "SOURCE_ONLY_UNVERIFIED",
+  "annex": "docs/技术开发/附录-本地分段加密缓存与SDK重放源码.md",
+  "source_contract": "docs/技术开发/contracts/local-segmented-cache-source-v1.json",
+  "native_buyer_original_receipt_sdk_tail_cache_node_cli_source_wired": true,
+  "opt_in_required": true,
+  "network_cipher_format_changed": false,
+  "android_or_media_wired": false,
+  "cross_language_vectors_or_review_passed": false,
+  "all_disk_copies_unified_budget_proven": false,
+  "whole_system_4mib_proven": false,
+  "unknown_root_staging_or_orphan_reset_implemented": false,
+  "migration_added_or_applied": false,
+  "compiled_or_executed": false,
+  "new_media_captured": false,
+  "full_development_round_complete": false,
+  "test_definition_count": 39,
+  "remaining": [
+    "Android/JNI/媒体Range和ComfyUI受控文件适配、跨语言向量/独立审查、可信UI/LAN配对",
+    "整个Node多副本磁盘容量/全局4MiB流控重排与真实设备/性能验证",
+    "未知根/暂存/孤儿/丢钥精确恢复与保留历史达到上限的受控归档",
+    "同一全56/222其余生产接线和测试源码；DEV32无证明OFF、DEV55延后"
+  ],
+  "planned_control_operations": 166,
+  "registered_control_schemas": 226,
+  "platform_tables": 120,
+  "control_http_operations": 137,
+  "native_sdk_data_plane_operations": 3,
+  "local_buyer_sdk_operations": 3
+}

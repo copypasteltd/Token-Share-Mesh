@@ -99,6 +99,9 @@ func (s *Store) receiveAndServe(ctx context.Context, id string, remote Remote, s
 	if e = s.checkRecorded(ctx, c, remote); e != nil {
 		return e
 	}
+	if s.segments != nil {
+		return s.serveSegmented(ctx, c, sink)
+	}
 	consumer, e := textconsume.New(c.Spec, sink)
 	if e != nil {
 		return e

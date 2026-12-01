@@ -275,6 +275,18 @@
     "compiled_or_executed": false,
     "full_scope_complete": false
   },
+  "local_segmented_cache_source": {
+    "status": "SOURCE_ONLY_UNVERIFIED",
+    "annex": "docs/技术开发/附录-本地分段加密缓存与SDK重放源码.md",
+    "source_contract": "docs/技术开发/contracts/local-segmented-cache-source-v1.json",
+    "suite_id": "AES256GCM_64K_1",
+    "native_buyer_text_cache_tail_replay_node_cli_source_wired": true,
+    "android_or_media_wired": false,
+    "global_resource_budgets_proven": false,
+    "unknown_root_reset_implemented": false,
+    "compiled_or_executed": false,
+    "full_scope_complete": false
+  },
   "unproven_capabilities": [
     "PERSONAL_COMPUTE_SELLER_ADMISSION",
     "C2C_COMMISSION_SPLIT",
