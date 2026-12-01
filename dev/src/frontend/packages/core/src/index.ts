@@ -10,3 +10,4 @@ export * from './payment-flow';
 export * from './refund';
 export * from './completion';
 export * from './reputation';
+export * from './disputes';

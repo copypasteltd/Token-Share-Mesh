@@ -353,6 +353,7 @@ func rolesTx(ctx context.Context, tx pgx.Tx, p Principal) (Principal, error) {
 		return Principal{}, err
 	}
 	p.Scopes = []string{"identity:read", "session:manage", "market:read", "review:read", "review:appeal"}
+	p.Scopes = append(p.Scopes, "dispute:create", "dispute:read", "dispute:respond", "dispute:appeal", "dispute:evidence")
 	for _, role := range p.Roles {
 		switch role {
 		case "BUYER":
@@ -376,6 +377,7 @@ func rolesTx(ctx context.Context, tx pgx.Tx, p Principal) (Principal, error) {
 			p.Scopes = append(p.Scopes, "refund:review")
 		case "SUPPORT":
 			p.Scopes = append(p.Scopes, "review:read", "review:moderate")
+			p.Scopes = append(p.Scopes, "admin:dispute")
 		}
 	}
 	sort.Strings(p.Scopes)

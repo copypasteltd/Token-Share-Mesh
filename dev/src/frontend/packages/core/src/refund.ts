@@ -8,7 +8,7 @@ export interface RefundApplication {
   refund_id: string; order_id: string; payment_id: string; version: number;
   state: 'REQUESTED' | 'PROCESSING' | 'UNKNOWN' | 'SUCCEEDED' | 'FAILED'; requested_fen: number; confirmed_fen: number;
   updated_at: string; review_state: 'PENDING' | 'APPROVED' | 'REJECTED' | 'REVOKED'; review_version: number;
-  reason_code: RefundReason; review_reason_code?: string; review_required: boolean;
+  reason_code: RefundReason; review_reason_code?: string; review_required: boolean; dispute_recommendation_ref?: string; dispute_recommendation_state?: string;
 }
 export interface RefundReview extends RefundApplication {
   buyer_id: string; seller_id: string; order_version: number; payment_version: number;
@@ -17,14 +17,14 @@ export interface RefundReview extends RefundApplication {
 interface RefundPage { items: RefundApplication[]; next_cursor: string | null }
 export interface RefundState {
   order: string; items: RefundApplication[]; cursor: string | null; queue: RefundApplication[]; queueCursor: string | null;
-  review: RefundReview | null; busy: boolean; pending: boolean; error: string; notice: string;
+  review: RefundReview | null; busy: boolean; pending: boolean; error: string; notice: string; recommendation: string;
 }
 type Pending = { profile: 'TSM_REFUND_COMMAND_1'; owner: string; path: string; key: string; body: Record<string, unknown> };
 const id = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z][A-Za-z0-9_-]{2,127}$/.test(v);
 const integer = (v: unknown, min = 0, max = 2147483647): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= min && v <= max;
 const exact = (v: Record<string, unknown>, keys: readonly string[]) => { if (Object.keys(v).some(k => !keys.includes(k))) throw new ApiError('INVALID_RESPONSE'); };
 const ids = (v: unknown, max = 50): string[] => { if (!Array.isArray(v) || v.length > max || v.some(x => !id(x)) || new Set(v).size !== v.length) throw new ApiError('INVALID_RESPONSE'); return [...v]; };
-const baseKeys = ['refund_id','order_id','payment_id','version','state','requested_fen','confirmed_fen','updated_at','review_state','review_version','reason_code','review_reason_code','review_required'];
+const baseKeys = ['refund_id','order_id','payment_id','version','state','requested_fen','confirmed_fen','updated_at','review_state','review_version','reason_code','review_reason_code','review_required','dispute_recommendation_ref','dispute_recommendation_state'];
 export function refundApplicationOf(value: unknown): RefundApplication {
   const v = object(value); exact(v, baseKeys);
   if (!id(v.refund_id) || !id(v.order_id) || !id(v.payment_id) || !integer(v.version, 1) || !integer(v.review_version, 1) ||
@@ -33,6 +33,7 @@ export function refundApplicationOf(value: unknown): RefundApplication {
     typeof v.updated_at !== 'string' || !/^\d{4}-\d\d-\d\dT/.test(v.updated_at) || !Number.isFinite(Date.parse(v.updated_at)) ||
     typeof v.reason_code !== 'string' || !Object.prototype.hasOwnProperty.call(refundReasons, v.reason_code) || typeof v.review_required !== 'boolean' ||
     (v.review_reason_code !== undefined && !id(v.review_reason_code)) || (['PENDING','REJECTED'].includes(String(v.review_state)) && v.state !== 'REQUESTED')) throw new ApiError('INVALID_RESPONSE');
+  if(v.dispute_recommendation_ref===undefined?v.dispute_recommendation_state!==undefined:!id(v.dispute_recommendation_ref)||typeof v.dispute_recommendation_state!=='string'||!['INDEPENDENT_REFUND_REVIEW_REQUIRED','HISTORICAL_RECOMMENDATION_UNDER_APPEAL'].includes(v.dispute_recommendation_state))throw new ApiError('INVALID_RESPONSE');
   return { ...v } as unknown as RefundApplication;
 }
 export function refundReviewOf(value: unknown): RefundReview {
@@ -56,13 +57,14 @@ export function refundFinancialLabel(v: RefundApplication): string {
   if (v.review_state === 'PENDING' || v.review_state === 'REJECTED') return '未创建渠道退款';
   return ({ REQUESTED: '退款意图已保存，尚未提交', PROCESSING: '已提交，等待原渠道确认', UNKNOWN: '渠道结果未确认，保留原退款号', SUCCEEDED: '原渠道已确认退款成功', FAILED: '需独立复核渠道失败事实' })[v.state];
 }
-const initial = (): RefundState => ({ order: '', items: [], cursor: null, queue: [], queueCursor: null, review: null, busy: false, pending: false, error: '', notice: '' });
+const initial = (): RefundState => ({ order: '', items: [], cursor: null, queue: [], queueCursor: null, review: null, busy: false, pending: false, error: '', notice: '', recommendation: '' });
 function validateCommand(p: Pending): void {
   if (p.profile !== 'TSM_REFUND_COMMAND_1' || !id(p.owner) || !/^cmd_[A-Za-z0-9_-]{1,120}$/.test(p.key)) throw new Error('原售后记录需要核对，请保留记录。');
   const b = object(p.body), apply = /^\/orders\/([A-Za-z][A-Za-z0-9_-]{2,127})\/refunds$/.exec(p.path), decide = /^\/finance\/refund-reviews\/([A-Za-z][A-Za-z0-9_-]{2,127})\/decisions$/.exec(p.path), revoke = /^\/finance\/refund-reviews\/([A-Za-z][A-Za-z0-9_-]{2,127})\/revocations$/.exec(p.path);
   if (apply) {
-    exact(b, ['expected_order_version','reason_code','requested_fen','evidence_refs']);
+    exact(b, ['expected_order_version','reason_code','requested_fen','evidence_refs','dispute_recommendation_ref']);
     if (!integer(b.expected_order_version, 1) || !integer(b.requested_fen, 1, 5000) || typeof b.reason_code !== 'string' || !Object.prototype.hasOwnProperty.call(refundReasons, b.reason_code)) throw new ApiError('INVALID_REQUEST');
+    if(b.dispute_recommendation_ref!==undefined&&!id(b.dispute_recommendation_ref))throw new ApiError('INVALID_REQUEST');
     if (b.evidence_refs !== undefined) ids(b.evidence_refs); return;
   }
   if (decide) {
@@ -135,9 +137,10 @@ export class RefundFlow {
       throw error;
     }
   }
+  useRecommendation(ref:string,order:string):void{if(this.order?.order_id!==order||ref!==''&&!id(ref))return;this.update({recommendation:ref});}
   async apply(reason: RefundReason, requested: number): Promise<void> {
     const order = this.order; if (!order || this.client.current()?.profile.user_id !== order.buyer_id) return;
-    await this.perform(async (epoch, owner) => { const v = await this.command(epoch, owner, '/orders/' + order.order_id + '/refunds', { expected_order_version: order.version, reason_code: reason, requested_fen: requested, evidence_refs: [] }); this.update({ items: this.merge(this.state.items, [v]), notice: '申请已保存，等待独立审核；尚未提交渠道退款。' }); });
+    await this.perform(async (epoch, owner) => { const v = await this.command(epoch, owner, '/orders/' + order.order_id + '/refunds', { expected_order_version: order.version, reason_code: reason, requested_fen: requested, evidence_refs: [], ...(this.state.recommendation?{dispute_recommendation_ref:this.state.recommendation}:{}) }); this.update({ items: this.merge(this.state.items, [v]), notice: '申请已保存，等待独立审核；尚未提交渠道退款。' }); });
   }
   async reviews(more = false): Promise<void> {
     await this.perform(async (epoch, owner) => { const cursor = more ? this.state.queueCursor : null; if (more && !cursor) return;

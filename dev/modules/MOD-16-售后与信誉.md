@@ -18,7 +18,7 @@ P11｜开发细则 v1.0｜MOD-16｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | 计划路径 | dev/src/internal/support |
 | 协作模块 | [MOD-01](MOD-01-身份授权.md)、[MOD-04](MOD-04-合同订单路由预算.md)、[MOD-13](MOD-13-文件媒体.md) |
 | 应用服务 | ReviewEligibility、DisputeService、AppealService |
-| 权威表 | reviews、disputes、appeals、evidence_grants、review_contexts、review_decisions、review_appeals、review_appeal_outcomes |
+| 权威表 | reviews、disputes、appeals、evidence_grants、review_contexts、review_decisions、review_appeals、review_appeal_outcomes、dispute_contexts、dispute_statements、dispute_decisions、dispute_appeal_contexts、dispute_holds、dispute_copy_grants、dispute_copy_reads、dispute_refund_recommendations、refund_application_dispute_links、dispute_actions、dispute_copy_abandonments |
 | 适用约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-014](../docs/02-表格化需求约束.md#CON-014)、[CON-018](../docs/02-表格化需求约束.md#CON-018)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-039](../docs/02-表格化需求约束.md#CON-039)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-046](../docs/02-表格化需求约束.md#CON-046) |
 | 核心规范 | [14-前端路由状态与接口集成.md](../../docs/技术开发/14-前端路由状态与接口集成.md) |
 
@@ -38,6 +38,19 @@ P11｜开发细则 v1.0｜MOD-16｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | INT-143 | listReviewModerationQueue | GET /support/reviews | [DEV-50](../开发细则总表.md#DEV-50) | review:moderate | READ_PROJECTION / 见权威契约 |
 | INT-144 | decideReviewModeration | POST /support/reviews/{review_id}/decisions | [DEV-50](../开发细则总表.md#DEV-50) | review:moderate | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
 | INT-145 | getReviewHistory | GET /reviews/{review_id}/history | [DEV-50](../开发细则总表.md#DEV-50) | review:read | READ_PROJECTION / 见权威契约 |
+| INT-146 | getDisputePolicy | GET /dispute-policy | [DEV-49](../开发细则总表.md#DEV-49) | dispute:read | READ_PROJECTION / 见权威契约 |
+| INT-147 | listOrderDisputes | GET /orders/{order_id}/disputes | [DEV-49](../开发细则总表.md#DEV-49) | dispute:read | READ_PROJECTION / 见权威契约 |
+| INT-148 | listDisputeQueue | GET /admin/disputes | [DEV-49](../开发细则总表.md#DEV-49) | admin:dispute | READ_PROJECTION / 见权威契约 |
+| INT-149 | claimDisputeReview | POST /admin/disputes/{dispute_id}/claim | [DEV-49](../开发细则总表.md#DEV-49) | admin:dispute | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-150 | replyDispute | POST /disputes/{dispute_id}/statements | [DEV-49](../开发细则总表.md#DEV-49) | dispute:respond | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-151 | closeDispute | POST /disputes/{dispute_id}/close | [DEV-49](../开发细则总表.md#DEV-49) | dispute:read | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-152 | createDisputeCopy | POST /disputes/{dispute_id}/copies | [DEV-49](../开发细则总表.md#DEV-49) | dispute:evidence | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-153 | readDisputeCopy | GET /disputes/{dispute_id}/copies/{copy_id}/content | [DEV-49](../开发细则总表.md#DEV-49) | dispute:read | READ_PROJECTION / 见权威契约 |
+| INT-154 | confirmDisputeCopyRead | POST /disputes/{dispute_id}/copies/{copy_id}/read-confirmations | [DEV-49](../开发细则总表.md#DEV-49) | admin:dispute | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-155 | revokeDisputeCopy | POST /disputes/{dispute_id}/copies/{copy_id}/revocations | [DEV-49](../开发细则总表.md#DEV-49) | dispute:evidence | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-156 | getDisputeHistory | GET /disputes/{dispute_id}/history | [DEV-49](../开发细则总表.md#DEV-49) | dispute:read | READ_PROJECTION / 见权威契约 |
+| INT-157 | recoverDisputeCopy | POST /disputes/{dispute_id}/copy-recoveries | [DEV-49](../开发细则总表.md#DEV-49) | dispute:evidence | TX-01_OR_MODULE_LOCAL / 见权威契约 |
+| INT-158 | abandonDisputeCopy | POST /disputes/{dispute_id}/copy-abandonments | [DEV-49](../开发细则总表.md#DEV-49) | dispute:evidence | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
 
 [完整控制面、数据表与需求追踪](../docs/04-接口数据与需求追踪.md)；请求/响应 Schema 和响应码沿用既有 OpenAPI。
 
@@ -57,7 +70,7 @@ P11｜开发细则 v1.0｜MOD-16｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | 实施目标 | 实现双方证据/责任/决定/申诉，争议hold与限时内容授权。 |
 | 原完成证据 | 不索私钥/全量prompt；未知资金不凭客服按钮改成功，申诉保留旧决定。 |
 | 门槛 | E12 |
-| 控制操作 | createDispute、getDispute、createAppeal、recordDisputeDecision |
+| 控制操作 | createDispute、getDispute、createAppeal、recordDisputeDecision、getDisputePolicy、listOrderDisputes、listDisputeQueue、claimDisputeReview、replyDispute、closeDispute、createDisputeCopy、readDisputeCopy、confirmDisputeCopyRead、revokeDisputeCopy、getDisputeHistory、recoverDisputeCopy、abandonDisputeCopy |
 | 需求约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-014](../docs/02-表格化需求约束.md#CON-014)、[CON-018](../docs/02-表格化需求约束.md#CON-018)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-039](../docs/02-表格化需求约束.md#CON-039)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-046](../docs/02-表格化需求约束.md#CON-046) |
 | 统一交付 | 适用 CHK-01—08；不适用项注明理由；证据规则见 DOC-06 |
 

@@ -46,6 +46,20 @@ FROM p11.refund_applications WHERE id=$1 FOR UPDATE`, id).Scan(&a.ID, &a.Order, 
 		}
 	}
 	a.RequestHash = hash
+	if input.DisputeRecommendation != "" {
+		var ref string
+		if e = tx.QueryRow(ctx, `SELECT recommendation_id FROM p11.refund_application_dispute_links WHERE refund_id=$1 AND order_id=$2 AND buyer_id=$3 AND seller_id=$4`, a.ID, o.ID, o.Buyer, o.Seller).Scan(&ref); e != nil {
+			return o, paid, a, e
+		}
+		if ref != input.DisputeRecommendation {
+			return o, paid, a, ErrBinding
+		}
+		a.DisputeRecommendation = ref
+		a.DisputeRecommendationState, e = disputeRecommendationTx(ctx, tx, ref, o.ID, o.Buyer, o.Seller)
+		if e != nil {
+			return o, paid, a, e
+		}
+	}
 	a.State = "REQUESTED"
 	a.Version = a.ReviewVersion
 	if a.DecisionRef != "" {

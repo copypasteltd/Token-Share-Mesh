@@ -18,6 +18,7 @@ import (
 	"p11.local/compute/client/protocol/devicecontrol"
 	"p11.local/compute/internal/blindtransfer"
 	"p11.local/compute/internal/dispatch/device"
+	"p11.local/compute/internal/disputes"
 	"p11.local/compute/internal/endpointregistry"
 	"p11.local/compute/internal/identity"
 	"p11.local/compute/internal/invocation"
@@ -63,6 +64,7 @@ type Config struct {
 	BlindTransfer                    *blindtransfer.Service
 	BlindExecution                   *blindtransfer.Execution
 	Reputation                       *reputation.Service
+	Disputes                         *disputes.Service
 }
 type Server struct {
 	c                          Config
@@ -78,6 +80,9 @@ type actor struct {
 }
 
 func New(c Config) (*Server, error) {
+	if c.Disputes != nil && (!c.Disputes.UsesDB(c.Sessions.DB) || !c.Disputes.UsesDB(c.Trade.DB)) {
+		return nil, fault.New(fault.Unavailable, "Disputes and original identity/trade must share one store")
+	}
 	if c.Reputation != nil && (!c.Reputation.UsesDB(c.Sessions.DB) || !c.Reputation.UsesDB(c.Trade.DB)) {
 		return nil, fault.New(fault.Unavailable, "Reputation and original identity/trade must share one store")
 	}

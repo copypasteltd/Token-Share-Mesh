@@ -14,26 +14,29 @@ import (
 )
 
 type RefundApplicationInput struct {
-	ExpectedOrderVersion int64     `json:"expected_order_version"`
-	Reason               string    `json:"reason_code"`
-	Requested            money.Fen `json:"requested_fen"`
-	Evidence             []string  `json:"evidence_refs,omitempty"`
+	ExpectedOrderVersion  int64     `json:"expected_order_version"`
+	Reason                string    `json:"reason_code"`
+	Requested             money.Fen `json:"requested_fen"`
+	Evidence              []string  `json:"evidence_refs,omitempty"`
+	DisputeRecommendation string    `json:"dispute_recommendation_ref,omitempty"`
 }
 type RefundApplication struct {
-	Replayed       bool      `json:"-"`
-	ID             string    `json:"refund_id"`
-	Order          string    `json:"order_id"`
-	Payment        string    `json:"payment_id"`
-	Version        int64     `json:"version"`
-	State          string    `json:"state"`
-	Requested      money.Fen `json:"requested_fen"`
-	Confirmed      money.Fen `json:"confirmed_fen"`
-	Updated        time.Time `json:"updated_at"`
-	ReviewState    string    `json:"review_state"`
-	ReviewVersion  int64     `json:"review_version"`
-	Reason         string    `json:"reason_code"`
-	ReviewReason   string    `json:"review_reason_code,omitempty"`
-	ReviewRequired bool      `json:"review_required"`
+	Replayed                   bool      `json:"-"`
+	ID                         string    `json:"refund_id"`
+	Order                      string    `json:"order_id"`
+	Payment                    string    `json:"payment_id"`
+	Version                    int64     `json:"version"`
+	State                      string    `json:"state"`
+	Requested                  money.Fen `json:"requested_fen"`
+	Confirmed                  money.Fen `json:"confirmed_fen"`
+	Updated                    time.Time `json:"updated_at"`
+	ReviewState                string    `json:"review_state"`
+	ReviewVersion              int64     `json:"review_version"`
+	Reason                     string    `json:"reason_code"`
+	ReviewReason               string    `json:"review_reason_code,omitempty"`
+	ReviewRequired             bool      `json:"review_required"`
+	DisputeRecommendation      string    `json:"dispute_recommendation_ref,omitempty"`
+	DisputeRecommendationState string    `json:"dispute_recommendation_state,omitempty"`
 }
 type RefundApplicationPage struct {
 	Items []RefundApplication `json:"items"`
@@ -62,6 +65,9 @@ var refundReasons = map[string]bool{"NO_LONGER_NEEDED": true, "SERVICE_UNAVAILAB
 var refundReviewReasons = map[string]bool{"UNUSED_BALANCE_CONFIRMED": true, "INSUFFICIENT_EVIDENCE": true, "OUTSIDE_CONTRACT": true, "DUPLICATE_APPLICATION": true, "REQUIRES_FURTHER_REVIEW": true, "AUTHORITY_REVOKED": true}
 
 func normalizeRefundApplication(in RefundApplicationInput) (RefundApplicationInput, error) {
+	if in.DisputeRecommendation != "" && !ids.Valid(in.DisputeRecommendation) {
+		return in, ErrIntent
+	}
 	if in.ExpectedOrderVersion < 1 || in.ExpectedOrderVersion > 2147483647 || !refundReasons[in.Reason] || in.Requested < 1 || in.Requested > 5000 || len(in.Evidence) > 50 {
 		return in, ErrIntent
 	}
@@ -171,16 +177,30 @@ func (s *RefundService) Apply(ctx context.Context, p identity.Principal, order s
 				}
 			}
 			id := ids.New("refund")
+			var disputeState string
+			if in.DisputeRecommendation != "" {
+				disputeState, e = disputeRecommendationTx(ctx, tx, in.DisputeRecommendation, o.ID, o.Buyer, o.Seller)
+				if e != nil {
+					return outbox.StoredResult{}, e
+				}
+			}
 			refs, _ := json.Marshal(in.Evidence)
 			_, e = tx.Exec(ctx, `INSERT INTO p11.refund_applications(id,order_id,payment_id,buyer_id,seller_id,contract_hash,request_raw,request_digest,requested_fen,reason_code,evidence_refs,created_at,updated_at)
 VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$12)`, id, o.ID, paid.Intent.Scope.Payment, o.Buyer, o.Seller, o.Hash, request, outbox.Digest(request), in.Requested, in.Reason, refs, o.Now)
 			if e != nil {
 				return outbox.StoredResult{}, e
 			}
+			if in.DisputeRecommendation != "" {
+				if _, e = tx.Exec(ctx, `INSERT INTO p11.refund_application_dispute_links(refund_id,recommendation_id,order_id,buyer_id,seller_id) VALUES($1,$2,$3,$4,$5)`, id, in.DisputeRecommendation, o.ID, o.Buyer, o.Seller); e != nil {
+					return outbox.StoredResult{}, e
+				}
+			}
 			if e = refundApplicationEventTx(ctx, tx, id, 1, "RefundApplicationCreated", p.UserID); e != nil {
 				return outbox.StoredResult{}, e
 			}
 			v := RefundApplication{ID: id, Order: o.ID, Payment: paid.Intent.Scope.Payment, Version: 1, State: "REQUESTED", Requested: in.Requested, Updated: o.Now, ReviewState: "PENDING", ReviewVersion: 1, Reason: in.Reason}
+			v.DisputeRecommendation = in.DisputeRecommendation
+			v.DisputeRecommendationState = disputeState
 			body, _ := json.Marshal(v)
 			return outbox.StoredResult{Reference: id, Body: body, HTTPStatus: 201}, nil
 		})

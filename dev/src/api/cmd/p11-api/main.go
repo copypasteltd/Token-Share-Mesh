@@ -233,6 +233,13 @@ func run() error {
 	if blindExecution != nil {
 		defer blindExecution.Close()
 	}
+	disputeService, err := configuredDisputes(db)
+	if err != nil {
+		return err
+	}
+	if disputeService != nil {
+		defer disputeService.Close()
+	}
 	handler, err := controlhttp.New(controlhttp.Config{AllowedHosts: allowedHosts,
 		BrowserOrigin: os.Getenv("P11_BROWSER_ORIGIN"), InsecureLoopback: os.Getenv("P11_INSECURE_LOOPBACK") == "1", CursorKey: cursorKey,
 		Sessions: identity.Sessions{DB: db, Provider: provider, PepperVersion: "auth_v1", Peppers: map[string][]byte{"auth_v1": authPepper}, IdentityPepper: identityPepper, TTL: 12 * time.Hour},
@@ -251,6 +258,7 @@ func run() error {
 		BlindTransfer:     blindTransfer,
 		BlindExecution:    blindExecution,
 		Reputation:        &reputation.Service{DB: db},
+		Disputes:          disputeService,
 		Routes:            routecontract.Service{DB: db, PaymentEnvironment: os.Getenv("P11_PAYMENT_ENVIRONMENT")}})
 	if err != nil {
 		return err
@@ -274,7 +282,9 @@ func run() error {
 	go func() { defer close(blindRetireDone); runBlindRetirement(retireCtx, blindTransfer) }()
 	blindExecutionDone := make(chan struct{})
 	go func() { defer close(blindExecutionDone); runBlindExecutionRetirement(retireCtx, blindExecution) }()
-	defer func() { retireCancel(); <-retireDone; <-blindRetireDone; <-blindExecutionDone }()
+	disputeRetireDone := make(chan struct{})
+	go func() { defer close(disputeRetireDone); runDisputeRetirement(retireCtx, disputeService) }()
+	defer func() { retireCancel(); <-retireDone; <-blindRetireDone; <-blindExecutionDone; <-disputeRetireDone }()
 	done := make(chan struct{})
 	shutdownDone := make(chan struct{})
 	go func() {

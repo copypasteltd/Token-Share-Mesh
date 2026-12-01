@@ -1,7 +1,7 @@
 {
   "version": "P11_CONTROL_HTTP_R026",
   "base_path": "/v1/p11",
-  "scope": "106 original control/content/E2E/reputation source HTTP registrations; subjective trade reviews never grant device/privacy/usage/payment authority. SOURCE_ONLY.",
+  "scope": "123 original control/content/E2E/reputation/dispute source HTTP registrations. Explicit selected copies and support recommendations confer no financial authority. SOURCE_ONLY.",
   "operations": [
     {
       "operation_id": "createPaymentIntent",
@@ -743,6 +743,125 @@
       "method": "GET",
       "path": "/reviews/{review_id}/history",
       "handler": "getReviewHistory",
+      "anonymous": false
+    },
+    {
+      "operation_id": "createDispute",
+      "method": "POST",
+      "path": "/disputes",
+      "handler": "createDispute",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getDispute",
+      "method": "GET",
+      "path": "/disputes/{dispute_id}",
+      "handler": "getDispute",
+      "anonymous": false
+    },
+    {
+      "operation_id": "createAppeal",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/appeals",
+      "handler": "createAppeal",
+      "anonymous": false
+    },
+    {
+      "operation_id": "recordDisputeDecision",
+      "method": "POST",
+      "path": "/admin/disputes/{dispute_id}/decisions",
+      "handler": "recordDisputeDecision",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getDisputePolicy",
+      "method": "GET",
+      "path": "/dispute-policy",
+      "handler": "getDisputePolicy",
+      "anonymous": false
+    },
+    {
+      "operation_id": "listOrderDisputes",
+      "method": "GET",
+      "path": "/orders/{order_id}/disputes",
+      "handler": "listOrderDisputes",
+      "anonymous": false
+    },
+    {
+      "operation_id": "listDisputeQueue",
+      "method": "GET",
+      "path": "/admin/disputes",
+      "handler": "listDisputeQueue",
+      "anonymous": false
+    },
+    {
+      "operation_id": "claimDisputeReview",
+      "method": "POST",
+      "path": "/admin/disputes/{dispute_id}/claim",
+      "handler": "claimDisputeReview",
+      "anonymous": false
+    },
+    {
+      "operation_id": "replyDispute",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/statements",
+      "handler": "replyDispute",
+      "anonymous": false
+    },
+    {
+      "operation_id": "closeDispute",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/close",
+      "handler": "closeDispute",
+      "anonymous": false
+    },
+    {
+      "operation_id": "createDisputeCopy",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copies",
+      "handler": "createDisputeCopy",
+      "anonymous": false
+    },
+    {
+      "operation_id": "readDisputeCopy",
+      "method": "GET",
+      "path": "/disputes/{dispute_id}/copies/{copy_id}/content",
+      "handler": "readDisputeCopy",
+      "anonymous": false
+    },
+    {
+      "operation_id": "confirmDisputeCopyRead",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copies/{copy_id}/read-confirmations",
+      "handler": "confirmDisputeCopyRead",
+      "anonymous": false
+    },
+    {
+      "operation_id": "revokeDisputeCopy",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copies/{copy_id}/revocations",
+      "handler": "revokeDisputeCopy",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getDisputeHistory",
+      "method": "GET",
+      "path": "/disputes/{dispute_id}/history",
+      "handler": "getDisputeHistory",
+      "anonymous": false
+    },
+    {
+      "operation_id": "recoverDisputeCopy",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copy-recoveries",
+      "handler": "recoverDisputeCopy",
+      "anonymous": false
+    },
+    {
+      "operation_id": "abandonDisputeCopy",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copy-abandonments",
+      "handler": "abandonDisputeCopy",
       "anonymous": false
     }
   ]

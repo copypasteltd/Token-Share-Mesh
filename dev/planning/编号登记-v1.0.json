@@ -146,7 +146,20 @@
     "createReviewAppeal": "INT-142",
     "listReviewModerationQueue": "INT-143",
     "decideReviewModeration": "INT-144",
-    "getReviewHistory": "INT-145"
+    "getReviewHistory": "INT-145",
+    "getDisputePolicy": "INT-146",
+    "listOrderDisputes": "INT-147",
+    "listDisputeQueue": "INT-148",
+    "claimDisputeReview": "INT-149",
+    "replyDispute": "INT-150",
+    "closeDispute": "INT-151",
+    "createDisputeCopy": "INT-152",
+    "readDisputeCopy": "INT-153",
+    "confirmDisputeCopyRead": "INT-154",
+    "revokeDisputeCopy": "INT-155",
+    "getDisputeHistory": "INT-156",
+    "recoverDisputeCopy": "INT-157",
+    "abandonDisputeCopy": "INT-158"
   },
   "tables": {
     "acceptances": "DATA-001",
@@ -248,6 +261,17 @@
     "review_contexts": "DATA-097",
     "review_decisions": "DATA-098",
     "review_appeals": "DATA-099",
-    "review_appeal_outcomes": "DATA-100"
+    "review_appeal_outcomes": "DATA-100",
+    "dispute_contexts": "DATA-101",
+    "dispute_statements": "DATA-102",
+    "dispute_decisions": "DATA-103",
+    "dispute_appeal_contexts": "DATA-104",
+    "dispute_holds": "DATA-105",
+    "dispute_copy_grants": "DATA-106",
+    "dispute_copy_reads": "DATA-107",
+    "dispute_refund_recommendations": "DATA-108",
+    "refund_application_dispute_links": "DATA-109",
+    "dispute_actions": "DATA-110",
+    "dispute_copy_abandonments": "DATA-111"
   }
 }

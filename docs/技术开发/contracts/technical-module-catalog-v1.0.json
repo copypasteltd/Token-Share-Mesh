@@ -469,7 +469,18 @@
         "review_contexts",
         "review_decisions",
         "review_appeals",
-        "review_appeal_outcomes"
+        "review_appeal_outcomes",
+        "dispute_contexts",
+        "dispute_statements",
+        "dispute_decisions",
+        "dispute_appeal_contexts",
+        "dispute_holds",
+        "dispute_copy_grants",
+        "dispute_copy_reads",
+        "dispute_refund_recommendations",
+        "refund_application_dispute_links",
+        "dispute_actions",
+        "dispute_copy_abandonments"
       ],
       "application_services": [
         "ReviewEligibility",

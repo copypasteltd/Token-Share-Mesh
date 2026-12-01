@@ -1,0 +1,573 @@
+{
+  "profile_id": "P11_ORIGINAL_ORDER_DISPUTE_SOURCE_1",
+  "authority": "docs/技术开发/附录-原订单争议与有限举证源码.md",
+  "source_refs": [
+    "dev/planning/编号登记-v1.0.json",
+    "dev/src/api/cmd/p11-api/disputes.go",
+    "dev/src/api/cmd/p11-api/disputes_test.go",
+    "dev/src/api/cmd/p11-api/main.go",
+    "dev/src/api/internal/http/disputes.go",
+    "dev/src/api/internal/http/routes.go",
+    "dev/src/api/internal/http/routes.json",
+    "dev/src/api/internal/http/server.go",
+    "dev/src/api/tests/disputes_http_test.go",
+    "dev/src/frontend/packages/core/src/disputes.ts",
+    "dev/src/frontend/packages/core/src/index.ts",
+    "dev/src/frontend/packages/core/src/model.ts",
+    "dev/src/frontend/packages/core/src/refund.ts",
+    "dev/src/frontend/packages/core/tests/disputes.test.ts",
+    "dev/src/internal/disputes/commands.go",
+    "dev/src/internal/disputes/copies.go",
+    "dev/src/internal/disputes/copy_recovery.go",
+    "dev/src/internal/disputes/crypto.go",
+    "dev/src/internal/disputes/maintenance.go",
+    "dev/src/internal/disputes/queries.go",
+    "dev/src/internal/disputes/service.go",
+    "dev/src/internal/disputes/types.go",
+    "dev/src/internal/disputes/types_test.go",
+    "dev/src/internal/identity/sessions.go",
+    "dev/src/internal/payments/refund_application.go",
+    "dev/src/internal/payments/refund_application_store.go",
+    "dev/src/internal/payments/refund_dispute.go",
+    "dev/src/internal/persistence/migrations/028_original_order_disputes.sql",
+    "dev/src/internal/persistence/migrations/source-v28.json",
+    "dev/src/miniapp/src/app.css",
+    "dev/src/miniapp/src/components/disputes.tsx",
+    "dev/src/miniapp/src/components/refund.tsx",
+    "dev/src/miniapp/src/pages/order/index.tsx",
+    "dev/src/tests/integration/disputes_test.go",
+    "dev/src/web/src/disputes.tsx",
+    "dev/src/web/src/main.tsx",
+    "dev/src/web/src/refund.tsx",
+    "dev/src/web/src/styles.css",
+    "dev/tools/整理R026原订单争议源码.py",
+    "dev/开发轮次执行规则.md",
+    "docs/技术开发/contracts/original-order-disputes-source-v1.json",
+    "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+    "docs/技术开发/附录-原订单争议与有限举证源码.md",
+    "scripts/技术开发数据.py",
+    "scripts/白皮书契约数据.py"
+  ],
+  "development_policy": "dev/开发轮次执行规则.md",
+  "policy_profile_id": "P11_ORIGINAL_DISPUTE_POLICY_1",
+  "statement_consent_version": "dispute_statement_v1",
+  "selected_copy_consent_version": "dispute_selected_copy_v1",
+  "copy_limits": {
+    "maximum_text_codepoints": 4096,
+    "maximum_png_bytes": 262144,
+    "maximum_png_pixels": 1048576,
+    "maximum_request_bytes": 393216,
+    "maximum_active_copies_per_case": 8,
+    "maximum_historical_copies_per_case": 64,
+    "maximum_owner_active_cipher_bytes": 8388608,
+    "maximum_copy_ttl_seconds": 86400
+  },
+  "operations": [
+    {
+      "id": "INT-013",
+      "operation_id": "createDispute",
+      "method": "POST",
+      "path": "/disputes"
+    },
+    {
+      "id": "INT-036",
+      "operation_id": "getDispute",
+      "method": "GET",
+      "path": "/disputes/{dispute_id}"
+    },
+    {
+      "id": "INT-007",
+      "operation_id": "createAppeal",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/appeals"
+    },
+    {
+      "id": "INT-070",
+      "operation_id": "recordDisputeDecision",
+      "method": "POST",
+      "path": "/admin/disputes/{dispute_id}/decisions"
+    },
+    {
+      "id": "INT-146",
+      "operation_id": "getDisputePolicy",
+      "method": "GET",
+      "path": "/dispute-policy"
+    },
+    {
+      "id": "INT-147",
+      "operation_id": "listOrderDisputes",
+      "method": "GET",
+      "path": "/orders/{order_id}/disputes"
+    },
+    {
+      "id": "INT-148",
+      "operation_id": "listDisputeQueue",
+      "method": "GET",
+      "path": "/admin/disputes"
+    },
+    {
+      "id": "INT-149",
+      "operation_id": "claimDisputeReview",
+      "method": "POST",
+      "path": "/admin/disputes/{dispute_id}/claim"
+    },
+    {
+      "id": "INT-150",
+      "operation_id": "replyDispute",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/statements"
+    },
+    {
+      "id": "INT-151",
+      "operation_id": "closeDispute",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/close"
+    },
+    {
+      "id": "INT-152",
+      "operation_id": "createDisputeCopy",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copies"
+    },
+    {
+      "id": "INT-153",
+      "operation_id": "readDisputeCopy",
+      "method": "GET",
+      "path": "/disputes/{dispute_id}/copies/{copy_id}/content"
+    },
+    {
+      "id": "INT-154",
+      "operation_id": "confirmDisputeCopyRead",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copies/{copy_id}/read-confirmations"
+    },
+    {
+      "id": "INT-155",
+      "operation_id": "revokeDisputeCopy",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copies/{copy_id}/revocations"
+    },
+    {
+      "id": "INT-156",
+      "operation_id": "getDisputeHistory",
+      "method": "GET",
+      "path": "/disputes/{dispute_id}/history"
+    },
+    {
+      "id": "INT-157",
+      "operation_id": "recoverDisputeCopy",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copy-recoveries"
+    },
+    {
+      "id": "INT-158",
+      "operation_id": "abandonDisputeCopy",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copy-abandonments"
+    }
+  ],
+  "tables": {
+    "dispute_contexts": "DATA-101",
+    "dispute_statements": "DATA-102",
+    "dispute_decisions": "DATA-103",
+    "dispute_appeal_contexts": "DATA-104",
+    "dispute_holds": "DATA-105",
+    "dispute_copy_grants": "DATA-106",
+    "dispute_copy_reads": "DATA-107",
+    "dispute_refund_recommendations": "DATA-108",
+    "refund_application_dispute_links": "DATA-109",
+    "dispute_actions": "DATA-110",
+    "dispute_copy_abandonments": "DATA-111"
+  },
+  "requirements": "DS001—060",
+  "tests": [
+    {
+      "id": "DS-T001",
+      "name": "TestDisputePolicyRequiresExplicitBoundedWindowsAndPublication",
+      "source": "dev/src/internal/disputes/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T002",
+      "name": "TestDisputePolicyDigestBindsAllFrozenSLAFields",
+      "source": "dev/src/internal/disputes/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T003",
+      "name": "TestDisputeOpenRequiresOriginalVersionResolutionAndSharedStatementConsent",
+      "source": "dev/src/internal/disputes/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T004",
+      "name": "TestDisputeStatementsRejectInvalidUTF8ControlsAndWhitespace",
+      "source": "dev/src/internal/disputes/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T005",
+      "name": "TestInsufficientEvidenceCannotAssignResponsibilityOrInventReferences",
+      "source": "dev/src/internal/disputes/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T006",
+      "name": "TestDisputeCopyRequiresIndependentExplicitConsentAndOneContentKind",
+      "source": "dev/src/internal/disputes/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T007",
+      "name": "TestSelectedPNGRejectsTruncationTrailingBytesAndExcessivePixels",
+      "source": "dev/src/internal/disputes/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T008",
+      "name": "TestSelectedCopyCipherBindsOriginalScopeAndRejectsMutation",
+      "source": "dev/src/internal/disputes/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T009",
+      "name": "TestMissingSelectedCopyKeyDoesNotRegenerateOrDecrypt",
+      "source": "dev/src/internal/disputes/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T010",
+      "name": "TestDisputeServiceOwnsKeyCopyAndStopsNewWorkOnClose",
+      "source": "dev/src/internal/disputes/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T011",
+      "name": "TestAbsentDisputeServiceDoesNotFabricateOriginalMetadata",
+      "source": "dev/src/internal/disputes/types_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T012",
+      "name": "TestDisputeOriginalPartiesAndPolicyRemainFrozen",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T013",
+      "name": "TestDisputeForeignAccountCannotReadReplyOrOpen",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T014",
+      "name": "TestDisputeOriginalKeyReplaysButChangedBodyCannotReplaceIt",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T015",
+      "name": "TestDisputeConcurrentNewKeysStillOpenOneOriginalCase",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T016",
+      "name": "TestRevokedPublishedPolicyStopsNewIntakeButPreservesOldRights",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T017",
+      "name": "TestOriginalPartyCannotReviewOwnDisputeEvenWithSupportRole",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T018",
+      "name": "TestDisputeIndependentAppealCannotBeClaimedByOriginalReviewer",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T019",
+      "name": "TestSelectedCopyCipherAndOwnerPreviewNeverAuthorizeCounterparty",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T020",
+      "name": "TestSelectedCopyDecisionRequiresExplicitCurrentReadConfirmation",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T021",
+      "name": "TestSelectedCopyBaseRevocationImmediatelyBlocksReadAndMaintenancePurges",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T022",
+      "name": "TestLostCopyBodyRecoveryDoesNotCreateCopyAndExplicitAbandonmentFencesOldKey",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T023",
+      "name": "TestSuccessfulCopyRecoveryReturnsOriginalHistoricalCopyID",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T024",
+      "name": "TestDisputeMetadataDecisionCannotManufactureRefundOnUnpaidOrder",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T025",
+      "name": "TestDisputeOriginalHistoryRetainsStatementsAndConsecutiveActions",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T026",
+      "name": "TestDisputeRecommendationLinksOnlyOriginalPendingRefundWithoutMoneyMovement",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T027",
+      "name": "TestDisputeRecommendationCannotRetargetAnotherOriginalPayment",
+      "source": "dev/src/tests/integration/disputes_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T028",
+      "name": "TestHTTPOriginalDisputeReadsRequireCurrentAuthenticatedAccount",
+      "source": "dev/src/api/tests/disputes_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T029",
+      "name": "TestHTTPDisputeAbsentPolicyServiceReturnsUnavailable",
+      "source": "dev/src/api/tests/disputes_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T030",
+      "name": "TestHTTPDisputeAllWritesIncludingReadOnlyRecoveryPreserveCookieCsrf",
+      "source": "dev/src/api/tests/disputes_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T031",
+      "name": "TestHTTPDisputeRequestCannotSubmitContentKeysOrPretendFinancialAuthority",
+      "source": "dev/src/api/tests/disputes_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T032",
+      "name": "TestHTTPDisputePaginationRejectsDuplicateUnknownAndNoncanonicalValues",
+      "source": "dev/src/api/tests/disputes_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T033",
+      "name": "TestHTTPDisputeSelectedCopyDecoderRejectsMixedAndUnknownPrivateFields",
+      "source": "dev/src/api/tests/disputes_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T034",
+      "name": "TestHTTPBuyerCannotReadIndependentDisputeQueue",
+      "source": "dev/src/api/tests/disputes_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T035",
+      "name": "TestDisputeConfigurationIsOptionalWithoutInventedPolicy",
+      "source": "dev/src/api/cmd/p11-api/disputes_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T036",
+      "name": "TestDisputeKeyFileRequiresAbsoluteRegularExactBound",
+      "source": "dev/src/api/cmd/p11-api/disputes_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T037",
+      "name": "TestDisputeConfigurationRejectsUnknownKeyMaterialFields",
+      "source": "dev/src/api/cmd/p11-api/disputes_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T038",
+      "name": "TestAbsentDisputeMaintenanceDoesNotLaunchAnOwner",
+      "source": "dev/src/api/cmd/p11-api/disputes_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T039",
+      "name": "dispute DTO rejects retargeted facts private fields and authority coercion",
+      "source": "dev/src/frontend/packages/core/tests/disputes.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T040",
+      "name": "dispute policy cannot fabricate an unbounded settlement lock",
+      "source": "dev/src/frontend/packages/core/tests/disputes.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T041",
+      "name": "cross-assignment copy and falsely decisive state are rejected",
+      "source": "dev/src/frontend/packages/core/tests/disputes.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T042",
+      "name": "private selected copy content is never put in persistent command storage",
+      "source": "dev/src/frontend/packages/core/tests/disputes.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T043",
+      "name": "unknown copy retry keeps exact original body and original operation key",
+      "source": "dev/src/frontend/packages/core/tests/disputes.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T044",
+      "name": "copy recovery after content left memory queries original key without inventing another copy",
+      "source": "dev/src/frontend/packages/core/tests/disputes.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T045",
+      "name": "explicit copy abandonment preserves original key while using a separate control command",
+      "source": "dev/src/frontend/packages/core/tests/disputes.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T046",
+      "name": "copy upload requires a separate explicit disclosure consent",
+      "source": "dev/src/frontend/packages/core/tests/disputes.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T047",
+      "name": "late selected content after page hide cannot repopulate private memory",
+      "source": "dev/src/frontend/packages/core/tests/disputes.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T048",
+      "name": "late dispute reply after account change cannot retarget another account",
+      "source": "dev/src/frontend/packages/core/tests/disputes.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T049",
+      "name": "unknown shared statement preserves its original body and cannot be replaced",
+      "source": "dev/src/frontend/packages/core/tests/disputes.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T050",
+      "name": "corrupt stored control command cannot smuggle selected content into a retry",
+      "source": "dev/src/frontend/packages/core/tests/disputes.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T051",
+      "name": "refund recommendation is optional historical context and never financial approval",
+      "source": "dev/src/frontend/packages/core/tests/disputes.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "DS-T052",
+      "name": "refund recommendation action only selects context on the same original order",
+      "source": "dev/src/frontend/packages/core/tests/disputes.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "status": "SOURCE_ONLY_UNVERIFIED",
+  "annex": "docs/技术开发/附录-原订单争议与有限举证源码.md",
+  "source_contract": "docs/技术开发/contracts/original-order-disputes-source-v1.json",
+  "original_dispute_policy_review_copy_recovery_refund_context_http_ui_source_wired": true,
+  "support_decision_is_financial_authority": false,
+  "actual_personal_seller_settlement_complete": false,
+  "source_migration": "028_original_order_disputes.sql",
+  "migration_applied": false,
+  "compiled_or_executed": false,
+  "real_policy_payment_device_verified": false,
+  "new_media_captured": false,
+  "full_development_round_complete": false,
+  "test_definition_count": 52,
+  "remaining": [
+    "实际个人卖家渠道结算及其独立批准/原号恢复，已有暂缓门槛不能替代DEV40",
+    "真实政策/审核证据、完整退款争议交叉链、真实超时/并发/重启和真机界面/性能验证",
+    "Sub2API源码裁剪、LMA/JNI/媒体、可信配对/批准更新、独立计量/正式接受、密文未知状态恢复/全局流控及全部其余56/222生产接线与测试源码"
+  ],
+  "planned_control_operations": 158,
+  "registered_control_schemas": 212,
+  "platform_tables": 111,
+  "control_http_operations": 123,
+  "native_sdk_data_plane_operations": 3,
+  "local_buyer_sdk_operations": 3
+}

@@ -8,6 +8,7 @@ export function RefundPanel({ model, order }: { model: AppModel; order: Order })
  const fen = /^[1-9]\d{0,3}$/.test(amount) ? Number(amount) : 0;
  if (state.order !== order.order_id) return null;
  return <section aria-label='原订单售后'><h3>原订单售后</h3><p>申请由独立金融审核人核对。审核状态和渠道资金状态分别展示。</p>
+  {state.recommendation&&<p>已引用原争议中的退款建议，仍需独立资金审核。<button className='text-button' onClick={()=>flow.useRecommendation('',order.order_id)}>取消引用</button></p>}
   {session?.profile.user_id === order.buyer_id && <div><label className='field'>申请金额（分，最高 5000 分）<input inputMode='numeric' value={amount} maxLength={4} onChange={e => setAmount(e.target.value)} /></label>
    <label className='field'>申请原因<select value={reason} onChange={e => setReason(e.target.value as RefundReason)}>{(Object.keys(refundReasons) as RefundReason[]).map(r => <option key={r} value={r}>{refundReasons[r]}</option>)}</select></label>
    <button className='button' disabled={state.busy || state.pending || fen < 1 || fen > 5000} onClick={() => void flow.apply(reason,fen)}>提交 {fen > 0 ? yuan(fen) : ''} 退款申请</button></div>}
@@ -28,7 +29,7 @@ export function RefundReviewDesk({ model }: { model: AppModel }) {
   {state.queue.map(v => <article key={v.refund_id}><p className='break'>{v.refund_id} · {yuan(v.requested_fen)}</p><p>{refundReviewLabel(v)} · {refundFinancialLabel(v)}</p><button className='button' disabled={state.busy} onClick={() => void flow.openReview(v.refund_id)}>核对申请</button></article>)}
   {state.queueCursor && <button className='button' disabled={state.busy} onClick={() => void flow.reviews(true)}>加载更多</button>}
   {review && <article><h3>核对原申请</h3><dl className='facts'><dt>原订单</dt><dd className='break'>{review.order_id}</dd><dt>买家 / 卖家</dt><dd>{review.buyer_id} / {review.seller_id}</dd><dt>实收 / 申请</dt><dd>{yuan(review.collected_fen)} / {yuan(review.requested_fen)}</dd><dt>已占退款额度</dt><dd>{yuan(review.held_refund_fen)}</dd><dt>未消费累计上限</dt><dd>{yuan(review.maximum_refundable_fen)}</dd></dl>
-   {review.review_state === 'PENDING' && <><label className='field'>原退款路线<select value={route} onChange={e => { setRoute(e.target.value); setConfirmed(false); }}><option value=''>请选择已登记原路线</option>{review.refund_route_refs.map(r => <option value={r} key={r}>{r}</option>)}</select></label>
+   {review.dispute_recommendation_ref&&<p>已引用原争议建议 {review.dispute_recommendation_ref}；{review.dispute_recommendation_state==='HISTORICAL_RECOMMENDATION_UNDER_APPEAL'?'原处理正在复核，须单独核对当前事实。':'仍须独立核对原路、未消费额度和资金资格。'}</p>}{review.review_state === 'PENDING' && <><label className='field'>原退款路线<select value={route} onChange={e => { setRoute(e.target.value); setConfirmed(false); }}><option value=''>请选择已登记原路线</option>{review.refund_route_refs.map(r => <option value={r} key={r}>{r}</option>)}</select></label>
     <label className='field'>批准累计退款上限（分）<input inputMode='numeric' maxLength={4} value={maximum} onChange={e => { setMaximum(e.target.value); setConfirmed(false); }} /></label>
     <label><input type='checkbox' checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />我已核对原交易、未消费价款、执行清理及本次申请</label>
     <div><button className='button primary' disabled={state.busy || state.pending || !confirmed || !route || max < review.held_refund_fen + review.requested_fen || max > review.maximum_refundable_fen} onClick={() => void flow.decide(true,route,max)}>批准并保存原退款意图</button>

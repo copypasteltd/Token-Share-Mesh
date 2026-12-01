@@ -7267,52 +7267,39 @@
     "/disputes": {
       "post": {
         "operationId": "createDispute",
+        "summary": "createDispute",
         "tags": [
-          "AfterSales"
+          "OriginalDisputes"
         ],
-        "summary": "创建本人订单争议及选择性举证",
-        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[!-~]+$"
+            }
+          }
+        ],
         "security": [
           {
-            "BearerAuth": []
+            "BrowserCookie": []
           },
           {
-            "BrowserCookie": []
+            "BearerAuth": []
           }
         ],
         "x-required-scopes": [
           "dispute:create"
         ],
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 8,
-              "maxLength": 128
-            },
-            "description": "同主体/操作/资源范围同键同输入复用；不同输入409。未知结果先查询。"
-          }
-        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
         "responses": {
           "201": {
-            "description": "设计响应；不是运行证据。跨对象归属、状态与资金门槛仍在服务端验证。",
-            "headers": {
-              "X-Request-ID": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-                  "maxLength": 128
-                }
-              },
-              "Date": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
+            "description": "Original dispute metadata or explicitly authorized copy",
             "content": {
               "application/json": {
                 "schema": {
@@ -7335,9 +7322,6 @@
           },
           "409": {
             "$ref": "#/components/responses/409"
-          },
-          "422": {
-            "$ref": "#/components/responses/422"
           },
           "429": {
             "$ref": "#/components/responses/429"
@@ -7356,145 +7340,44 @@
             }
           }
         },
-        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie requests"
+        "x-browser-csrf": "Exact Origin/session-bound CSRF, including read-only POST recovery"
       }
     },
     "/disputes/{dispute_id}": {
       "get": {
         "operationId": "getDispute",
+        "summary": "getDispute",
         "tags": [
-          "AfterSales"
+          "OriginalDisputes"
         ],
-        "summary": "限权读取本人争议进度",
-        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dispute_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
         "security": [
           {
-            "BearerAuth": []
+            "BrowserCookie": []
           },
           {
-            "BrowserCookie": []
+            "BearerAuth": []
           }
         ],
         "x-required-scopes": [
           "dispute:read"
         ],
-        "parameters": [
-          {
-            "name": "dispute_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-              "maxLength": 128
-            }
-          }
-        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
         "responses": {
           "200": {
-            "description": "设计响应；不是运行证据。跨对象归属、状态与资金门槛仍在服务端验证。",
-            "headers": {
-              "X-Request-ID": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-                  "maxLength": 128
-                }
-              },
-              "Date": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Dispute"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/400"
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          },
-          "403": {
-            "$ref": "#/components/responses/403"
-          },
-          "404": {
-            "$ref": "#/components/responses/404"
-          },
-          "429": {
-            "$ref": "#/components/responses/429"
-          },
-          "503": {
-            "$ref": "#/components/responses/503"
-          }
-        }
-      }
-    },
-    "/disputes/{dispute_id}/appeals": {
-      "post": {
-        "operationId": "createAppeal",
-        "tags": [
-          "AfterSales"
-        ],
-        "summary": "按资格申请争议复核",
-        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。",
-        "security": [
-          {
-            "BearerAuth": []
-          },
-          {
-            "BrowserCookie": []
-          }
-        ],
-        "x-required-scopes": [
-          "dispute:appeal"
-        ],
-        "parameters": [
-          {
-            "name": "dispute_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 8,
-              "maxLength": 128
-            },
-            "description": "同主体/操作/资源范围同键同输入复用；不同输入409。未知结果先查询。"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "设计响应；不是运行证据。跨对象归属、状态与资金门槛仍在服务端验证。",
-            "headers": {
-              "X-Request-ID": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-                  "maxLength": 128
-                }
-              },
-              "Date": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
+            "description": "Original dispute metadata or explicitly authorized copy",
             "content": {
               "application/json": {
                 "schema": {
@@ -7518,8 +7401,83 @@
           "409": {
             "$ref": "#/components/responses/409"
           },
-          "422": {
-            "$ref": "#/components/responses/422"
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/disputes/{dispute_id}/appeals": {
+      "post": {
+        "operationId": "createAppeal",
+        "summary": "createAppeal",
+        "tags": [
+          "OriginalDisputes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dispute_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[!-~]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "dispute:appeal"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
+        "responses": {
+          "201": {
+            "description": "Original dispute metadata or explicitly authorized copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dispute"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
           },
           "429": {
             "$ref": "#/components/responses/429"
@@ -7538,7 +7496,7 @@
             }
           }
         },
-        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie requests"
+        "x-browser-csrf": "Exact Origin/session-bound CSRF, including read-only POST recovery"
       }
     },
     "/runner/leases/claim": {
@@ -8397,26 +8355,14 @@
     "/admin/disputes/{dispute_id}/decisions": {
       "post": {
         "operationId": "recordDisputeDecision",
+        "summary": "recordDisputeDecision",
         "tags": [
-          "AfterSales"
-        ],
-        "summary": "分权裁定争议并引用退款/责任规则",
-        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。",
-        "security": [
-          {
-            "BearerAuth": []
-          },
-          {
-            "BrowserCookie": []
-          }
-        ],
-        "x-required-scopes": [
-          "admin:dispute"
+          "OriginalDisputes"
         ],
         "parameters": [
           {
-            "name": "dispute_id",
             "in": "path",
+            "name": "dispute_id",
             "required": true,
             "schema": {
               "type": "string",
@@ -8425,34 +8371,33 @@
             }
           },
           {
-            "name": "Idempotency-Key",
             "in": "header",
+            "name": "Idempotency-Key",
             "required": true,
             "schema": {
               "type": "string",
               "minLength": 8,
-              "maxLength": 128
-            },
-            "description": "同主体/操作/资源范围同键同输入复用；不同输入409。未知结果先查询。"
+              "maxLength": 128,
+              "pattern": "^[!-~]+$"
+            }
           }
         ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "admin:dispute"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
         "responses": {
           "200": {
-            "description": "设计响应；不是运行证据。跨对象归属、状态与资金门槛仍在服务端验证。",
-            "headers": {
-              "X-Request-ID": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-                  "maxLength": 128
-                }
-              },
-              "Date": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
+            "description": "Original dispute metadata or explicitly authorized copy",
             "content": {
               "application/json": {
                 "schema": {
@@ -8476,9 +8421,6 @@
           "409": {
             "$ref": "#/components/responses/409"
           },
-          "422": {
-            "$ref": "#/components/responses/422"
-          },
           "429": {
             "$ref": "#/components/responses/429"
           },
@@ -8496,7 +8438,7 @@
             }
           }
         },
-        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie requests"
+        "x-browser-csrf": "Exact Origin/session-bound CSRF, including read-only POST recovery"
       }
     },
     "/admin/feature-gates": {
@@ -13248,6 +13190,1109 @@
           }
         }
       }
+    },
+    "/dispute-policy": {
+      "get": {
+        "operationId": "getDisputePolicy",
+        "summary": "getDisputePolicy",
+        "tags": [
+          "OriginalDisputes"
+        ],
+        "parameters": [],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "dispute:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
+        "responses": {
+          "200": {
+            "description": "Original dispute metadata or explicitly authorized copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputePolicyView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/orders/{order_id}/disputes": {
+      "get": {
+        "operationId": "listOrderDisputes",
+        "summary": "listOrderDisputes",
+        "tags": [
+          "OriginalDisputes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 10
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "dispute:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
+        "responses": {
+          "200": {
+            "description": "Original dispute metadata or explicitly authorized copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/admin/disputes": {
+      "get": {
+        "operationId": "listDisputeQueue",
+        "summary": "listDisputeQueue",
+        "tags": [
+          "OriginalDisputes"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 10
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "admin:dispute"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
+        "responses": {
+          "200": {
+            "description": "Original dispute metadata or explicitly authorized copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/admin/disputes/{dispute_id}/claim": {
+      "post": {
+        "operationId": "claimDisputeReview",
+        "summary": "claimDisputeReview",
+        "tags": [
+          "OriginalDisputes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dispute_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[!-~]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "admin:dispute"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
+        "responses": {
+          "200": {
+            "description": "Original dispute metadata or explicitly authorized copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dispute"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeVersionWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF, including read-only POST recovery"
+      }
+    },
+    "/disputes/{dispute_id}/statements": {
+      "post": {
+        "operationId": "replyDispute",
+        "summary": "replyDispute",
+        "tags": [
+          "OriginalDisputes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dispute_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[!-~]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "dispute:respond"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
+        "responses": {
+          "201": {
+            "description": "Original dispute metadata or explicitly authorized copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dispute"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeStatementWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF, including read-only POST recovery"
+      }
+    },
+    "/disputes/{dispute_id}/close": {
+      "post": {
+        "operationId": "closeDispute",
+        "summary": "closeDispute",
+        "tags": [
+          "OriginalDisputes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dispute_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[!-~]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "dispute:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
+        "responses": {
+          "200": {
+            "description": "Original dispute metadata or explicitly authorized copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dispute"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeVersionWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF, including read-only POST recovery"
+      }
+    },
+    "/disputes/{dispute_id}/copies": {
+      "post": {
+        "operationId": "createDisputeCopy",
+        "summary": "createDisputeCopy",
+        "tags": [
+          "OriginalDisputes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dispute_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[!-~]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "dispute:evidence"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
+        "responses": {
+          "201": {
+            "description": "Original dispute metadata or explicitly authorized copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dispute"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeCopyWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF, including read-only POST recovery"
+      }
+    },
+    "/disputes/{dispute_id}/copies/{copy_id}/content": {
+      "get": {
+        "operationId": "readDisputeCopy",
+        "summary": "readDisputeCopy",
+        "tags": [
+          "OriginalDisputes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dispute_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "copy_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "dispute:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
+        "responses": {
+          "200": {
+            "description": "Original dispute metadata or explicitly authorized copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeCopyContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-cache-policy": "no-store; no idempotency response copy or private content journal"
+      }
+    },
+    "/disputes/{dispute_id}/copies/{copy_id}/read-confirmations": {
+      "post": {
+        "operationId": "confirmDisputeCopyRead",
+        "summary": "confirmDisputeCopyRead",
+        "tags": [
+          "OriginalDisputes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dispute_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "copy_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[!-~]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "admin:dispute"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
+        "responses": {
+          "200": {
+            "description": "Original dispute metadata or explicitly authorized copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dispute"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeCopyActionWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF, including read-only POST recovery"
+      }
+    },
+    "/disputes/{dispute_id}/copies/{copy_id}/revocations": {
+      "post": {
+        "operationId": "revokeDisputeCopy",
+        "summary": "revokeDisputeCopy",
+        "tags": [
+          "OriginalDisputes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dispute_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "copy_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[!-~]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "dispute:evidence"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
+        "responses": {
+          "200": {
+            "description": "Original dispute metadata or explicitly authorized copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dispute"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeCopyActionWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF, including read-only POST recovery"
+      }
+    },
+    "/disputes/{dispute_id}/history": {
+      "get": {
+        "operationId": "getDisputeHistory",
+        "summary": "getDisputeHistory",
+        "tags": [
+          "OriginalDisputes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dispute_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,9}$",
+              "maxLength": 10
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 10
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "dispute:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
+        "responses": {
+          "200": {
+            "description": "Original dispute metadata or explicitly authorized copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeHistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/disputes/{dispute_id}/copy-recoveries": {
+      "post": {
+        "operationId": "recoverDisputeCopy",
+        "summary": "recoverDisputeCopy",
+        "tags": [
+          "OriginalDisputes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dispute_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "dispute:evidence"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
+        "responses": {
+          "200": {
+            "description": "Original dispute metadata or explicitly authorized copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisputeCopyRecovery"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeCopyRecoveryWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF, including read-only POST recovery"
+      }
+    },
+    "/disputes/{dispute_id}/copy-abandonments": {
+      "post": {
+        "operationId": "abandonDisputeCopy",
+        "summary": "abandonDisputeCopy",
+        "tags": [
+          "OriginalDisputes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dispute_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[!-~]+$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "dispute:evidence"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.",
+        "responses": {
+          "200": {
+            "description": "Original dispute metadata or explicitly authorized copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dispute"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeCopyAbandonWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF, including read-only POST recovery"
+      }
     }
   },
   "components": {
@@ -17109,6 +18154,11 @@
             },
             "minItems": 0,
             "maxItems": 50
+          },
+          "dispute_recommendation_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
           }
         },
         "required": [
@@ -17194,6 +18244,18 @@
           },
           "review_required": {
             "type": "boolean"
+          },
+          "dispute_recommendation_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "dispute_recommendation_state": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENT_REFUND_REVIEW_REQUIRED",
+              "HISTORICAL_RECOMMENDATION_UNDER_APPEAL"
+            ]
           }
         },
         "required": [
@@ -17210,7 +18272,15 @@
           "reason_code",
           "review_required"
         ],
-        "description": "审核拒绝不等于渠道失败；PENDING/REJECTED 的资金状态仍为 REQUESTED，confirmed_fen=0，尚无渠道退款。REVOKED 不回退已提交或已成功的金融事实。"
+        "description": "审核拒绝不等于渠道失败；PENDING/REJECTED 的资金状态仍为 REQUESTED，confirmed_fen=0，尚无渠道退款。REVOKED 不回退已提交或已成功的金融事实。",
+        "dependentRequired": {
+          "dispute_recommendation_ref": [
+            "dispute_recommendation_state"
+          ],
+          "dispute_recommendation_state": [
+            "dispute_recommendation_ref"
+          ]
+        }
       },
       "Settlement": {
         "type": "object",
@@ -17344,25 +18414,33 @@
             "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
             "maxLength": 128
           },
-          "reason_code": {
+          "expected_order_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483645
+          },
+          "policy_id": {
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
             "maxLength": 128
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "SERVICE_UNAVAILABLE",
+              "DELIVERY_OR_SPECIFICATION",
+              "BILLING_OR_PAYMENT",
+              "PRIVACY_OR_ACCESS",
+              "OTHER_CONTRACT_ISSUE"
+            ]
           },
           "statement": {
             "type": "string",
             "minLength": 1,
             "maxLength": 4000
           },
-          "selective_evidence_refs": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-              "maxLength": 128
-            },
-            "minItems": 0,
-            "maxItems": 20
+          "visibility_consent_version": {
+            "const": "dispute_statement_v1"
           },
           "requested_resolution": {
             "type": "string",
@@ -17376,9 +18454,11 @@
         },
         "required": [
           "order_id",
+          "expected_order_version",
+          "policy_id",
           "reason_code",
           "statement",
-          "selective_evidence_refs",
+          "visibility_consent_version",
           "requested_resolution"
         ]
       },
@@ -17395,6 +18475,30 @@
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
             "maxLength": 128
+          },
+          "buyer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "seller_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "opened_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "requested_resolution": {
+            "type": "string",
+            "enum": [
+              "REFUND",
+              "CORRECTION",
+              "EXPLANATION",
+              "OTHER"
+            ]
           },
           "version": {
             "type": "integer",
@@ -17414,38 +18518,122 @@
           },
           "reason_code": {
             "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-            "maxLength": 128
+            "enum": [
+              "SERVICE_UNAVAILABLE",
+              "DELIVERY_OR_SPECIFICATION",
+              "BILLING_OR_PAYMENT",
+              "PRIVACY_OR_ACCESS",
+              "OTHER_CONTRACT_ISSUE"
+            ]
           },
-          "decision_code": {
+          "service_mode": {
+            "type": "string",
+            "enum": [
+              "PLAINTEXT",
+              "E2E",
+              "GPU_RENTAL"
+            ]
+          },
+          "privacy_profile": {
+            "type": "string",
+            "enum": [
+              "STANDARD",
+              "PLATFORM_BLIND",
+              "ATTESTED_CONFIDENTIAL"
+            ]
+          },
+          "policy": {
+            "$ref": "#/components/schemas/DisputePolicy"
+          },
+          "assigned_reviewer_id": {
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
             "maxLength": 128
           },
-          "evidence_refs": {
+          "assignment_version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483646
+          },
+          "appeal_round": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "response_due_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decision_due_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "appeal_due_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "escalated": {
+            "type": "boolean"
+          },
+          "settlement_hold": {
+            "$ref": "#/components/schemas/DisputeHold"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/DisputeFacts"
+          },
+          "statement_previews": {
             "type": "array",
             "items": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-              "maxLength": 128
+              "$ref": "#/components/schemas/DisputeStatementPreview"
             },
             "minItems": 0,
-            "maxItems": 50
+            "maxItems": 2
+          },
+          "active_copies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DisputeCopy"
+            },
+            "minItems": 0,
+            "maxItems": 8
+          },
+          "latest_decision": {
+            "$ref": "#/components/schemas/DisputeDecision"
           },
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "selected_copies_available": {
+            "type": "boolean"
           }
         },
         "required": [
           "dispute_id",
           "order_id",
+          "buyer_id",
+          "seller_id",
+          "opened_by",
+          "requested_resolution",
           "version",
           "state",
           "reason_code",
-          "evidence_refs",
-          "updated_at"
-        ]
+          "service_mode",
+          "privacy_profile",
+          "policy",
+          "assignment_version",
+          "appeal_round",
+          "response_due_at",
+          "decision_due_at",
+          "escalated",
+          "settlement_hold",
+          "facts",
+          "statement_previews",
+          "active_copies",
+          "updated_at",
+          "selected_copies_available"
+        ],
+        "description": "Original immutable C2C parties/contract and frozen policy. No inference content or decryption keys."
       },
       "AppealWrite": {
         "type": "object",
@@ -17454,34 +18642,36 @@
           "expected_version": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 2147483647
+            "maximum": 2147483645
           },
-          "reason_code": {
+          "decision_ref": {
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
             "maxLength": 128
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "FACTS_INCOMPLETE",
+              "DECISION_DISAGREEMENT",
+              "PRIVACY_CONCERN"
+            ]
           },
           "statement": {
             "type": "string",
             "minLength": 1,
             "maxLength": 4000
           },
-          "new_evidence_refs": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-              "maxLength": 128
-            },
-            "minItems": 0,
-            "maxItems": 20
+          "visibility_consent_version": {
+            "const": "dispute_statement_v1"
           }
         },
         "required": [
           "expected_version",
+          "decision_ref",
           "reason_code",
           "statement",
-          "new_evidence_refs"
+          "visibility_consent_version"
         ]
       },
       "NativeRequestSpec": {
@@ -19052,12 +20242,18 @@
           "expected_version": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 2147483647
+            "maximum": 2147483645
           },
           "decision_code": {
             "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-            "maxLength": 128
+            "enum": [
+              "INSUFFICIENT_EVIDENCE",
+              "METADATA_FINDING",
+              "SELECTIVE_COPY_FINDING",
+              "REFUND_REVIEW_RECOMMENDED",
+              "CORRECTION_REQUESTED",
+              "NO_ADDITIONAL_ACTION"
+            ]
           },
           "responsibility": {
             "type": "string",
@@ -19069,6 +20265,20 @@
               "UNDETERMINED"
             ]
           },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "ORIGINAL_FACTS_REVIEWED",
+              "LIMITED_COPY_REVIEWED",
+              "FACTS_INSUFFICIENT",
+              "INDEPENDENT_FINANCE_REQUIRED"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
           "evidence_refs": {
             "type": "array",
             "items": {
@@ -19077,23 +20287,22 @@
               "maxLength": 128
             },
             "minItems": 1,
-            "maxItems": 50
+            "maxItems": 20
           },
-          "refund_proposal_ref": {
+          "appeal_resolution": {
             "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-            "maxLength": 128
-          },
-          "compensation_policy_ref": {
-            "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-            "maxLength": 128
+            "enum": [
+              "UPHELD",
+              "CHANGED"
+            ]
           }
         },
         "required": [
           "expected_version",
           "decision_code",
           "responsibility",
+          "reason_code",
+          "statement",
           "evidence_refs"
         ]
       },
@@ -20446,6 +21655,18 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 5000
+          },
+          "dispute_recommendation_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "dispute_recommendation_state": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENT_REFUND_REVIEW_REQUIRED",
+              "HISTORICAL_RECOMMENDATION_UNDER_APPEAL"
+            ]
           }
         },
         "required": [
@@ -20471,7 +21692,15 @@
           "held_refund_fen",
           "maximum_refundable_fen"
         ],
-        "description": "审核拒绝不等于渠道失败；PENDING/REJECTED 的资金状态仍为 REQUESTED，confirmed_fen=0，尚无渠道退款。REVOKED 不回退已提交或已成功的金融事实。"
+        "description": "审核拒绝不等于渠道失败；PENDING/REJECTED 的资金状态仍为 REQUESTED，confirmed_fen=0，尚无渠道退款。REVOKED 不回退已提交或已成功的金融事实。",
+        "dependentRequired": {
+          "dispute_recommendation_ref": [
+            "dispute_recommendation_state"
+          ],
+          "dispute_recommendation_state": [
+            "dispute_recommendation_ref"
+          ]
+        }
       },
       "RefundReviewInput": {
         "type": "object",
@@ -24472,6 +25701,852 @@
           }
         },
         "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "DisputePolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_ORIGINAL_DISPUTE_POLICY_1"
+          },
+          "policy_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "publication_evidence_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "opening_window_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7776000
+          },
+          "response_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 604800
+          },
+          "decision_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 604800
+          },
+          "appeal_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2592000
+          },
+          "hold_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 604800
+          },
+          "maximum_order_hold_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2592000
+          },
+          "maximum_appeal_rounds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "maximum_copy_ttl_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400
+          }
+        },
+        "required": [
+          "profile_id",
+          "policy_id",
+          "publication_evidence_ref",
+          "opening_window_seconds",
+          "response_seconds",
+          "decision_seconds",
+          "appeal_seconds",
+          "hold_seconds",
+          "maximum_order_hold_seconds",
+          "maximum_appeal_rounds",
+          "maximum_copy_ttl_seconds"
+        ],
+        "description": "Explicit independently published policy; response<=decision<=order hold cap, hold<=order hold cap. No implicit published SLA."
+      },
+      "DisputePolicyView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "policy": {
+            "$ref": "#/components/schemas/DisputePolicy"
+          },
+          "policy_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "selected_copies_available": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "policy",
+          "policy_digest",
+          "selected_copies_available"
+        ]
+      },
+      "DisputeFact": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reference_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CONTRACT",
+              "PAYMENT",
+              "REFUND",
+              "JOB",
+              "DELIVERY",
+              "RENTAL"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "amount_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "SANDBOX",
+              "PRODUCTION"
+            ]
+          }
+        },
+        "required": [
+          "reference_id",
+          "kind",
+          "state"
+        ]
+      },
+      "DisputeFacts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "contract_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DisputeFact"
+            },
+            "minItems": 1,
+            "maxItems": 32
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "order_id",
+          "contract_hash",
+          "observed_at",
+          "items",
+          "truncated"
+        ]
+      },
+      "DisputeStatementPreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "statement_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "BUYER",
+              "SELLER"
+            ]
+          },
+          "preview": {
+            "type": "string",
+            "maxLength": 384
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "statement_id",
+          "actor_role",
+          "preview",
+          "created_at"
+        ]
+      },
+      "DisputeHold": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "RELEASED",
+              "EXPIRED"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "order_hold_limit_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "meaning": {
+            "const": "BOUNDED_ORIGINAL_ORDER_NEW_SELLER_SETTLEMENT_ONLY"
+          }
+        },
+        "required": [
+          "state",
+          "expires_at",
+          "order_hold_limit_at",
+          "meaning"
+        ]
+      },
+      "DisputeCopy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "copy_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "owner_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "reviewer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "assignment_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TEXT_FIELD",
+              "PNG_SCREENSHOT"
+            ]
+          },
+          "field_label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "EXPIRED"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cipher_bytes": {
+            "type": "integer",
+            "minimum": 29,
+            "maximum": 262172
+          }
+        },
+        "required": [
+          "copy_id",
+          "owner_id",
+          "reviewer_id",
+          "assignment_version",
+          "version",
+          "kind",
+          "field_label",
+          "state",
+          "expires_at",
+          "cipher_bytes"
+        ],
+        "description": "Selected copy metadata only. Field label is masked for other parties/unassigned support. Retired ciphertext is absent from active list."
+      },
+      "DisputeRefundRecommendation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "recommendation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "order_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "decision_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "financial_authorization": {
+            "const": false
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENT_REFUND_REVIEW_REQUIRED",
+              "HISTORICAL_RECOMMENDATION_UNDER_APPEAL"
+            ]
+          }
+        },
+        "required": [
+          "recommendation_id",
+          "order_id",
+          "decision_id",
+          "financial_authorization",
+          "state"
+        ]
+      },
+      "DisputeDecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "case_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "appeal_round": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "decision_code": {
+            "type": "string",
+            "enum": [
+              "INSUFFICIENT_EVIDENCE",
+              "METADATA_FINDING",
+              "SELECTIVE_COPY_FINDING",
+              "REFUND_REVIEW_RECOMMENDED",
+              "CORRECTION_REQUESTED",
+              "NO_ADDITIONAL_ACTION"
+            ]
+          },
+          "responsibility": {
+            "type": "string",
+            "enum": [
+              "BUYER",
+              "SELLER",
+              "PLATFORM",
+              "CHANNEL",
+              "UNDETERMINED"
+            ]
+          },
+          "finding_scope": {
+            "type": "string",
+            "enum": [
+              "METADATA_ONLY",
+              "SELECTED_COPY_ONLY"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "ORIGINAL_FACTS_REVIEWED",
+              "LIMITED_COPY_REVIEWED",
+              "FACTS_INSUFFICIENT",
+              "INDEPENDENT_FINANCE_REQUIRED"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "facts_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "appeal_resolution": {
+            "type": "string",
+            "enum": [
+              "UPHELD",
+              "CHANGED"
+            ]
+          },
+          "refund_recommendation": {
+            "$ref": "#/components/schemas/DisputeRefundRecommendation"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "decision_id",
+          "case_version",
+          "appeal_round",
+          "decision_code",
+          "responsibility",
+          "finding_scope",
+          "reason_code",
+          "statement",
+          "evidence_refs",
+          "facts_digest",
+          "created_at"
+        ],
+        "description": "Immutable support assessment. Selected-copy finding requires current explicit read confirmation. A refund suggestion never authorizes money."
+      },
+      "DisputePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Dispute"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "DisputeVersionWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483645
+          }
+        },
+        "required": [
+          "expected_version"
+        ]
+      },
+      "DisputeStatementWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483645
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "SERVICE_UNAVAILABLE",
+              "DELIVERY_OR_SPECIFICATION",
+              "BILLING_OR_PAYMENT",
+              "PRIVACY_OR_ACCESS",
+              "OTHER_CONTRACT_ISSUE"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "visibility_consent_version": {
+            "const": "dispute_statement_v1"
+          }
+        },
+        "required": [
+          "expected_version",
+          "reason_code",
+          "statement",
+          "visibility_consent_version"
+        ]
+      },
+      "DisputeCopyWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483645
+          },
+          "expected_reviewer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TEXT_FIELD",
+              "PNG_SCREENSHOT"
+            ]
+          },
+          "field_label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "visibility_consent_version": {
+            "const": "dispute_selected_copy_v1"
+          },
+          "expires_in_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400
+          },
+          "selected_text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "png_base64": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 349528,
+            "pattern": "^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$"
+          }
+        },
+        "required": [
+          "expected_version",
+          "expected_reviewer_id",
+          "kind",
+          "field_label",
+          "visibility_consent_version",
+          "expires_in_seconds"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "TEXT_FIELD"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "selected_text"
+              ],
+              "not": {
+                "required": [
+                  "png_base64"
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "png_base64"
+              ],
+              "not": {
+                "required": [
+                  "selected_text"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "Optional independently consented copy only: 4096 Unicode characters or PNG <=256KiB/1048576 pixels, normalized without ancillary metadata. JSON request <=393216 bytes. Finite policy TTL."
+      },
+      "DisputeCopyActionWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483645
+          },
+          "expected_copy_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483645
+          },
+          "read_receipt_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "expected_version",
+          "expected_copy_version"
+        ]
+      },
+      "DisputeCopyRecoveryWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "original_operation_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[!-~]+$"
+          }
+        },
+        "required": [
+          "original_operation_key"
+        ]
+      },
+      "DisputeCopyAbandonWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "original_operation_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[!-~]+$"
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483645
+          }
+        },
+        "required": [
+          "original_operation_key",
+          "expected_version"
+        ]
+      },
+      "DisputeCopyRecovery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "ORIGINAL_CONFIRMED",
+              "ABANDONED",
+              "NOT_OBSERVED",
+              "ORIGINAL_PENDING"
+            ]
+          },
+          "original_copy_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "dispute": {
+            "$ref": "#/components/schemas/Dispute"
+          }
+        },
+        "required": [
+          "state",
+          "dispute"
+        ],
+        "description": "NOT_OBSERVED is not failure; explicit original-key abandonment serializes with grant creation. Confirmed response identifies the original historical copy."
+      },
+      "DisputeCopyContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "copy": {
+            "$ref": "#/components/schemas/DisputeCopy"
+          },
+          "read_receipt_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "mime_type": {
+            "type": "string",
+            "enum": [
+              "text/plain; charset=utf-8",
+              "image/png"
+            ]
+          },
+          "selected_text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "png_base64": {
+            "type": "string",
+            "maxLength": 349528
+          },
+          "meaning": {
+            "type": "string",
+            "enum": [
+              "OWNER_PREVIEW_NOT_REVIEWER_CONFIRMATION",
+              "SELECTED_COPY_ACCESS_NOT_COMPLETE_RESULT_OR_FINANCIAL_PROOF"
+            ]
+          }
+        },
+        "required": [
+          "copy",
+          "read_receipt_id",
+          "mime_type",
+          "meaning"
+        ],
+        "description": "No-store selected copy response, never persisted as safe idempotent reply. Empty read receipt for owner preview; separate current reviewer confirmation required."
+      },
+      "DisputeHistoryEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "case_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "action": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "reason_code": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "reference_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "WAITING_PARTIES",
+              "REVIEWING",
+              "DECIDED",
+              "APPEALED",
+              "CLOSED"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "action_id",
+          "case_version",
+          "action",
+          "reason_code",
+          "state",
+          "created_at"
+        ]
+      },
+      "DisputeHistoryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "dispute_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DisputeHistoryEntry"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,9}$",
+                "maxLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "dispute_id",
           "items",
           "next_cursor"
         ]

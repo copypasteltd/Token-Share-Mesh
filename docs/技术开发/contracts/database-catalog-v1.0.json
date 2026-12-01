@@ -7,7 +7,7 @@
   "source": "docs/技术开发/database/schema-draft.sql",
   "source_sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1",
   "ddl_statements": 106,
-  "catalog_statements": 423,
+  "catalog_statements": 472,
   "base_table_count": 60,
   "tables": [
     {
@@ -29184,6 +29184,3118 @@
           ]
         }
       ]
+    },
+    {
+      "name": "dispute_contexts",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "columns": [
+        {
+          "name": "dispute_id",
+          "sql": "dispute_id p11.entity_id PRIMARY KEY REFERENCES p11.disputes (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.disputes (id)",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "disputes",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "order_id",
+          "sql": "order_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "order_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "buyer_id",
+          "sql": "buyer_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "buyer_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "seller_id",
+          "sql": "seller_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "seller_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "contract_hash",
+          "sql": "contract_hash p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "contract_hash"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "policy_id",
+          "sql": "policy_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "policy_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "policy_digest",
+          "sql": "policy_digest p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "policy_digest"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "policy_raw",
+          "sql": "policy_raw jsonb NOT NULL CHECK (jsonb_typeof(policy_raw) = 'object')",
+          "type": "jsonb",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "policy_raw"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (jsonb_typeof(policy_raw) = 'object')",
+              "columns": [
+                "policy_raw"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "opening_facts",
+          "sql": "opening_facts jsonb NOT NULL CHECK (jsonb_typeof(opening_facts) = 'object')",
+          "type": "jsonb",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "opening_facts"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (jsonb_typeof(opening_facts) = 'object')",
+              "columns": [
+                "opening_facts"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "requested_resolution",
+          "sql": "requested_resolution text NOT NULL CHECK (requested_resolution IN ('REFUND', 'CORRECTION', 'EXPLANATION', 'OTHER'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "requested_resolution"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (requested_resolution IN ('REFUND', 'CORRECTION', 'EXPLANATION', 'OTHER'))",
+              "columns": [
+                "requested_resolution"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "assigned_to",
+          "sql": "assigned_to p11.entity_id REFERENCES p11.users (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.users (id)",
+              "columns": [
+                "assigned_to"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "users",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "assignment_version",
+          "sql": "assignment_version integer NOT NULL DEFAULT 0 CHECK (assignment_version BETWEEN 0 AND 2147483646)",
+          "type": "integer",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "assignment_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT 0",
+              "columns": [
+                "assignment_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (assignment_version BETWEEN 0 AND 2147483646)",
+              "columns": [
+                "assignment_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "current_decision_id",
+          "sql": "current_decision_id p11.entity_id",
+          "type": "p11.entity_id",
+          "constraints": []
+        },
+        {
+          "name": "appeal_round",
+          "sql": "appeal_round integer NOT NULL DEFAULT 0 CHECK (appeal_round BETWEEN 0 AND 3)",
+          "type": "integer",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "appeal_round"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT 0",
+              "columns": [
+                "appeal_round"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (appeal_round BETWEEN 0 AND 3)",
+              "columns": [
+                "appeal_round"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "response_due_at",
+          "sql": "response_due_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "response_due_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "decision_due_at",
+          "sql": "decision_due_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "decision_due_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "appeal_due_at",
+          "sql": "appeal_due_at timestamptz",
+          "type": "timestamptz",
+          "constraints": []
+        },
+        {
+          "name": "hold_limit_at",
+          "sql": "hold_limit_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "hold_limit_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "escalated",
+          "sql": "escalated boolean NOT NULL DEFAULT FALSE",
+          "type": "boolean",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "escalated"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT FALSE",
+              "columns": [
+                "escalated"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "closed_at",
+          "sql": "closed_at timestamptz",
+          "type": "timestamptz",
+          "constraints": []
+        },
+        {
+          "name": "created_at",
+          "sql": "created_at timestamptz NOT NULL DEFAULT clock_timestamp()",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT clock_timestamp()",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "updated_at",
+          "sql": "updated_at timestamptz NOT NULL DEFAULT clock_timestamp()",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "updated_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT clock_timestamp()",
+              "columns": [
+                "updated_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (order_id, buyer_id, seller_id) REFERENCES p11.orders (id, buyer_id, seller_id)",
+          "columns": [
+            "order_id",
+            "buyer_id",
+            "seller_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "orders",
+          "target_columns": [
+            "id",
+            "buyer_id",
+            "seller_id"
+          ]
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (buyer_id <> seller_id AND (assigned_to IS NULL OR assigned_to NOT IN (buyer_id, seller_id)))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (response_due_at <= decision_due_at)",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK ((assigned_to IS NULL) = (assignment_version = 0))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (dispute_id, order_id)",
+          "columns": [
+            "dispute_id",
+            "order_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": "dispute_current_decision",
+          "sql": "CONSTRAINT dispute_current_decision FOREIGN KEY (current_decision_id, dispute_id) REFERENCES p11.dispute_decisions (id, dispute_id) DEFERRABLE INITIALLY DEFERRED",
+          "columns": [
+            "current_decision_id",
+            "dispute_id"
+          ],
+          "deferrable": true,
+          "initially_deferred": true,
+          "target_table": "dispute_decisions",
+          "target_columns": [
+            "id",
+            "dispute_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dispute_statements",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "columns": [
+        {
+          "name": "id",
+          "sql": "id p11.entity_id PRIMARY KEY",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "dispute_id",
+          "sql": "dispute_id p11.entity_id NOT NULL REFERENCES p11.dispute_contexts (dispute_id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.dispute_contexts (dispute_id)",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "dispute_contexts",
+              "target_columns": [
+                "dispute_id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "actor_id",
+          "sql": "actor_id p11.entity_id NOT NULL REFERENCES p11.users (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "actor_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.users (id)",
+              "columns": [
+                "actor_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "users",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "case_version",
+          "sql": "case_version integer NOT NULL CHECK (case_version BETWEEN 1 AND 2147483646)",
+          "type": "integer",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "case_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (case_version BETWEEN 1 AND 2147483646)",
+              "columns": [
+                "case_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "reason_code",
+          "sql": "reason_code text NOT NULL",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "reason_code"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "statement",
+          "sql": "statement text NOT NULL CHECK (length(statement) BETWEEN 1 AND 4000)",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "statement"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (length(statement) BETWEEN 1 AND 4000)",
+              "columns": [
+                "statement"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "consent_version",
+          "sql": "consent_version text NOT NULL CHECK (consent_version = 'dispute_statement_v1')",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "consent_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (consent_version = 'dispute_statement_v1')",
+              "columns": [
+                "consent_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "sql": "created_at timestamptz NOT NULL DEFAULT clock_timestamp()",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT clock_timestamp()",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (dispute_id, case_version)",
+          "columns": [
+            "dispute_id",
+            "case_version"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (id, dispute_id)",
+          "columns": [
+            "id",
+            "dispute_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
+    },
+    {
+      "name": "dispute_decisions",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "columns": [
+        {
+          "name": "id",
+          "sql": "id p11.entity_id PRIMARY KEY",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "dispute_id",
+          "sql": "dispute_id p11.entity_id NOT NULL REFERENCES p11.dispute_contexts (dispute_id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.dispute_contexts (dispute_id)",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "dispute_contexts",
+              "target_columns": [
+                "dispute_id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "prior_decision_id",
+          "sql": "prior_decision_id p11.entity_id REFERENCES p11.dispute_decisions (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.dispute_decisions (id)",
+              "columns": [
+                "prior_decision_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "dispute_decisions",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "case_version",
+          "sql": "case_version integer NOT NULL CHECK (case_version BETWEEN 2 AND 2147483646)",
+          "type": "integer",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "case_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (case_version BETWEEN 2 AND 2147483646)",
+              "columns": [
+                "case_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "reviewer_id",
+          "sql": "reviewer_id p11.entity_id NOT NULL REFERENCES p11.users (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "reviewer_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.users (id)",
+              "columns": [
+                "reviewer_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "users",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "appeal_round",
+          "sql": "appeal_round integer NOT NULL CHECK (appeal_round BETWEEN 0 AND 3)",
+          "type": "integer",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "appeal_round"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (appeal_round BETWEEN 0 AND 3)",
+              "columns": [
+                "appeal_round"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "decision_code",
+          "sql": "decision_code text NOT NULL CHECK (decision_code IN ('INSUFFICIENT_EVIDENCE', 'METADATA_FINDING', 'SELECTIVE_COPY_FINDING', 'REFUND_REVIEW_RECOMMENDED', 'CORRECTION_REQUESTED', 'NO_ADDITIONAL_ACTION'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "decision_code"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (decision_code IN ('INSUFFICIENT_EVIDENCE', 'METADATA_FINDING', 'SELECTIVE_COPY_FINDING', 'REFUND_REVIEW_RECOMMENDED', 'CORRECTION_REQUESTED', 'NO_ADDITIONAL_ACTION'))",
+              "columns": [
+                "decision_code"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "responsibility",
+          "sql": "responsibility text NOT NULL CHECK (responsibility IN ('BUYER', 'SELLER', 'PLATFORM', 'CHANNEL', 'UNDETERMINED'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "responsibility"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (responsibility IN ('BUYER', 'SELLER', 'PLATFORM', 'CHANNEL', 'UNDETERMINED'))",
+              "columns": [
+                "responsibility"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "finding_scope",
+          "sql": "finding_scope text NOT NULL CHECK (finding_scope IN ('METADATA_ONLY', 'SELECTED_COPY_ONLY'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "finding_scope"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (finding_scope IN ('METADATA_ONLY', 'SELECTED_COPY_ONLY'))",
+              "columns": [
+                "finding_scope"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "reason_code",
+          "sql": "reason_code text NOT NULL",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "reason_code"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "statement",
+          "sql": "statement text NOT NULL CHECK (length(statement) BETWEEN 1 AND 2000)",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "statement"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (length(statement) BETWEEN 1 AND 2000)",
+              "columns": [
+                "statement"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "evidence_refs",
+          "sql": "evidence_refs jsonb NOT NULL CHECK (jsonb_typeof(evidence_refs) = 'array' AND jsonb_array_length(evidence_refs) BETWEEN 1 AND 20)",
+          "type": "jsonb",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "evidence_refs"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (jsonb_typeof(evidence_refs) = 'array' AND jsonb_array_length(evidence_refs) BETWEEN 1 AND 20)",
+              "columns": [
+                "evidence_refs"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "facts_snapshot",
+          "sql": "facts_snapshot jsonb NOT NULL CHECK (jsonb_typeof(facts_snapshot) = 'object')",
+          "type": "jsonb",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "facts_snapshot"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (jsonb_typeof(facts_snapshot) = 'object')",
+              "columns": [
+                "facts_snapshot"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "facts_digest",
+          "sql": "facts_digest p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "facts_digest"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "appeal_resolution",
+          "sql": "appeal_resolution text CHECK (appeal_resolution IN ('UPHELD', 'CHANGED'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (appeal_resolution IN ('UPHELD', 'CHANGED'))",
+              "columns": [
+                "appeal_resolution"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "sql": "created_at timestamptz NOT NULL DEFAULT clock_timestamp()",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT clock_timestamp()",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (dispute_id, case_version)",
+          "columns": [
+            "dispute_id",
+            "case_version"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (id, dispute_id)",
+          "columns": [
+            "id",
+            "dispute_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK ((appeal_round = 0) = (prior_decision_id IS NULL AND appeal_resolution IS NULL))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (decision_code <> 'INSUFFICIENT_EVIDENCE' OR responsibility = 'UNDETERMINED')",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK ((decision_code = 'SELECTIVE_COPY_FINDING') = (finding_scope = 'SELECTED_COPY_ONLY'))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
+    },
+    {
+      "name": "dispute_appeal_contexts",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "columns": [
+        {
+          "name": "appeal_id",
+          "sql": "appeal_id p11.entity_id PRIMARY KEY REFERENCES p11.appeals (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "appeal_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.appeals (id)",
+              "columns": [
+                "appeal_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "appeals",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "dispute_id",
+          "sql": "dispute_id p11.entity_id NOT NULL REFERENCES p11.dispute_contexts (dispute_id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.dispute_contexts (dispute_id)",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "dispute_contexts",
+              "target_columns": [
+                "dispute_id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "decision_id",
+          "sql": "decision_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "decision_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "author_id",
+          "sql": "author_id p11.entity_id NOT NULL REFERENCES p11.users (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "author_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.users (id)",
+              "columns": [
+                "author_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "users",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "statement_id",
+          "sql": "statement_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "statement_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "resolved_by_decision_id",
+          "sql": "resolved_by_decision_id p11.entity_id",
+          "type": "p11.entity_id",
+          "constraints": []
+        },
+        {
+          "name": "created_at",
+          "sql": "created_at timestamptz NOT NULL DEFAULT clock_timestamp()",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT clock_timestamp()",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (decision_id, dispute_id) REFERENCES p11.dispute_decisions (id, dispute_id)",
+          "columns": [
+            "decision_id",
+            "dispute_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "dispute_decisions",
+          "target_columns": [
+            "id",
+            "dispute_id"
+          ]
+        },
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (statement_id, dispute_id) REFERENCES p11.dispute_statements (id, dispute_id)",
+          "columns": [
+            "statement_id",
+            "dispute_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "dispute_statements",
+          "target_columns": [
+            "id",
+            "dispute_id"
+          ]
+        },
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (resolved_by_decision_id, dispute_id) REFERENCES p11.dispute_decisions (id, dispute_id)",
+          "columns": [
+            "resolved_by_decision_id",
+            "dispute_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "dispute_decisions",
+          "target_columns": [
+            "id",
+            "dispute_id"
+          ]
+        },
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (decision_id, author_id)",
+          "columns": [
+            "decision_id",
+            "author_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
+    },
+    {
+      "name": "dispute_holds",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "columns": [
+        {
+          "name": "dispute_id",
+          "sql": "dispute_id p11.entity_id PRIMARY KEY",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "order_id",
+          "sql": "order_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "order_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "seller_id",
+          "sql": "seller_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "seller_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "state",
+          "sql": "state text NOT NULL CHECK (state IN ('ACTIVE', 'RELEASED', 'EXPIRED'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "state"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (state IN ('ACTIVE', 'RELEASED', 'EXPIRED'))",
+              "columns": [
+                "state"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "expires_at",
+          "sql": "expires_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "expires_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "case_version",
+          "sql": "case_version integer NOT NULL CHECK (case_version BETWEEN 1 AND 2147483646)",
+          "type": "integer",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "case_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (case_version BETWEEN 1 AND 2147483646)",
+              "columns": [
+                "case_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "updated_at",
+          "sql": "updated_at timestamptz NOT NULL DEFAULT clock_timestamp()",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "updated_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT clock_timestamp()",
+              "columns": [
+                "updated_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (dispute_id, order_id) REFERENCES p11.dispute_contexts (dispute_id, order_id)",
+          "columns": [
+            "dispute_id",
+            "order_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "dispute_contexts",
+          "target_columns": [
+            "dispute_id",
+            "order_id"
+          ]
+        },
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (order_id, seller_id) REFERENCES p11.orders (id, seller_id)",
+          "columns": [
+            "order_id",
+            "seller_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "orders",
+          "target_columns": [
+            "id",
+            "seller_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dispute_copy_grants",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "columns": [
+        {
+          "name": "grant_id",
+          "sql": "grant_id p11.entity_id PRIMARY KEY REFERENCES p11.evidence_grants (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "grant_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.evidence_grants (id)",
+              "columns": [
+                "grant_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "evidence_grants",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "dispute_id",
+          "sql": "dispute_id p11.entity_id NOT NULL REFERENCES p11.dispute_contexts (dispute_id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.dispute_contexts (dispute_id)",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "dispute_contexts",
+              "target_columns": [
+                "dispute_id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "owner_id",
+          "sql": "owner_id p11.entity_id NOT NULL REFERENCES p11.users (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "owner_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.users (id)",
+              "columns": [
+                "owner_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "users",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "reviewer_id",
+          "sql": "reviewer_id p11.entity_id NOT NULL REFERENCES p11.users (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "reviewer_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.users (id)",
+              "columns": [
+                "reviewer_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "users",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "assignment_version",
+          "sql": "assignment_version integer NOT NULL CHECK (assignment_version BETWEEN 1 AND 2147483646)",
+          "type": "integer",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "assignment_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (assignment_version BETWEEN 1 AND 2147483646)",
+              "columns": [
+                "assignment_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "original_key_digest",
+          "sql": "original_key_digest p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "original_key_digest"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "kind",
+          "sql": "kind text NOT NULL CHECK (kind IN ('TEXT_FIELD', 'PNG_SCREENSHOT'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "kind"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (kind IN ('TEXT_FIELD', 'PNG_SCREENSHOT'))",
+              "columns": [
+                "kind"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "field_label",
+          "sql": "field_label text NOT NULL CHECK (length(field_label) BETWEEN 1 AND 64)",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "field_label"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (length(field_label) BETWEEN 1 AND 64)",
+              "columns": [
+                "field_label"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "consent_version",
+          "sql": "consent_version text NOT NULL CHECK (consent_version = 'dispute_selected_copy_v1')",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "consent_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (consent_version = 'dispute_selected_copy_v1')",
+              "columns": [
+                "consent_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "key_id",
+          "sql": "key_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "key_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "mime_type",
+          "sql": "mime_type text NOT NULL CHECK (mime_type IN ('text/plain; charset=utf-8', 'image/png'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "mime_type"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (mime_type IN ('text/plain; charset=utf-8', 'image/png'))",
+              "columns": [
+                "mime_type"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "cipher_hash",
+          "sql": "cipher_hash p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "cipher_hash"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "cipher_bytes",
+          "sql": "cipher_bytes integer NOT NULL CHECK (cipher_bytes BETWEEN 29 AND 262172)",
+          "type": "integer",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "cipher_bytes"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (cipher_bytes BETWEEN 29 AND 262172)",
+              "columns": [
+                "cipher_bytes"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "cipher_body",
+          "sql": "cipher_body bytea",
+          "type": "bytea",
+          "constraints": []
+        },
+        {
+          "name": "state",
+          "sql": "state text NOT NULL CHECK (state IN ('ACTIVE', 'REVOKED', 'EXPIRED', 'CLOSED'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "state"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (state IN ('ACTIVE', 'REVOKED', 'EXPIRED', 'CLOSED'))",
+              "columns": [
+                "state"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "version",
+          "sql": "version integer NOT NULL DEFAULT 1 CHECK (version BETWEEN 1 AND 2147483646)",
+          "type": "integer",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT 1",
+              "columns": [
+                "version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (version BETWEEN 1 AND 2147483646)",
+              "columns": [
+                "version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "expires_at",
+          "sql": "expires_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "expires_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "sql": "created_at timestamptz NOT NULL DEFAULT clock_timestamp()",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT clock_timestamp()",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "updated_at",
+          "sql": "updated_at timestamptz NOT NULL DEFAULT clock_timestamp()",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "updated_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT clock_timestamp()",
+              "columns": [
+                "updated_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (owner_id <> reviewer_id)",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK ((state = 'ACTIVE') = (cipher_body IS NOT NULL))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (cipher_body IS NULL OR octet_length(cipher_body) = cipher_bytes)",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (grant_id, dispute_id)",
+          "columns": [
+            "grant_id",
+            "dispute_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (dispute_id, owner_id, original_key_digest)",
+          "columns": [
+            "dispute_id",
+            "owner_id",
+            "original_key_digest"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
+    },
+    {
+      "name": "dispute_copy_reads",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "columns": [
+        {
+          "name": "id",
+          "sql": "id p11.entity_id PRIMARY KEY",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "grant_id",
+          "sql": "grant_id p11.entity_id NOT NULL UNIQUE REFERENCES p11.dispute_copy_grants (grant_id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "grant_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_UNIQUE",
+              "name": null,
+              "sql": "UNIQUE",
+              "columns": [
+                "grant_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.dispute_copy_grants (grant_id)",
+              "columns": [
+                "grant_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "dispute_copy_grants",
+              "target_columns": [
+                "grant_id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "reviewer_id",
+          "sql": "reviewer_id p11.entity_id NOT NULL REFERENCES p11.users (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "reviewer_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.users (id)",
+              "columns": [
+                "reviewer_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "users",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "assignment_version",
+          "sql": "assignment_version integer NOT NULL",
+          "type": "integer",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "assignment_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "confirmed_at",
+          "sql": "confirmed_at timestamptz",
+          "type": "timestamptz",
+          "constraints": []
+        },
+        {
+          "name": "created_at",
+          "sql": "created_at timestamptz NOT NULL DEFAULT clock_timestamp()",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT clock_timestamp()",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "dispute_refund_recommendations",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "columns": [
+        {
+          "name": "id",
+          "sql": "id p11.entity_id PRIMARY KEY",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "dispute_id",
+          "sql": "dispute_id p11.entity_id NOT NULL REFERENCES p11.dispute_contexts (dispute_id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.dispute_contexts (dispute_id)",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "dispute_contexts",
+              "target_columns": [
+                "dispute_id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "decision_id",
+          "sql": "decision_id p11.entity_id NOT NULL UNIQUE",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "decision_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_UNIQUE",
+              "name": null,
+              "sql": "UNIQUE",
+              "columns": [
+                "decision_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "order_id",
+          "sql": "order_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "order_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "buyer_id",
+          "sql": "buyer_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "buyer_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "seller_id",
+          "sql": "seller_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "seller_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "financial_authorization",
+          "sql": "financial_authorization boolean NOT NULL DEFAULT FALSE CHECK (financial_authorization = FALSE)",
+          "type": "boolean",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "financial_authorization"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT FALSE",
+              "columns": [
+                "financial_authorization"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (financial_authorization = FALSE)",
+              "columns": [
+                "financial_authorization"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "sql": "created_at timestamptz NOT NULL DEFAULT clock_timestamp()",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT clock_timestamp()",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (decision_id, dispute_id) REFERENCES p11.dispute_decisions (id, dispute_id)",
+          "columns": [
+            "decision_id",
+            "dispute_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "dispute_decisions",
+          "target_columns": [
+            "id",
+            "dispute_id"
+          ]
+        },
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (order_id, buyer_id, seller_id) REFERENCES p11.orders (id, buyer_id, seller_id)",
+          "columns": [
+            "order_id",
+            "buyer_id",
+            "seller_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "orders",
+          "target_columns": [
+            "id",
+            "buyer_id",
+            "seller_id"
+          ]
+        },
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (id, order_id, buyer_id, seller_id)",
+          "columns": [
+            "id",
+            "order_id",
+            "buyer_id",
+            "seller_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
+    },
+    {
+      "name": "refund_application_dispute_links",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "columns": [
+        {
+          "name": "refund_id",
+          "sql": "refund_id p11.entity_id PRIMARY KEY REFERENCES p11.refund_applications (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "refund_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.refund_applications (id)",
+              "columns": [
+                "refund_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "refund_applications",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "recommendation_id",
+          "sql": "recommendation_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "recommendation_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "order_id",
+          "sql": "order_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "order_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "buyer_id",
+          "sql": "buyer_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "buyer_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "seller_id",
+          "sql": "seller_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "seller_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "sql": "created_at timestamptz NOT NULL DEFAULT clock_timestamp()",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT clock_timestamp()",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (recommendation_id, order_id, buyer_id, seller_id) REFERENCES p11.dispute_refund_recommendations (id, order_id, buyer_id, seller_id)",
+          "columns": [
+            "recommendation_id",
+            "order_id",
+            "buyer_id",
+            "seller_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "dispute_refund_recommendations",
+          "target_columns": [
+            "id",
+            "order_id",
+            "buyer_id",
+            "seller_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dispute_actions",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "columns": [
+        {
+          "name": "id",
+          "sql": "id p11.entity_id PRIMARY KEY",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "dispute_id",
+          "sql": "dispute_id p11.entity_id NOT NULL REFERENCES p11.dispute_contexts (dispute_id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.dispute_contexts (dispute_id)",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "dispute_contexts",
+              "target_columns": [
+                "dispute_id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "case_version",
+          "sql": "case_version integer NOT NULL CHECK (case_version BETWEEN 1 AND 2147483646)",
+          "type": "integer",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "case_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (case_version BETWEEN 1 AND 2147483646)",
+              "columns": [
+                "case_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "actor_id",
+          "sql": "actor_id p11.entity_id REFERENCES p11.users (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.users (id)",
+              "columns": [
+                "actor_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "users",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "action",
+          "sql": "action text NOT NULL CHECK (action IN ('OPEN', 'ASSIGN', 'STATEMENT', 'DECIDE', 'APPEAL', 'CLOSE', 'COPY_GRANTED', 'COPY_CONFIRMED', 'COPY_REVOKED', 'COPY_RETIRED', 'COPY_ABANDONED', 'ESCALATE', 'HOLD_EXPIRED'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "action"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (action IN ('OPEN', 'ASSIGN', 'STATEMENT', 'DECIDE', 'APPEAL', 'CLOSE', 'COPY_GRANTED', 'COPY_CONFIRMED', 'COPY_REVOKED', 'COPY_RETIRED', 'COPY_ABANDONED', 'ESCALATE', 'HOLD_EXPIRED'))",
+              "columns": [
+                "action"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "reason_code",
+          "sql": "reason_code text NOT NULL",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "reason_code"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "reference_id",
+          "sql": "reference_id p11.entity_id",
+          "type": "p11.entity_id",
+          "constraints": []
+        },
+        {
+          "name": "state",
+          "sql": "state text NOT NULL CHECK (state IN ('OPEN', 'WAITING_PARTIES', 'REVIEWING', 'DECIDED', 'APPEALED', 'CLOSED'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "state"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (state IN ('OPEN', 'WAITING_PARTIES', 'REVIEWING', 'DECIDED', 'APPEALED', 'CLOSED'))",
+              "columns": [
+                "state"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "sql": "created_at timestamptz NOT NULL DEFAULT clock_timestamp()",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT clock_timestamp()",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (dispute_id, case_version)",
+          "columns": [
+            "dispute_id",
+            "case_version"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
+    },
+    {
+      "name": "dispute_copy_abandonments",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "columns": [
+        {
+          "name": "id",
+          "sql": "id p11.entity_id PRIMARY KEY",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "dispute_id",
+          "sql": "dispute_id p11.entity_id NOT NULL REFERENCES p11.dispute_contexts (dispute_id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.dispute_contexts (dispute_id)",
+              "columns": [
+                "dispute_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "dispute_contexts",
+              "target_columns": [
+                "dispute_id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "owner_id",
+          "sql": "owner_id p11.entity_id NOT NULL REFERENCES p11.users (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "owner_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.users (id)",
+              "columns": [
+                "owner_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "users",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "original_key_digest",
+          "sql": "original_key_digest p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "original_key_digest"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "case_version",
+          "sql": "case_version integer NOT NULL CHECK (case_version BETWEEN 1 AND 2147483646)",
+          "type": "integer",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "case_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (case_version BETWEEN 1 AND 2147483646)",
+              "columns": [
+                "case_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "sql": "created_at timestamptz NOT NULL DEFAULT clock_timestamp()",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT clock_timestamp()",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (dispute_id, owner_id, original_key_digest)",
+          "columns": [
+            "dispute_id",
+            "owner_id",
+            "original_key_digest"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
     }
   ],
   "foreign_keys": [
@@ -33222,6 +36334,514 @@
         "review_id",
         "version"
       ]
+    },
+    {
+      "table": "dispute_contexts",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.disputes (id)",
+      "columns": [
+        "dispute_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "disputes",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "dispute_contexts",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.users (id)",
+      "columns": [
+        "assigned_to"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "dispute_contexts",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (order_id, buyer_id, seller_id) REFERENCES p11.orders (id, buyer_id, seller_id)",
+      "columns": [
+        "order_id",
+        "buyer_id",
+        "seller_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "orders",
+      "target_columns": [
+        "id",
+        "buyer_id",
+        "seller_id"
+      ]
+    },
+    {
+      "table": "dispute_statements",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.dispute_contexts (dispute_id)",
+      "columns": [
+        "dispute_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_contexts",
+      "target_columns": [
+        "dispute_id"
+      ]
+    },
+    {
+      "table": "dispute_statements",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.users (id)",
+      "columns": [
+        "actor_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "dispute_decisions",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.dispute_contexts (dispute_id)",
+      "columns": [
+        "dispute_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_contexts",
+      "target_columns": [
+        "dispute_id"
+      ]
+    },
+    {
+      "table": "dispute_decisions",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.dispute_decisions (id)",
+      "columns": [
+        "prior_decision_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_decisions",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "dispute_decisions",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.users (id)",
+      "columns": [
+        "reviewer_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "dispute_contexts",
+      "kind": "CONSTR_FOREIGN",
+      "name": "dispute_current_decision",
+      "sql": "CONSTRAINT dispute_current_decision FOREIGN KEY (current_decision_id, dispute_id) REFERENCES p11.dispute_decisions (id, dispute_id) DEFERRABLE INITIALLY DEFERRED",
+      "columns": [
+        "current_decision_id",
+        "dispute_id"
+      ],
+      "deferrable": true,
+      "initially_deferred": true,
+      "target_table": "dispute_decisions",
+      "target_columns": [
+        "id",
+        "dispute_id"
+      ]
+    },
+    {
+      "table": "dispute_appeal_contexts",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.appeals (id)",
+      "columns": [
+        "appeal_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "appeals",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "dispute_appeal_contexts",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.dispute_contexts (dispute_id)",
+      "columns": [
+        "dispute_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_contexts",
+      "target_columns": [
+        "dispute_id"
+      ]
+    },
+    {
+      "table": "dispute_appeal_contexts",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.users (id)",
+      "columns": [
+        "author_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "dispute_appeal_contexts",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (decision_id, dispute_id) REFERENCES p11.dispute_decisions (id, dispute_id)",
+      "columns": [
+        "decision_id",
+        "dispute_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_decisions",
+      "target_columns": [
+        "id",
+        "dispute_id"
+      ]
+    },
+    {
+      "table": "dispute_appeal_contexts",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (statement_id, dispute_id) REFERENCES p11.dispute_statements (id, dispute_id)",
+      "columns": [
+        "statement_id",
+        "dispute_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_statements",
+      "target_columns": [
+        "id",
+        "dispute_id"
+      ]
+    },
+    {
+      "table": "dispute_appeal_contexts",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (resolved_by_decision_id, dispute_id) REFERENCES p11.dispute_decisions (id, dispute_id)",
+      "columns": [
+        "resolved_by_decision_id",
+        "dispute_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_decisions",
+      "target_columns": [
+        "id",
+        "dispute_id"
+      ]
+    },
+    {
+      "table": "dispute_holds",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (dispute_id, order_id) REFERENCES p11.dispute_contexts (dispute_id, order_id)",
+      "columns": [
+        "dispute_id",
+        "order_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_contexts",
+      "target_columns": [
+        "dispute_id",
+        "order_id"
+      ]
+    },
+    {
+      "table": "dispute_holds",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (order_id, seller_id) REFERENCES p11.orders (id, seller_id)",
+      "columns": [
+        "order_id",
+        "seller_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "orders",
+      "target_columns": [
+        "id",
+        "seller_id"
+      ]
+    },
+    {
+      "table": "dispute_copy_grants",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.evidence_grants (id)",
+      "columns": [
+        "grant_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "evidence_grants",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "dispute_copy_grants",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.dispute_contexts (dispute_id)",
+      "columns": [
+        "dispute_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_contexts",
+      "target_columns": [
+        "dispute_id"
+      ]
+    },
+    {
+      "table": "dispute_copy_grants",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.users (id)",
+      "columns": [
+        "owner_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "dispute_copy_grants",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.users (id)",
+      "columns": [
+        "reviewer_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "dispute_copy_reads",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.dispute_copy_grants (grant_id)",
+      "columns": [
+        "grant_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_copy_grants",
+      "target_columns": [
+        "grant_id"
+      ]
+    },
+    {
+      "table": "dispute_copy_reads",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.users (id)",
+      "columns": [
+        "reviewer_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "dispute_refund_recommendations",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.dispute_contexts (dispute_id)",
+      "columns": [
+        "dispute_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_contexts",
+      "target_columns": [
+        "dispute_id"
+      ]
+    },
+    {
+      "table": "dispute_refund_recommendations",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (decision_id, dispute_id) REFERENCES p11.dispute_decisions (id, dispute_id)",
+      "columns": [
+        "decision_id",
+        "dispute_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_decisions",
+      "target_columns": [
+        "id",
+        "dispute_id"
+      ]
+    },
+    {
+      "table": "dispute_refund_recommendations",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (order_id, buyer_id, seller_id) REFERENCES p11.orders (id, buyer_id, seller_id)",
+      "columns": [
+        "order_id",
+        "buyer_id",
+        "seller_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "orders",
+      "target_columns": [
+        "id",
+        "buyer_id",
+        "seller_id"
+      ]
+    },
+    {
+      "table": "refund_application_dispute_links",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.refund_applications (id)",
+      "columns": [
+        "refund_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "refund_applications",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "refund_application_dispute_links",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (recommendation_id, order_id, buyer_id, seller_id) REFERENCES p11.dispute_refund_recommendations (id, order_id, buyer_id, seller_id)",
+      "columns": [
+        "recommendation_id",
+        "order_id",
+        "buyer_id",
+        "seller_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_refund_recommendations",
+      "target_columns": [
+        "id",
+        "order_id",
+        "buyer_id",
+        "seller_id"
+      ]
+    },
+    {
+      "table": "dispute_actions",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.dispute_contexts (dispute_id)",
+      "columns": [
+        "dispute_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_contexts",
+      "target_columns": [
+        "dispute_id"
+      ]
+    },
+    {
+      "table": "dispute_actions",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.users (id)",
+      "columns": [
+        "actor_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "dispute_copy_abandonments",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.dispute_contexts (dispute_id)",
+      "columns": [
+        "dispute_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "dispute_contexts",
+      "target_columns": [
+        "dispute_id"
+      ]
+    },
+    {
+      "table": "dispute_copy_abandonments",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.users (id)",
+      "columns": [
+        "owner_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ]
     }
   ],
   "indexes": [
@@ -33452,6 +37072,36 @@
       "table": "orders",
       "unique": false,
       "sql": "CREATE INDEX review_counterpart_period ON p11.orders (buyer_id, seller_id, created_at)"
+    },
+    {
+      "name": "dispute_one_open_order",
+      "table": "dispute_contexts",
+      "unique": true,
+      "sql": "CREATE UNIQUE INDEX dispute_one_open_order ON p11.dispute_contexts (order_id) WHERE closed_at IS NULL"
+    },
+    {
+      "name": "dispute_party_page",
+      "table": "dispute_contexts",
+      "unique": false,
+      "sql": "CREATE INDEX dispute_party_page ON p11.dispute_contexts (order_id, dispute_id)"
+    },
+    {
+      "name": "dispute_current_order_hold",
+      "table": "dispute_holds",
+      "unique": false,
+      "sql": "CREATE INDEX dispute_current_order_hold ON p11.dispute_holds (order_id, state, expires_at)"
+    },
+    {
+      "name": "dispute_copy_expiry",
+      "table": "dispute_copy_grants",
+      "unique": false,
+      "sql": "CREATE INDEX dispute_copy_expiry ON p11.dispute_copy_grants (state, expires_at, grant_id)"
+    },
+    {
+      "name": "dispute_copy_owner_quota",
+      "table": "dispute_copy_grants",
+      "unique": false,
+      "sql": "CREATE INDEX dispute_copy_owner_quota ON p11.dispute_copy_grants (owner_id, state)"
     }
   ],
   "forward_migrations": [
@@ -33977,6 +37627,63 @@
         "IndexStmt",
         "IndexStmt",
         "IndexStmt"
+      ],
+      "runtime_validation_in_this_build": "NOT_EXECUTED"
+    },
+    {
+      "source": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "source_sha256": "b61435ea03d6c3f6a786dfe74cd224ea1bcbe9ab4e2cd613902944c83e3051f6",
+      "statement_count": 49,
+      "statement_types": [
+        "CreateStmt",
+        "IndexStmt",
+        "IndexStmt",
+        "CreateStmt",
+        "CreateStmt",
+        "AlterTableStmt",
+        "CreateStmt",
+        "CreateStmt",
+        "IndexStmt",
+        "CreateStmt",
+        "IndexStmt",
+        "IndexStmt",
+        "CreateStmt",
+        "CreateStmt",
+        "CreateStmt",
+        "CreateStmt",
+        "CreateStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt"
       ],
       "runtime_validation_in_this_build": "NOT_EXECUTED"
     }

@@ -245,6 +245,15 @@
     "compiled_or_executed": false,
     "full_scope_complete": false
   },
+  "original_order_dispute_source": {
+    "status": "SOURCE_ONLY_UNVERIFIED",
+    "annex": "docs/技术开发/附录-原订单争议与有限举证源码.md",
+    "source_contract": "docs/技术开发/contracts/original-order-disputes-source-v1.json",
+    "policy_review_selected_copy_hold_refund_context_http_ui_source_wired": true,
+    "migration_applied": false,
+    "compiled_or_executed": false,
+    "full_scope_complete": false
+  },
   "unproven_capabilities": [
     "PERSONAL_COMPUTE_SELLER_ADMISSION",
     "C2C_COMMISSION_SPLIT",

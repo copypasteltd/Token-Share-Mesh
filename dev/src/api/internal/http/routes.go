@@ -44,6 +44,40 @@ func (s *Server) loadRoutes() bool {
 }
 func (s *Server) handlerNamed(name string) handler {
 	switch name {
+	case "getDisputePolicy":
+		return s.getDisputePolicy
+	case "recoverDisputeCopy":
+		return s.recoverDisputeCopy
+	case "abandonDisputeCopy":
+		return s.abandonDisputeCopy
+	case "createDispute":
+		return s.createDispute
+	case "getDispute":
+		return s.getDispute
+	case "listOrderDisputes":
+		return s.listOrderDisputes
+	case "listDisputeQueue":
+		return s.listDisputeQueue
+	case "claimDisputeReview":
+		return s.claimDisputeReview
+	case "replyDispute":
+		return s.replyDispute
+	case "recordDisputeDecision":
+		return s.recordDisputeDecision
+	case "createAppeal":
+		return s.createAppeal
+	case "closeDispute":
+		return s.closeDispute
+	case "createDisputeCopy":
+		return s.createDisputeCopy
+	case "readDisputeCopy":
+		return s.readDisputeCopy
+	case "confirmDisputeCopyRead":
+		return s.confirmDisputeCopyRead
+	case "revokeDisputeCopy":
+		return s.revokeDisputeCopy
+	case "getDisputeHistory":
+		return s.getDisputeHistory
 	case "createReview":
 		return s.createReview
 	case "getOrderReviews":

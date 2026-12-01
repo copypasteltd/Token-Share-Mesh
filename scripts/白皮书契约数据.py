@@ -936,7 +936,7 @@ def extend_endpoint_directory_contracts(api: dict) -> dict:
 
 
 def make_openapi() -> dict:
-    return extend_trade_reputation_contracts(extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer())))))
+    return extend_original_dispute_contracts(extend_trade_reputation_contracts(extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer()))))))
 
 
 def extend_blind_transfer_contracts(api: dict) -> dict:
@@ -1159,6 +1159,102 @@ def extend_trade_reputation_contracts(api: dict) -> dict:
             **{str(code):{'$ref':'#/components/responses/'+str(code)} for code in [400,401,403,404,409,429,503]}}}
         if request:item['requestBody']={'required':True,'content':{'application/json':{'schema':ref(request)}}};item['x-browser-csrf']='Exact Origin/session-bound CSRF for Cookie writes'
         api['paths'].setdefault(path,{})[method]=item
+    return api
+
+
+def extend_original_dispute_contracts(api: dict) -> dict:
+    """DS original-order disputes, limited disclosure and separate finance source."""
+    s, paths = api['components']['schemas'], api['paths']
+    reason=enum('SERVICE_UNAVAILABLE','DELIVERY_OR_SPECIFICATION','BILLING_OR_PAYMENT','PRIVACY_OR_ACCESS','OTHER_CONTRACT_ISSUE')
+    state=enum('OPEN','WAITING_PARTIES','REVIEWING','DECIDED','APPEALED','CLOSED')
+    version={'type':'integer','minimum':1,'maximum':2147483645}
+    text4000={'type':'string','minLength':1,'maxLength':4000}
+    consent={'const':'dispute_statement_v1'}
+    def bounded(low,high):return {'type':'integer','minimum':low,'maximum':high}
+    fields={'profile_id':{'const':'P11_ORIGINAL_DISPUTE_POLICY_1'},'policy_id':ID,'publication_evidence_ref':ID,
+        'opening_window_seconds':bounded(1,90*86400),'response_seconds':bounded(1,7*86400),'decision_seconds':bounded(1,7*86400),
+        'appeal_seconds':bounded(1,30*86400),'hold_seconds':bounded(1,7*86400),'maximum_order_hold_seconds':bounded(1,30*86400),
+        'maximum_appeal_rounds':bounded(1,3),'maximum_copy_ttl_seconds':bounded(1,86400)}
+    s['DisputePolicy']=obj(fields,description='Explicit independently published policy; response<=decision<=order hold cap, hold<=order hold cap. No implicit published SLA.')
+    s['DisputePolicyView']=obj({'policy':ref('DisputePolicy'),'policy_digest':HASH,'selected_copies_available':{'type':'boolean'}})
+    s['DisputeFact']=obj({'reference_id':ID,'kind':enum('CONTRACT','PAYMENT','REFUND','JOB','DELIVERY','RENTAL'),'state':ID,'amount_fen':UINT,'environment':enum('SANDBOX','PRODUCTION')},['reference_id','kind','state'])
+    s['DisputeFacts']=obj({'order_id':ID,'contract_hash':HASH,'observed_at':TIME,'items':arr(ref('DisputeFact'),32,1),'truncated':{'type':'boolean'}})
+    s['DisputeStatementPreview']=obj({'statement_id':ID,'actor_role':enum('BUYER','SELLER'),'preview':{'type':'string','maxLength':384},'created_at':TIME})
+    s['DisputeHold']=obj({'state':enum('ACTIVE','RELEASED','EXPIRED'),'expires_at':TIME,'order_hold_limit_at':TIME,'meaning':{'const':'BOUNDED_ORIGINAL_ORDER_NEW_SELLER_SETTLEMENT_ONLY'}})
+    s['DisputeCopy']=obj({'copy_id':ID,'owner_id':ID,'reviewer_id':ID,'assignment_version':VERSION,'version':VERSION,'kind':enum('TEXT_FIELD','PNG_SCREENSHOT'),
+        'field_label':{'type':'string','minLength':1,'maxLength':64},'state':enum('ACTIVE','EXPIRED'),'expires_at':TIME,'cipher_bytes':bounded(29,262172)},
+        description='Selected copy metadata only. Field label is masked for other parties/unassigned support. Retired ciphertext is absent from active list.')
+    s['DisputeRefundRecommendation']=obj({'recommendation_id':ID,'order_id':ID,'decision_id':ID,'financial_authorization':{'const':False},
+        'state':enum('INDEPENDENT_REFUND_REVIEW_REQUIRED','HISTORICAL_RECOMMENDATION_UNDER_APPEAL')})
+    code=enum('INSUFFICIENT_EVIDENCE','METADATA_FINDING','SELECTIVE_COPY_FINDING','REFUND_REVIEW_RECOMMENDED','CORRECTION_REQUESTED','NO_ADDITIONAL_ACTION')
+    responsibility=enum('BUYER','SELLER','PLATFORM','CHANNEL','UNDETERMINED')
+    findings=enum('ORIGINAL_FACTS_REVIEWED','LIMITED_COPY_REVIEWED','FACTS_INSUFFICIENT','INDEPENDENT_FINANCE_REQUIRED')
+    fields={'decision_id':ID,'case_version':VERSION,'appeal_round':bounded(0,3),'decision_code':code,'responsibility':responsibility,
+        'finding_scope':enum('METADATA_ONLY','SELECTED_COPY_ONLY'),'reason_code':findings,'statement':{'type':'string','minLength':1,'maxLength':2000},
+        'evidence_refs':arr(ID,20,1),'facts_digest':HASH,'appeal_resolution':enum('UPHELD','CHANGED'),'refund_recommendation':ref('DisputeRefundRecommendation'),'created_at':TIME}
+    s['DisputeDecision']=obj(fields,[k for k in fields if k not in ('appeal_resolution','refund_recommendation')],
+        description='Immutable support assessment. Selected-copy finding requires current explicit read confirmation. A refund suggestion never authorizes money.')
+    fields={'dispute_id':ID,'order_id':ID,'buyer_id':ID,'seller_id':ID,'opened_by':ID,'requested_resolution':enum('REFUND','CORRECTION','EXPLANATION','OTHER'),
+        'version':VERSION,'state':state,'reason_code':reason,'service_mode':enum('PLAINTEXT','E2E','GPU_RENTAL'),'privacy_profile':enum('STANDARD','PLATFORM_BLIND','ATTESTED_CONFIDENTIAL'),
+        'policy':ref('DisputePolicy'),'assigned_reviewer_id':ID,'assignment_version':bounded(0,2147483646),'appeal_round':bounded(0,3),
+        'response_due_at':TIME,'decision_due_at':TIME,'appeal_due_at':TIME,'escalated':{'type':'boolean'},'settlement_hold':ref('DisputeHold'),
+        'facts':ref('DisputeFacts'),'statement_previews':arr(ref('DisputeStatementPreview'),2),'active_copies':arr(ref('DisputeCopy'),8),
+        'latest_decision':ref('DisputeDecision'),'updated_at':TIME,'selected_copies_available':{'type':'boolean'}}
+    s['Dispute']=obj(fields,[k for k in fields if k not in ('assigned_reviewer_id','appeal_due_at','latest_decision')],description='Original immutable C2C parties/contract and frozen policy. No inference content or decryption keys.')
+    s['DisputePage']=obj({'items':arr(ref('Dispute'),20),'next_cursor':{'anyOf':[ID,{'type':'null'}]}})
+    s['DisputeWrite']=obj({'order_id':ID,'expected_order_version':version,'policy_id':ID,'reason_code':reason,'statement':text4000,'visibility_consent_version':consent,'requested_resolution':enum('REFUND','CORRECTION','EXPLANATION','OTHER')})
+    s['DisputeVersionWrite']=obj({'expected_version':version})
+    s['DisputeStatementWrite']=obj({'expected_version':version,'reason_code':reason,'statement':text4000,'visibility_consent_version':consent})
+    s['AppealWrite']=obj({'expected_version':version,'decision_ref':ID,'reason_code':enum('FACTS_INCOMPLETE','DECISION_DISAGREEMENT','PRIVACY_CONCERN'),'statement':text4000,'visibility_consent_version':consent})
+    fields={'expected_version':version,'decision_code':code,'responsibility':responsibility,'reason_code':findings,'statement':{'type':'string','minLength':1,'maxLength':2000},'evidence_refs':arr(ID,20,1),'appeal_resolution':enum('UPHELD','CHANGED')}
+    s['DisputeDecisionWrite']=obj(fields,[k for k in fields if k!='appeal_resolution'])
+    fields={'expected_version':version,'expected_reviewer_id':ID,'kind':enum('TEXT_FIELD','PNG_SCREENSHOT'),'field_label':{'type':'string','minLength':1,'maxLength':64},'visibility_consent_version':{'const':'dispute_selected_copy_v1'},'expires_in_seconds':bounded(1,86400),
+        'selected_text':{'type':'string','minLength':1,'maxLength':4096},'png_base64':{'type':'string','minLength':12,'maxLength':349528,'pattern':'^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$'}}
+    s['DisputeCopyWrite']=obj(fields,[k for k in fields if k not in ('selected_text','png_base64')],
+        allOf=[{'if':{'properties':{'kind':{'const':'TEXT_FIELD'}}},'then':{'required':['selected_text'],'not':{'required':['png_base64']}},'else':{'required':['png_base64'],'not':{'required':['selected_text']}}}],
+        description='Optional independently consented copy only: 4096 Unicode characters or PNG <=256KiB/1048576 pixels, normalized without ancillary metadata. JSON request <=393216 bytes. Finite policy TTL.')
+    s['DisputeCopyActionWrite']=obj({'expected_version':version,'expected_copy_version':version,'read_receipt_id':ID},['expected_version','expected_copy_version'])
+    operationkey={'type':'string','minLength':8,'maxLength':128,'pattern':'^[!-~]+$'}
+    s['DisputeCopyRecoveryWrite']=obj({'original_operation_key':operationkey})
+    s['DisputeCopyAbandonWrite']=obj({'original_operation_key':operationkey,'expected_version':version})
+    s['DisputeCopyRecovery']=obj({'state':enum('ORIGINAL_CONFIRMED','ABANDONED','NOT_OBSERVED','ORIGINAL_PENDING'),'original_copy_id':ID,'dispute':ref('Dispute')},['state','dispute'],
+        description='NOT_OBSERVED is not failure; explicit original-key abandonment serializes with grant creation. Confirmed response identifies the original historical copy.')
+    s['DisputeCopyContent']=obj({'copy':ref('DisputeCopy'),'read_receipt_id':{'type':'string','maxLength':128},'mime_type':enum('text/plain; charset=utf-8','image/png'),
+        'selected_text':{'type':'string','minLength':1,'maxLength':4096},'png_base64':{'type':'string','maxLength':349528},
+        'meaning':enum('OWNER_PREVIEW_NOT_REVIEWER_CONFIRMATION','SELECTED_COPY_ACCESS_NOT_COMPLETE_RESULT_OR_FINANCIAL_PROOF')},['copy','read_receipt_id','mime_type','meaning'],
+        description='No-store selected copy response, never persisted as safe idempotent reply. Empty read receipt for owner preview; separate current reviewer confirmation required.')
+    s['DisputeHistoryEntry']=obj({'action_id':ID,'case_version':VERSION,'action':ID,'reason_code':ID,'reference_id':ID,'state':state,'statement':text4000,'created_at':TIME},['action_id','case_version','action','reason_code','state','created_at'])
+    s['DisputeHistoryPage']=obj({'dispute_id':ID,'items':arr(ref('DisputeHistoryEntry'),20),'next_cursor':{'anyOf':[{'type':'string','pattern':'^[1-9][0-9]{0,9}$','maxLength':10},{'type':'null'}]}})
+    for name in ['Refund','RefundReview']:
+        s[name]['properties'].update({'dispute_recommendation_ref':ID,'dispute_recommendation_state':enum('INDEPENDENT_REFUND_REVIEW_REQUIRED','HISTORICAL_RECOMMENDATION_UNDER_APPEAL')})
+        s[name]['dependentRequired']={'dispute_recommendation_ref':['dispute_recommendation_state'],'dispute_recommendation_state':['dispute_recommendation_ref']}
+    s['RefundWrite']['properties']['dispute_recommendation_ref']=ID
+    rows=[('/disputes','post','createDispute','DisputeWrite','Dispute','201','dispute:create'),('/disputes/{dispute_id}','get','getDispute',None,'Dispute','200','dispute:read'),
+        ('/disputes/{dispute_id}/appeals','post','createAppeal','AppealWrite','Dispute','201','dispute:appeal'),('/admin/disputes/{dispute_id}/decisions','post','recordDisputeDecision','DisputeDecisionWrite','Dispute','200','admin:dispute'),
+        ('/dispute-policy','get','getDisputePolicy',None,'DisputePolicyView','200','dispute:read'),('/orders/{order_id}/disputes','get','listOrderDisputes',None,'DisputePage','200','dispute:read'),
+        ('/admin/disputes','get','listDisputeQueue',None,'DisputePage','200','admin:dispute'),('/admin/disputes/{dispute_id}/claim','post','claimDisputeReview','DisputeVersionWrite','Dispute','200','admin:dispute'),
+        ('/disputes/{dispute_id}/statements','post','replyDispute','DisputeStatementWrite','Dispute','201','dispute:respond'),('/disputes/{dispute_id}/close','post','closeDispute','DisputeVersionWrite','Dispute','200','dispute:read'),
+        ('/disputes/{dispute_id}/copies','post','createDisputeCopy','DisputeCopyWrite','Dispute','201','dispute:evidence'),('/disputes/{dispute_id}/copies/{copy_id}/content','get','readDisputeCopy',None,'DisputeCopyContent','200','dispute:read'),
+        ('/disputes/{dispute_id}/copies/{copy_id}/read-confirmations','post','confirmDisputeCopyRead','DisputeCopyActionWrite','Dispute','200','admin:dispute'),
+        ('/disputes/{dispute_id}/copies/{copy_id}/revocations','post','revokeDisputeCopy','DisputeCopyActionWrite','Dispute','200','dispute:evidence'),
+        ('/disputes/{dispute_id}/history','get','getDisputeHistory',None,'DisputeHistoryPage','200','dispute:read'),
+        ('/disputes/{dispute_id}/copy-recoveries','post','recoverDisputeCopy','DisputeCopyRecoveryWrite','DisputeCopyRecovery','200','dispute:evidence'),
+        ('/disputes/{dispute_id}/copy-abandonments','post','abandonDisputeCopy','DisputeCopyAbandonWrite','Dispute','200','dispute:evidence')]
+    for path,method,operation,request,response,success,scope in rows:
+        params=[{'in':'path','name':key,'required':True,'schema':ID} for key in __import__('re').findall(r'\{([^}]+)\}',path)]
+        if operation in ('listOrderDisputes','listDisputeQueue','getDisputeHistory'):
+            cursor={'type':'string','pattern':'^[1-9][0-9]{0,9}$','maxLength':10} if operation=='getDisputeHistory' else ID
+            params += [{'in':'query','name':'cursor','schema':cursor},{'in':'query','name':'limit','schema':{'type':'integer','minimum':1,'maximum':20,'default':10}}]
+        if method=='post' and operation!='recoverDisputeCopy':params.append({'in':'header','name':'Idempotency-Key','required':True,'schema':operationkey})
+        item={'operationId':operation,'summary':operation,'tags':['OriginalDisputes'],'parameters':params,'security':[{'BrowserCookie':[]},{'BearerAuth':[]}],
+            'x-required-scopes':[scope],'x-source-status':'SOURCE_ONLY_UNCOMPILED_UNEXECUTED',
+            'description':'Original immutable C2C context, current account/independent reviewer, strict fields. Optional selected copies require separate explicit finite consent. Bounded hold only gates NEW seller settlement. Support decisions never pay or authorize refunds.',
+            'responses':{success:{'description':'Original dispute metadata or explicitly authorized copy','content':{'application/json':{'schema':ref(response)}}},
+                **{str(c):{'$ref':'#/components/responses/'+str(c)} for c in [400,401,403,404,409,429,503]}}}
+        if request:item['requestBody']={'required':True,'content':{'application/json':{'schema':ref(request)}}}
+        if method=='post':item['x-browser-csrf']='Exact Origin/session-bound CSRF, including read-only POST recovery'
+        if operation=='readDisputeCopy':item['x-cache-policy']='no-store; no idempotency response copy or private content journal'
+        paths.setdefault(path,{})[method]=item
     return api
 
 

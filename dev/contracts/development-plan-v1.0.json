@@ -1134,7 +1134,18 @@
         "review_contexts",
         "review_decisions",
         "review_appeals",
-        "review_appeal_outcomes"
+        "review_appeal_outcomes",
+        "dispute_contexts",
+        "dispute_statements",
+        "dispute_decisions",
+        "dispute_appeal_contexts",
+        "dispute_holds",
+        "dispute_copy_grants",
+        "dispute_copy_reads",
+        "dispute_refund_recommendations",
+        "refund_application_dispute_links",
+        "dispute_actions",
+        "dispute_copy_abandonments"
       ],
       "application_services": [
         "ReviewEligibility",
@@ -7808,7 +7819,20 @@
         "createDispute",
         "getDispute",
         "createAppeal",
-        "recordDisputeDecision"
+        "recordDisputeDecision",
+        "getDisputePolicy",
+        "listOrderDisputes",
+        "listDisputeQueue",
+        "claimDisputeReview",
+        "replyDispute",
+        "closeDispute",
+        "createDisputeCopy",
+        "readDisputeCopy",
+        "confirmDisputeCopyRead",
+        "revokeDisputeCopy",
+        "getDisputeHistory",
+        "recoverDisputeCopy",
+        "abandonDisputeCopy"
       ],
       "conditional_branch": false,
       "milestone_id": "MS-06"
@@ -9061,7 +9085,7 @@
       "operation_id": "createAppeal",
       "method": "POST",
       "path": "/disputes/{dispute_id}/appeals",
-      "summary": "按资格申请争议复核",
+      "summary": "createAppeal",
       "module_id": "MOD-16",
       "task_id": "DEV-49",
       "planned_handler": "dev/src/api/internal/http/mod_16/createAppeal.go",
@@ -9070,10 +9094,10 @@
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": {
@@ -9086,7 +9110,6 @@
         "403",
         "404",
         "409",
-        "422",
         "429",
         "503"
       ],
@@ -9118,10 +9141,16 @@
         "docs/技术开发/附录-本轮范围与端侧选型修订.md",
         "docs/技术开发/附录-供给端内核封装与替换规范.md"
       ],
-      "canonical_operation_sha256": "356751bd6a050b58dbf03b2851e322e13232fef1f0e576599415bf8f38956961",
+      "canonical_operation_sha256": "4b26a32e22e67386321aebc8ef285be8bf09f72115d368561cee378af9331ccd",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null,
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "createAppeal",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
       "id": "INT-007"
     },
     {
@@ -9488,7 +9517,7 @@
       "operation_id": "createDispute",
       "method": "POST",
       "path": "/disputes",
-      "summary": "创建本人订单争议及选择性举证",
+      "summary": "createDispute",
       "module_id": "MOD-16",
       "task_id": "DEV-49",
       "planned_handler": "dev/src/api/internal/http/mod_16/createDispute.go",
@@ -9497,10 +9526,10 @@
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": {
@@ -9513,7 +9542,6 @@
         "403",
         "404",
         "409",
-        "422",
         "429",
         "503"
       ],
@@ -9545,10 +9573,16 @@
         "docs/技术开发/附录-本轮范围与端侧选型修订.md",
         "docs/技术开发/附录-供给端内核封装与替换规范.md"
       ],
-      "canonical_operation_sha256": "d6ce0aa7ac05f305d9a2e076141c76846a5673d4511be531fb397d851d5d554c",
+      "canonical_operation_sha256": "3a0f9da15218ae3603ff09c29f0123445cb2a55703c48a8ddbc9f5de589b80d9",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null,
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "createDispute",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
       "id": "INT-013"
     },
     {
@@ -11088,7 +11122,7 @@
       "operation_id": "getDispute",
       "method": "GET",
       "path": "/disputes/{dispute_id}",
-      "summary": "限权读取本人争议进度",
+      "summary": "getDispute",
       "module_id": "MOD-16",
       "task_id": "DEV-49",
       "planned_handler": "dev/src/api/internal/http/mod_16/getDispute.go",
@@ -11097,10 +11131,10 @@
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": null,
@@ -11110,6 +11144,7 @@
         "401",
         "403",
         "404",
+        "409",
         "429",
         "503"
       ],
@@ -11141,10 +11176,16 @@
         "docs/技术开发/附录-本轮范围与端侧选型修订.md",
         "docs/技术开发/附录-供给端内核封装与替换规范.md"
       ],
-      "canonical_operation_sha256": "18d83b7c5bbf617fd4d53c4109dcf2ef965367a096f79ee0d620c5218ad9862b",
+      "canonical_operation_sha256": "0bb7e96a8824e81f4c9176a231e8553ae4107bd320fabb7bbb7769be2dbac0fc",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null,
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getDispute",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
       "id": "INT-036"
     },
     {
@@ -13422,7 +13463,7 @@
       "operation_id": "recordDisputeDecision",
       "method": "POST",
       "path": "/admin/disputes/{dispute_id}/decisions",
-      "summary": "分权裁定争议并引用退款/责任规则",
+      "summary": "recordDisputeDecision",
       "module_id": "MOD-16",
       "task_id": "DEV-49",
       "planned_handler": "dev/src/api/internal/http/mod_16/recordDisputeDecision.go",
@@ -13431,10 +13472,10 @@
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": {
@@ -13447,7 +13488,6 @@
         "403",
         "404",
         "409",
-        "422",
         "429",
         "503"
       ],
@@ -13479,10 +13519,16 @@
         "docs/技术开发/附录-本轮范围与端侧选型修订.md",
         "docs/技术开发/附录-供给端内核封装与替换规范.md"
       ],
-      "canonical_operation_sha256": "2ce37b76cf6b92e9ce1923809020ce58d7c1a6565f15ee16362a7609749fa05e",
+      "canonical_operation_sha256": "cf25b1ef118374cd31846d5567a60be58ca48ab8e1e3b980bd379fdd3b25c307",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null,
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "recordDisputeDecision",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
       "id": "INT-070"
     },
     {
@@ -18745,6 +18791,932 @@
         "evidence_authority": "dev/progress/implementation-status.json"
       },
       "id": "INT-145"
+    },
+    {
+      "operation_id": "getDisputePolicy",
+      "method": "GET",
+      "path": "/dispute-policy",
+      "summary": "getDisputePolicy",
+      "module_id": "MOD-16",
+      "task_id": "DEV-49",
+      "planned_handler": "dev/src/api/internal/http/mod_16/getDisputePolicy.go",
+      "required_scopes": [
+        "dispute:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F21",
+        "P11-F39",
+        "P11-F40",
+        "P11-F46",
+        "P11-F50"
+      ],
+      "acceptance_ids": [
+        "P11-T21",
+        "P11-T39",
+        "P11-T40",
+        "P11-T46",
+        "P11-T50"
+      ],
+      "source_documents": [
+        "docs/技术开发/14-前端路由状态与接口集成.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md"
+      ],
+      "canonical_operation_sha256": "2ffaaccc9a3935d582c5204c251490a9ca7cc78c052a7b9891b8e2da13f9464e",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getDisputePolicy",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-146"
+    },
+    {
+      "operation_id": "listOrderDisputes",
+      "method": "GET",
+      "path": "/orders/{order_id}/disputes",
+      "summary": "listOrderDisputes",
+      "module_id": "MOD-16",
+      "task_id": "DEV-49",
+      "planned_handler": "dev/src/api/internal/http/mod_16/listOrderDisputes.go",
+      "required_scopes": [
+        "dispute:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F21",
+        "P11-F39",
+        "P11-F40",
+        "P11-F46",
+        "P11-F50"
+      ],
+      "acceptance_ids": [
+        "P11-T21",
+        "P11-T39",
+        "P11-T40",
+        "P11-T46",
+        "P11-T50"
+      ],
+      "source_documents": [
+        "docs/技术开发/14-前端路由状态与接口集成.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md"
+      ],
+      "canonical_operation_sha256": "b7c86940fc8a9b0447dfb02fee8327085713a0dbe34f1319c166185839a9e260",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listOrderDisputes",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-147"
+    },
+    {
+      "operation_id": "listDisputeQueue",
+      "method": "GET",
+      "path": "/admin/disputes",
+      "summary": "listDisputeQueue",
+      "module_id": "MOD-16",
+      "task_id": "DEV-49",
+      "planned_handler": "dev/src/api/internal/http/mod_16/listDisputeQueue.go",
+      "required_scopes": [
+        "admin:dispute"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F21",
+        "P11-F39",
+        "P11-F40",
+        "P11-F46",
+        "P11-F50"
+      ],
+      "acceptance_ids": [
+        "P11-T21",
+        "P11-T39",
+        "P11-T40",
+        "P11-T46",
+        "P11-T50"
+      ],
+      "source_documents": [
+        "docs/技术开发/14-前端路由状态与接口集成.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md"
+      ],
+      "canonical_operation_sha256": "1fd51e7ead012672816d7302aadab80d422e22219cea09f189c2225ae5035280",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listDisputeQueue",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-148"
+    },
+    {
+      "operation_id": "claimDisputeReview",
+      "method": "POST",
+      "path": "/admin/disputes/{dispute_id}/claim",
+      "summary": "claimDisputeReview",
+      "module_id": "MOD-16",
+      "task_id": "DEV-49",
+      "planned_handler": "dev/src/api/internal/http/mod_16/claimDisputeReview.go",
+      "required_scopes": [
+        "admin:dispute"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/DisputeVersionWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F21",
+        "P11-F39",
+        "P11-F40",
+        "P11-F46",
+        "P11-F50"
+      ],
+      "acceptance_ids": [
+        "P11-T21",
+        "P11-T39",
+        "P11-T40",
+        "P11-T46",
+        "P11-T50"
+      ],
+      "source_documents": [
+        "docs/技术开发/14-前端路由状态与接口集成.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md"
+      ],
+      "canonical_operation_sha256": "8303543f3fd0c412e48463060c89c5831eb08ca3ee48b4f295317195625cf365",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "claimDisputeReview",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-149"
+    },
+    {
+      "operation_id": "replyDispute",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/statements",
+      "summary": "replyDispute",
+      "module_id": "MOD-16",
+      "task_id": "DEV-49",
+      "planned_handler": "dev/src/api/internal/http/mod_16/replyDispute.go",
+      "required_scopes": [
+        "dispute:respond"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/DisputeStatementWrite"
+      },
+      "response_codes": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F21",
+        "P11-F39",
+        "P11-F40",
+        "P11-F46",
+        "P11-F50"
+      ],
+      "acceptance_ids": [
+        "P11-T21",
+        "P11-T39",
+        "P11-T40",
+        "P11-T46",
+        "P11-T50"
+      ],
+      "source_documents": [
+        "docs/技术开发/14-前端路由状态与接口集成.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md"
+      ],
+      "canonical_operation_sha256": "f23e6830e1ad3200b176548c97f0cb28f88526c49ef435989f719a3db19adfcf",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "replyDispute",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-150"
+    },
+    {
+      "operation_id": "closeDispute",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/close",
+      "summary": "closeDispute",
+      "module_id": "MOD-16",
+      "task_id": "DEV-49",
+      "planned_handler": "dev/src/api/internal/http/mod_16/closeDispute.go",
+      "required_scopes": [
+        "dispute:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/DisputeVersionWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F21",
+        "P11-F39",
+        "P11-F40",
+        "P11-F46",
+        "P11-F50"
+      ],
+      "acceptance_ids": [
+        "P11-T21",
+        "P11-T39",
+        "P11-T40",
+        "P11-T46",
+        "P11-T50"
+      ],
+      "source_documents": [
+        "docs/技术开发/14-前端路由状态与接口集成.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md"
+      ],
+      "canonical_operation_sha256": "599b9d7ed77356e09ec9e56d00d8391713831a171ea783b582ccadd5743bf98f",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "closeDispute",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-151"
+    },
+    {
+      "operation_id": "createDisputeCopy",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copies",
+      "summary": "createDisputeCopy",
+      "module_id": "MOD-16",
+      "task_id": "DEV-49",
+      "planned_handler": "dev/src/api/internal/http/mod_16/createDisputeCopy.go",
+      "required_scopes": [
+        "dispute:evidence"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/DisputeCopyWrite"
+      },
+      "response_codes": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F21",
+        "P11-F39",
+        "P11-F40",
+        "P11-F46",
+        "P11-F50"
+      ],
+      "acceptance_ids": [
+        "P11-T21",
+        "P11-T39",
+        "P11-T40",
+        "P11-T46",
+        "P11-T50"
+      ],
+      "source_documents": [
+        "docs/技术开发/14-前端路由状态与接口集成.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md"
+      ],
+      "canonical_operation_sha256": "1f633624922f13ebe9b9f274570456e99afec9918df6c724fe79cc6328ac58f1",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "createDisputeCopy",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-152"
+    },
+    {
+      "operation_id": "readDisputeCopy",
+      "method": "GET",
+      "path": "/disputes/{dispute_id}/copies/{copy_id}/content",
+      "summary": "readDisputeCopy",
+      "module_id": "MOD-16",
+      "task_id": "DEV-49",
+      "planned_handler": "dev/src/api/internal/http/mod_16/readDisputeCopy.go",
+      "required_scopes": [
+        "dispute:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F21",
+        "P11-F39",
+        "P11-F40",
+        "P11-F46",
+        "P11-F50"
+      ],
+      "acceptance_ids": [
+        "P11-T21",
+        "P11-T39",
+        "P11-T40",
+        "P11-T46",
+        "P11-T50"
+      ],
+      "source_documents": [
+        "docs/技术开发/14-前端路由状态与接口集成.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md"
+      ],
+      "canonical_operation_sha256": "aea25a98c9a860af9e55118e331c2cba7990d26b13953fafe312a66439e2242d",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "readDisputeCopy",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-153"
+    },
+    {
+      "operation_id": "confirmDisputeCopyRead",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copies/{copy_id}/read-confirmations",
+      "summary": "confirmDisputeCopyRead",
+      "module_id": "MOD-16",
+      "task_id": "DEV-49",
+      "planned_handler": "dev/src/api/internal/http/mod_16/confirmDisputeCopyRead.go",
+      "required_scopes": [
+        "admin:dispute"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/DisputeCopyActionWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F21",
+        "P11-F39",
+        "P11-F40",
+        "P11-F46",
+        "P11-F50"
+      ],
+      "acceptance_ids": [
+        "P11-T21",
+        "P11-T39",
+        "P11-T40",
+        "P11-T46",
+        "P11-T50"
+      ],
+      "source_documents": [
+        "docs/技术开发/14-前端路由状态与接口集成.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md"
+      ],
+      "canonical_operation_sha256": "57cff2880a9d7159d3555fdb0cfe837f20ca77226bf98f2eacfb1a35193c477a",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "confirmDisputeCopyRead",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-154"
+    },
+    {
+      "operation_id": "revokeDisputeCopy",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copies/{copy_id}/revocations",
+      "summary": "revokeDisputeCopy",
+      "module_id": "MOD-16",
+      "task_id": "DEV-49",
+      "planned_handler": "dev/src/api/internal/http/mod_16/revokeDisputeCopy.go",
+      "required_scopes": [
+        "dispute:evidence"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/DisputeCopyActionWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F21",
+        "P11-F39",
+        "P11-F40",
+        "P11-F46",
+        "P11-F50"
+      ],
+      "acceptance_ids": [
+        "P11-T21",
+        "P11-T39",
+        "P11-T40",
+        "P11-T46",
+        "P11-T50"
+      ],
+      "source_documents": [
+        "docs/技术开发/14-前端路由状态与接口集成.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md"
+      ],
+      "canonical_operation_sha256": "c75273c943dab35518bdf8c1d6ebca0bd81292a272e072ebf4135443987f7f7b",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "revokeDisputeCopy",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-155"
+    },
+    {
+      "operation_id": "getDisputeHistory",
+      "method": "GET",
+      "path": "/disputes/{dispute_id}/history",
+      "summary": "getDisputeHistory",
+      "module_id": "MOD-16",
+      "task_id": "DEV-49",
+      "planned_handler": "dev/src/api/internal/http/mod_16/getDisputeHistory.go",
+      "required_scopes": [
+        "dispute:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F21",
+        "P11-F39",
+        "P11-F40",
+        "P11-F46",
+        "P11-F50"
+      ],
+      "acceptance_ids": [
+        "P11-T21",
+        "P11-T39",
+        "P11-T40",
+        "P11-T46",
+        "P11-T50"
+      ],
+      "source_documents": [
+        "docs/技术开发/14-前端路由状态与接口集成.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md"
+      ],
+      "canonical_operation_sha256": "1497ccbc36d9b4a8e7fbf19b452970d53c84ed7a3413a6f623cd5cea55045973",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getDisputeHistory",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-156"
+    },
+    {
+      "operation_id": "recoverDisputeCopy",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copy-recoveries",
+      "summary": "recoverDisputeCopy",
+      "module_id": "MOD-16",
+      "task_id": "DEV-49",
+      "planned_handler": "dev/src/api/internal/http/mod_16/recoverDisputeCopy.go",
+      "required_scopes": [
+        "dispute:evidence"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/DisputeCopyRecoveryWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F21",
+        "P11-F39",
+        "P11-F40",
+        "P11-F46",
+        "P11-F50"
+      ],
+      "acceptance_ids": [
+        "P11-T21",
+        "P11-T39",
+        "P11-T40",
+        "P11-T46",
+        "P11-T50"
+      ],
+      "source_documents": [
+        "docs/技术开发/14-前端路由状态与接口集成.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md"
+      ],
+      "canonical_operation_sha256": "c026e92efecef25ce8e98a4ab57b0f79d0a3383f9afc5d3cace75864cefe3475",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "recoverDisputeCopy",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-157"
+    },
+    {
+      "operation_id": "abandonDisputeCopy",
+      "method": "POST",
+      "path": "/disputes/{dispute_id}/copy-abandonments",
+      "summary": "abandonDisputeCopy",
+      "module_id": "MOD-16",
+      "task_id": "DEV-49",
+      "planned_handler": "dev/src/api/internal/http/mod_16/abandonDisputeCopy.go",
+      "required_scopes": [
+        "dispute:evidence"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/DisputeCopyAbandonWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F21",
+        "P11-F39",
+        "P11-F40",
+        "P11-F46",
+        "P11-F50"
+      ],
+      "acceptance_ids": [
+        "P11-T21",
+        "P11-T39",
+        "P11-T40",
+        "P11-T46",
+        "P11-T50"
+      ],
+      "source_documents": [
+        "docs/技术开发/14-前端路由状态与接口集成.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md"
+      ],
+      "canonical_operation_sha256": "b914b8ae9808989636e54ea093e1b536f90d87e9a6100dfd1f6f4e56c40bcf95",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "abandonDisputeCopy",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-158"
     }
   ],
   "tables": [
@@ -19056,6 +20028,106 @@
       "column_count": 19,
       "foreign_key_count": 1,
       "source_document": "docs/技术开发/database/schema-draft.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-110",
+      "name": "dispute_actions",
+      "schema": "p11",
+      "module_id": "MOD-16",
+      "column_count": 9,
+      "foreign_key_count": 2,
+      "source_document": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-104",
+      "name": "dispute_appeal_contexts",
+      "schema": "p11",
+      "module_id": "MOD-16",
+      "column_count": 7,
+      "foreign_key_count": 6,
+      "source_document": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-101",
+      "name": "dispute_contexts",
+      "schema": "p11",
+      "module_id": "MOD-16",
+      "column_count": 22,
+      "foreign_key_count": 4,
+      "source_document": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-111",
+      "name": "dispute_copy_abandonments",
+      "schema": "p11",
+      "module_id": "MOD-16",
+      "column_count": 6,
+      "foreign_key_count": 2,
+      "source_document": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-106",
+      "name": "dispute_copy_grants",
+      "schema": "p11",
+      "module_id": "MOD-16",
+      "column_count": 19,
+      "foreign_key_count": 4,
+      "source_document": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-107",
+      "name": "dispute_copy_reads",
+      "schema": "p11",
+      "module_id": "MOD-16",
+      "column_count": 6,
+      "foreign_key_count": 2,
+      "source_document": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-103",
+      "name": "dispute_decisions",
+      "schema": "p11",
+      "module_id": "MOD-16",
+      "column_count": 16,
+      "foreign_key_count": 3,
+      "source_document": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-105",
+      "name": "dispute_holds",
+      "schema": "p11",
+      "module_id": "MOD-16",
+      "column_count": 7,
+      "foreign_key_count": 2,
+      "source_document": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-108",
+      "name": "dispute_refund_recommendations",
+      "schema": "p11",
+      "module_id": "MOD-16",
+      "column_count": 8,
+      "foreign_key_count": 3,
+      "source_document": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-102",
+      "name": "dispute_statements",
+      "schema": "p11",
+      "module_id": "MOD-16",
+      "column_count": 8,
+      "foreign_key_count": 2,
+      "source_document": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
       "runtime_validation": "NOT_EXECUTED"
     },
     {
@@ -19456,6 +20528,16 @@
       "column_count": 11,
       "foreign_key_count": 3,
       "source_document": "docs/技术开发/database/schema-draft.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-109",
+      "name": "refund_application_dispute_links",
+      "schema": "p11",
+      "module_id": "MOD-16",
+      "column_count": 6,
+      "foreign_key_count": 2,
+      "source_document": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
       "runtime_validation": "NOT_EXECUTED"
     },
     {
@@ -20129,7 +21211,18 @@
         "review_contexts",
         "review_decisions",
         "review_appeals",
-        "review_appeal_outcomes"
+        "review_appeal_outcomes",
+        "dispute_contexts",
+        "dispute_statements",
+        "dispute_decisions",
+        "dispute_appeal_contexts",
+        "dispute_holds",
+        "dispute_copy_grants",
+        "dispute_copy_reads",
+        "dispute_refund_recommendations",
+        "refund_application_dispute_links",
+        "dispute_actions",
+        "dispute_copy_abandonments"
       ],
       "technical_documents": [
         "docs/技术开发/03-领域模块与应用服务设计.md",
@@ -21004,7 +22097,20 @@
         "createDispute",
         "getDispute",
         "createAppeal",
-        "recordDisputeDecision"
+        "recordDisputeDecision",
+        "getDisputePolicy",
+        "listOrderDisputes",
+        "listDisputeQueue",
+        "claimDisputeReview",
+        "replyDispute",
+        "closeDispute",
+        "createDisputeCopy",
+        "readDisputeCopy",
+        "confirmDisputeCopyRead",
+        "revokeDisputeCopy",
+        "getDisputeHistory",
+        "recoverDisputeCopy",
+        "abandonDisputeCopy"
       ],
       "tables": [
         "reviews",
@@ -21014,7 +22120,18 @@
         "review_contexts",
         "review_decisions",
         "review_appeals",
-        "review_appeal_outcomes"
+        "review_appeal_outcomes",
+        "dispute_contexts",
+        "dispute_statements",
+        "dispute_decisions",
+        "dispute_appeal_contexts",
+        "dispute_holds",
+        "dispute_copy_grants",
+        "dispute_copy_reads",
+        "dispute_refund_recommendations",
+        "refund_application_dispute_links",
+        "dispute_actions",
+        "dispute_copy_abandonments"
       ],
       "technical_documents": [
         "docs/技术开发/14-前端路由状态与接口集成.md"
@@ -21446,6 +22563,17 @@
         "review_decisions",
         "review_appeals",
         "review_appeal_outcomes",
+        "dispute_contexts",
+        "dispute_statements",
+        "dispute_decisions",
+        "dispute_appeal_contexts",
+        "dispute_holds",
+        "dispute_copy_grants",
+        "dispute_copy_reads",
+        "dispute_refund_recommendations",
+        "refund_application_dispute_links",
+        "dispute_actions",
+        "dispute_copy_abandonments",
         "seller_profiles",
         "seller_applications",
         "listings",
@@ -21520,7 +22648,18 @@
         "review_contexts",
         "review_decisions",
         "review_appeals",
-        "review_appeal_outcomes"
+        "review_appeal_outcomes",
+        "dispute_contexts",
+        "dispute_statements",
+        "dispute_decisions",
+        "dispute_appeal_contexts",
+        "dispute_holds",
+        "dispute_copy_grants",
+        "dispute_copy_reads",
+        "dispute_refund_recommendations",
+        "refund_application_dispute_links",
+        "dispute_actions",
+        "dispute_copy_abandonments"
       ],
       "technical_documents": [
         "docs/技术开发/05-控制面接口实现规约.md",
@@ -22173,7 +23312,20 @@
         "authorizeOriginalBlindObject",
         "getOriginalBlindObject",
         "getOriginalBlindChunk",
-        "revokeOriginalBlindCall"
+        "revokeOriginalBlindCall",
+        "getDisputePolicy",
+        "listOrderDisputes",
+        "listDisputeQueue",
+        "claimDisputeReview",
+        "replyDispute",
+        "closeDispute",
+        "createDisputeCopy",
+        "readDisputeCopy",
+        "confirmDisputeCopyRead",
+        "revokeDisputeCopy",
+        "getDisputeHistory",
+        "recoverDisputeCopy",
+        "abandonDisputeCopy"
       ],
       "tables": [
         "trade_qualifications",
@@ -22213,7 +23365,18 @@
         "review_contexts",
         "review_decisions",
         "review_appeals",
-        "review_appeal_outcomes"
+        "review_appeal_outcomes",
+        "dispute_contexts",
+        "dispute_statements",
+        "dispute_decisions",
+        "dispute_appeal_contexts",
+        "dispute_holds",
+        "dispute_copy_grants",
+        "dispute_copy_reads",
+        "dispute_refund_recommendations",
+        "refund_application_dispute_links",
+        "dispute_actions",
+        "dispute_copy_abandonments"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -22270,7 +23433,20 @@
         "authorizeOriginalBlindObject",
         "getOriginalBlindObject",
         "getOriginalBlindChunk",
-        "revokeOriginalBlindCall"
+        "revokeOriginalBlindCall",
+        "getDisputePolicy",
+        "listOrderDisputes",
+        "listDisputeQueue",
+        "claimDisputeReview",
+        "replyDispute",
+        "closeDispute",
+        "createDisputeCopy",
+        "readDisputeCopy",
+        "confirmDisputeCopyRead",
+        "revokeDisputeCopy",
+        "getDisputeHistory",
+        "recoverDisputeCopy",
+        "abandonDisputeCopy"
       ],
       "tables": [
         "audit_events",
@@ -22299,7 +23475,18 @@
         "review_contexts",
         "review_decisions",
         "review_appeals",
-        "review_appeal_outcomes"
+        "review_appeal_outcomes",
+        "dispute_contexts",
+        "dispute_statements",
+        "dispute_decisions",
+        "dispute_appeal_contexts",
+        "dispute_holds",
+        "dispute_copy_grants",
+        "dispute_copy_reads",
+        "dispute_refund_recommendations",
+        "refund_application_dispute_links",
+        "dispute_actions",
+        "dispute_copy_abandonments"
       ],
       "technical_documents": [
         "docs/技术开发/16-身份授权与安全工程.md",
@@ -22643,7 +23830,20 @@
         "listRefundReviews",
         "getRefundReview",
         "decideRefundReview",
-        "revokeRefundReview"
+        "revokeRefundReview",
+        "getDisputePolicy",
+        "listOrderDisputes",
+        "listDisputeQueue",
+        "claimDisputeReview",
+        "replyDispute",
+        "closeDispute",
+        "createDisputeCopy",
+        "readDisputeCopy",
+        "confirmDisputeCopyRead",
+        "revokeDisputeCopy",
+        "getDisputeHistory",
+        "recoverDisputeCopy",
+        "abandonDisputeCopy"
       ],
       "tables": [
         "rental_sessions",
@@ -22670,7 +23870,18 @@
         "review_contexts",
         "review_decisions",
         "review_appeals",
-        "review_appeal_outcomes"
+        "review_appeal_outcomes",
+        "dispute_contexts",
+        "dispute_statements",
+        "dispute_decisions",
+        "dispute_appeal_contexts",
+        "dispute_holds",
+        "dispute_copy_grants",
+        "dispute_copy_reads",
+        "dispute_refund_recommendations",
+        "refund_application_dispute_links",
+        "dispute_actions",
+        "dispute_copy_abandonments"
       ],
       "technical_documents": [
         "docs/技术开发/12-显卡租赁与可用时间计量.md",
@@ -22909,7 +24120,20 @@
         "createAuthChallenge",
         "createUserSession",
         "getCurrentSession",
-        "revokeUserSession"
+        "revokeUserSession",
+        "getDisputePolicy",
+        "listOrderDisputes",
+        "listDisputeQueue",
+        "claimDisputeReview",
+        "replyDispute",
+        "closeDispute",
+        "createDisputeCopy",
+        "readDisputeCopy",
+        "confirmDisputeCopyRead",
+        "revokeDisputeCopy",
+        "getDisputeHistory",
+        "recoverDisputeCopy",
+        "abandonDisputeCopy"
       ],
       "tables": [
         "users",
@@ -22926,7 +24150,18 @@
         "review_contexts",
         "review_decisions",
         "review_appeals",
-        "review_appeal_outcomes"
+        "review_appeal_outcomes",
+        "dispute_contexts",
+        "dispute_statements",
+        "dispute_decisions",
+        "dispute_appeal_contexts",
+        "dispute_holds",
+        "dispute_copy_grants",
+        "dispute_copy_reads",
+        "dispute_refund_recommendations",
+        "refund_application_dispute_links",
+        "dispute_actions",
+        "dispute_copy_abandonments"
       ],
       "technical_documents": [
         "docs/技术开发/16-身份授权与安全工程.md",
@@ -24956,11 +26191,11 @@
   "source_manifest": [
     {
       "path": "AGENTS.md",
-      "sha256": "4c948f82617624d553c819ac37dc768881d9daa0d75951ee9103cb90c0036141"
+      "sha256": "1ae2fe16b065265bc3ae55518310608b899e8bf18a3a571991b2989029cda31e"
     },
     {
       "path": "dev/AGENTS.md",
-      "sha256": "ddc68dab7606a2993b34075d8df05e30bbf7eb15901ae89e01f4723f528bef44"
+      "sha256": "22154e41ac783c2ca7a6fe796b027abe94a980b3d40796d91372990e5f7c0f2e"
     },
     {
       "path": "dev/planning/开发细则源数据.py",
@@ -24968,11 +26203,11 @@
     },
     {
       "path": "dev/planning/编号登记-v1.0.json",
-      "sha256": "21f6e159058cc4ad947280b653299983f616a992eaeee0b478a2ba027e9300a1"
+      "sha256": "9fb00f2085644faeb8b65432df07bb51d15e9de12111e4c9241bb933f5a7a69c"
     },
     {
       "path": "dev/src/api/internal/http/routes.json",
-      "sha256": "2be6d85b040088b4b03c65e0f0fda50297d6bf0970dd7d3da04cf1f1d1f301ad"
+      "sha256": "0f608bb247a3c2df5ffb735c424dc84e877f6fcb1fb4cba824cf9bd01ea8d284"
     },
     {
       "path": "dev/tools/构建开发细则.py",
@@ -25028,11 +26263,11 @@
     },
     {
       "path": "docs/技术开发/13-支付退款账务与渠道结算.md",
-      "sha256": "32ef5f81258df5e63dc9a86dda11d93323117b63ecbd2130817131e4190bb3d9"
+      "sha256": "75958971e0e20adc38e4f421faaa492db9af7aa2fb524de6317dd016cd1f2e19"
     },
     {
       "path": "docs/技术开发/14-前端路由状态与接口集成.md",
-      "sha256": "32d5e69197f7fa72d68ea78e26beb0adbfbc6eedca8dc5b1c39f56d64830ed2d"
+      "sha256": "9620de3cd1f317054b8d07d0d23269180f8be90272642ad9a90618b67cc7a23a"
     },
     {
       "path": "docs/技术开发/15-文件媒体与对象存储.md",
@@ -25064,11 +26299,11 @@
     },
     {
       "path": "docs/技术开发/contracts/api-implementation-map-v1.0.json",
-      "sha256": "25c36159868aef0761ddecd4a24d8fad1df508756be9ce1d7019b1c743692ba8"
+      "sha256": "a70450b99de2f70d6a995d7d0bd3db905cc8949205985675484d905ec6fb9050"
     },
     {
       "path": "docs/技术开发/contracts/database-catalog-v1.0.json",
-      "sha256": "fa204fc76daeb6cf1812b235afbc0422ed94599fc363307748e68344455cd6ef"
+      "sha256": "4dd86758883bc500f8449cc2b3d84c6f246ddcade5d43f131f51c6007225eca1"
     },
     {
       "path": "docs/技术开发/contracts/development-backlog-v1.0.json",
@@ -25076,11 +26311,11 @@
     },
     {
       "path": "docs/技术开发/contracts/requirement-technical-map-v1.0.json",
-      "sha256": "29fd0e52dd08063262dd4e7f9f7095b8491b3f1e16bf0fb9e05b1cccab885935"
+      "sha256": "57eabf45389f5c248fe6b3756db47f17cc65c933c64f12fc0170a2141acd5c5a"
     },
     {
       "path": "docs/技术开发/contracts/technical-module-catalog-v1.0.json",
-      "sha256": "93c1aa7442e0ba0cb901bddf72af813776e371c24dbfbdb1e928ff5839e40455"
+      "sha256": "fc879e18b553b6a8f59e056eb49dcfc673171f51e5eab10747ec9f8acf2f15e2"
     },
     {
       "path": "docs/技术开发/database/migrations/002_nb_contract_guards.sql",
@@ -25187,6 +26422,10 @@
       "sha256": "cd4560a73b904a6e7180e596834868286570fe79d5157e292ade1691f21c853b"
     },
     {
+      "path": "docs/技术开发/database/migrations/028_original_order_disputes.sql",
+      "sha256": "b61435ea03d6c3f6a786dfe74cd224ea1bcbe9ab4e2cd613902944c83e3051f6"
+    },
+    {
       "path": "docs/技术开发/database/schema-draft.sql",
       "sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1"
     },
@@ -25240,7 +26479,7 @@
     },
     {
       "path": "docs/白皮书/contracts/openapi-control-v3.0.json",
-      "sha256": "b5219d5cc5cab7ef0e718247a961614231677d06e4d824fb1e60be3a82903515"
+      "sha256": "261946abad94053dd39a416cc04a962b218da576b5c7b768e317da4fd30880c4"
     },
     {
       "path": "docs/需求推进/NB-1.0/04-计价与账单衔接.md",
@@ -25260,7 +26499,7 @@
     },
     {
       "path": "scripts/技术开发数据.py",
-      "sha256": "89bb06d55f1511e26eef0d2811b89a79b0ae447ad94f88a5bb9b29b9ac21f38f"
+      "sha256": "c05c27703c6021b5d6032aa783ded43674536e02e67112bd3368f84fa12ae763"
     },
     {
       "path": "scripts/端对端加密数据.py",
@@ -25272,8 +26511,8 @@
     "tasks": 56,
     "steps": 222,
     "constraints": 47,
-    "control_operations": 145,
-    "tables": 100,
+    "control_operations": 158,
+    "tables": 111,
     "requirements": 80,
     "acceptance_cases": 80,
     "current_tasks": 55,

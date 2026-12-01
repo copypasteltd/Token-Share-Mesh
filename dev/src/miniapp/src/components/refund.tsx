@@ -9,6 +9,7 @@ export function RefundPanel({ model, order }: { model: AppModel; order: Order })
  const reasons = Object.keys(refundReasons) as RefundReason[], fen = /^[1-9]\d{0,3}$/.test(amount) ? Number(amount) : 0;
  if (state.order !== order.order_id) return null;
  return <View className='ticket panel'><Text className='section-title'>原订单售后</Text>
+  {state.recommendation&&<View><Text>已引用原争议退款建议，资金资格仍需独立审核。</Text><Button className='nb-button' onClick={()=>flow.useRecommendation('',order.order_id)}><Text>取消引用</Text></Button></View>}
   <Text className='caption'>申请由独立金融审核人核对。审核状态和渠道资金状态分别展示。</Text>
   {session?.profile.user_id === order.buyer_id && <View className='form-field'>
    <Text>申请金额（分，最高 5000 分）</Text><Input type='number' value={amount} maxlength={4} onInput={e => setAmount(e.detail.value)} />
