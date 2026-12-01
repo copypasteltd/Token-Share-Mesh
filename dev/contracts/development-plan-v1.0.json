@@ -1070,12 +1070,23 @@
         "settlement_items",
         "settlement_batches",
         "batch_items",
-        "accepted_usage_settlements"
+        "accepted_usage_settlements",
+        "finance_order_closures",
+        "finance_batch_contexts",
+        "finance_item_contexts",
+        "finance_batch_decisions",
+        "finance_observations",
+        "finance_actions",
+        "finance_refund_mirrors",
+        "finance_issues",
+        "finance_dispatches"
       ],
       "application_services": [
         "LedgerService",
         "SettlementEligibility",
-        "Reconciler"
+        "Reconciler",
+        "SellerFinanceService",
+        "AlipaySellerFinance"
       ],
       "dependencies": [
         "MOD-04",
@@ -6777,9 +6788,17 @@
         "listOwnSettlements",
         "getSettlement",
         "createSettlementBatch",
+        "listSettlementBatchQueue",
         "getSettlementBatch",
         "approveSettlementBatch",
-        "submitSettlementBatch"
+        "submitSettlementBatch",
+        "closeSellerFinanceOrder",
+        "getOrderSellerFinance",
+        "listSellerFinanceRoutes",
+        "querySettlementBatch",
+        "getSellerFinanceHistory",
+        "getSellerFinanceItems",
+        "getSellerFinanceIssues"
       ],
       "conditional_branch": false,
       "milestone_id": "MS-05"
@@ -8654,7 +8673,7 @@
       "operation_id": "approveSettlementBatch",
       "method": "POST",
       "path": "/admin/settlement-batches/{batch_id}/approve",
-      "summary": "独立人员复核结算批次",
+      "summary": "approveSettlementBatch",
       "module_id": "MOD-15",
       "task_id": "DEV-40",
       "planned_handler": "dev/src/api/internal/http/mod_15/approveSettlementBatch.go",
@@ -8663,14 +8682,14 @@
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": {
-        "$ref": "#/components/schemas/BatchActionWrite"
+        "$ref": "#/components/schemas/SellerFinanceReviewWrite"
       },
       "response_codes": [
         "200",
@@ -8679,7 +8698,6 @@
         "403",
         "404",
         "409",
-        "422",
         "429",
         "503"
       ],
@@ -8708,10 +8726,16 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "1a81b0b684885122ace31f7da1602a95b7af4514964ec313f604f06ab0c4ed4c",
+      "canonical_operation_sha256": "9a5607fca62e139b73c7587b869fd7f4d03a0fba2d1fb7d10a2bd443ccb02d9c",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null,
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "approveSettlementBatch",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
       "id": "INT-001"
     },
     {
@@ -10709,7 +10733,7 @@
       "operation_id": "createSettlementBatch",
       "method": "POST",
       "path": "/admin/settlement-batches",
-      "summary": "仅从合格账创建结算批次",
+      "summary": "createSettlementBatch",
       "module_id": "MOD-15",
       "task_id": "DEV-40",
       "planned_handler": "dev/src/api/internal/http/mod_15/createSettlementBatch.go",
@@ -10718,23 +10742,22 @@
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": {
         "$ref": "#/components/schemas/SettlementBatchWrite"
       },
       "response_codes": [
-        "201",
+        "200",
         "400",
         "401",
         "403",
         "404",
         "409",
-        "422",
         "429",
         "503"
       ],
@@ -10763,10 +10786,16 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "1cb362228b6827c11015c23a7a71b0efb8c530d39c7802d3f7569636fc6bb422",
+      "canonical_operation_sha256": "27eccd50810a68c77631121158e4b60e8cbfd8812dc107d9ab0be7a327e90214",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null,
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "createSettlementBatch",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
       "id": "INT-030"
     },
     {
@@ -12068,19 +12097,19 @@
       "operation_id": "getSettlement",
       "method": "GET",
       "path": "/settlements/{settlement_id}",
-      "summary": "查询本人结算与原渠道状态",
+      "summary": "getSettlement",
       "module_id": "MOD-15",
       "task_id": "DEV-40",
       "planned_handler": "dev/src/api/internal/http/mod_15/getSettlement.go",
       "required_scopes": [
-        "seller:settlement_read"
+        "finance:read"
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": null,
@@ -12090,6 +12119,7 @@
         "401",
         "403",
         "404",
+        "409",
         "429",
         "503"
       ],
@@ -12118,17 +12148,23 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "24e81be184160102257bb6392becd177cc20009ed29d548b243becf4c6bc26dd",
+      "canonical_operation_sha256": "0add9f0b7363cb483f48ac3614406bf51a4e6a873ffd742de1c1ba4112a4bad8",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null,
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getSettlement",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
       "id": "INT-050"
     },
     {
       "operation_id": "getSettlementBatch",
       "method": "GET",
       "path": "/admin/settlement-batches/{batch_id}",
-      "summary": "查询原结算批次及未知状态",
+      "summary": "getSettlementBatch",
       "module_id": "MOD-15",
       "task_id": "DEV-40",
       "planned_handler": "dev/src/api/internal/http/mod_15/getSettlementBatch.go",
@@ -12137,10 +12173,10 @@
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": null,
@@ -12150,6 +12186,7 @@
         "401",
         "403",
         "404",
+        "409",
         "429",
         "503"
       ],
@@ -12178,10 +12215,16 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "0f72a83c1187c5d2f87bb5b37d1428ccb9716bbf4b5ec5704a4fc5d4745ac640",
+      "canonical_operation_sha256": "ad676dacddf63e43f5e593a5b6824a3bf76f5c49660e2562a8100d779feb1e8c",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null,
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getSettlementBatch",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
       "id": "INT-051"
     },
     {
@@ -12684,19 +12727,19 @@
       "operation_id": "listOwnSettlements",
       "method": "GET",
       "path": "/seller/settlements",
-      "summary": "查询本人应结/未知/到账",
+      "summary": "listOwnSettlements",
       "module_id": "MOD-15",
       "task_id": "DEV-40",
       "planned_handler": "dev/src/api/internal/http/mod_15/listOwnSettlements.go",
       "required_scopes": [
-        "seller:settlement_read"
+        "finance:read"
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": null,
@@ -12706,6 +12749,7 @@
         "401",
         "403",
         "404",
+        "409",
         "429",
         "503"
       ],
@@ -12734,10 +12778,16 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "50ecb95a647226e9ed34ffa94d22e9a54bcb5eb80ee9f2cc69b2d3be4ceaa889",
+      "canonical_operation_sha256": "eb12c04038144bf2688499e067dffa06f5057d6ccb65f2bd7d03c5d5dc3a64f0",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null,
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listOwnSettlements",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
       "id": "INT-059"
     },
     {
@@ -14583,7 +14633,7 @@
       "operation_id": "submitSettlementBatch",
       "method": "POST",
       "path": "/admin/settlement-batches/{batch_id}/submit",
-      "summary": "提交已复核原批次且未知先查",
+      "summary": "submitSettlementBatch",
       "module_id": "MOD-15",
       "task_id": "DEV-40",
       "planned_handler": "dev/src/api/internal/http/mod_15/submitSettlementBatch.go",
@@ -14592,14 +14642,14 @@
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": {
-        "$ref": "#/components/schemas/BatchActionWrite"
+        "$ref": "#/components/schemas/SellerFinanceVersionWrite"
       },
       "response_codes": [
         "200",
@@ -14608,7 +14658,6 @@
         "403",
         "404",
         "409",
-        "422",
         "429",
         "503"
       ],
@@ -14637,10 +14686,16 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "8e5c19c4f35f38008913ec077db72e2f81e332671633749f7ce3d0943c86a2b9",
+      "canonical_operation_sha256": "34ff612ce6c18a67eb863271e1696eaefe65128ef8e83eea51540eded4a853cc",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null,
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "submitSettlementBatch",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
       "id": "INT-086"
     },
     {
@@ -19717,6 +19772,546 @@
         "evidence_authority": "dev/progress/implementation-status.json"
       },
       "id": "INT-158"
+    },
+    {
+      "operation_id": "closeSellerFinanceOrder",
+      "method": "POST",
+      "path": "/orders/{order_id}/finance-close",
+      "summary": "closeSellerFinanceOrder",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/closeSellerFinanceOrder.go",
+      "required_scopes": [
+        "finance:close"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/SellerFinanceVersionWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "daf6165c3ba9427c3ebc8bb44e6c8104dbf2904e50c8538d0dd6275ded30ba70",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "closeSellerFinanceOrder",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-159"
+    },
+    {
+      "operation_id": "getOrderSellerFinance",
+      "method": "GET",
+      "path": "/orders/{order_id}/seller-finance",
+      "summary": "getOrderSellerFinance",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/getOrderSellerFinance.go",
+      "required_scopes": [
+        "finance:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "54e87604e3dc1a146ad50c930d5e539db3b32361e30c711b50fae47ed406ca90",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getOrderSellerFinance",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-160"
+    },
+    {
+      "operation_id": "listSettlementBatchQueue",
+      "method": "GET",
+      "path": "/admin/settlement-batches",
+      "summary": "listSettlementBatchQueue",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/listSettlementBatchQueue.go",
+      "required_scopes": [
+        "finance:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "2b1aa241150c85c443d7645a223556fddc00ad60336eb246e63c7f26a61a4b16",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listSettlementBatchQueue",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-161"
+    },
+    {
+      "operation_id": "listSellerFinanceRoutes",
+      "method": "GET",
+      "path": "/admin/settlement-routes",
+      "summary": "listSellerFinanceRoutes",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/listSellerFinanceRoutes.go",
+      "required_scopes": [
+        "finance:prepare"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "a24e762153053a1ee43e6c489c679330200f5ca9cf037aa59eb6d13960779cf9",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listSellerFinanceRoutes",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-162"
+    },
+    {
+      "operation_id": "querySettlementBatch",
+      "method": "POST",
+      "path": "/admin/settlement-batches/{batch_id}/query",
+      "summary": "querySettlementBatch",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/querySettlementBatch.go",
+      "required_scopes": [
+        "finance:query"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/SellerFinanceVersionWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-12",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "fe640e1485100ecec397b47781306f0da7d682cae0d2bbf84212cd3ff8e79802",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "querySettlementBatch",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-163"
+    },
+    {
+      "operation_id": "getSellerFinanceHistory",
+      "method": "GET",
+      "path": "/settlement-batches/{batch_id}/history",
+      "summary": "getSellerFinanceHistory",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/getSellerFinanceHistory.go",
+      "required_scopes": [
+        "finance:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "597ac8cde84f88af8b19b9ca643cf8ed6325c825c0f94b61528aadfe815832dc",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getSellerFinanceHistory",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-164"
+    },
+    {
+      "operation_id": "getSellerFinanceItems",
+      "method": "GET",
+      "path": "/settlement-batches/{batch_id}/items",
+      "summary": "getSellerFinanceItems",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/getSellerFinanceItems.go",
+      "required_scopes": [
+        "finance:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "94c2d30cf7393281537a94a808ba794b6a3eb67f0f89ea77984c74070b903b1a",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getSellerFinanceItems",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-165"
+    },
+    {
+      "operation_id": "getSellerFinanceIssues",
+      "method": "GET",
+      "path": "/settlement-batches/{batch_id}/issues",
+      "summary": "getSellerFinanceIssues",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/getSellerFinanceIssues.go",
+      "required_scopes": [
+        "finance:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "1d31212f385b365ca038a75f5445dc03ff1bba357841d073ef1f9523cfdd937e",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getSellerFinanceIssues",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-166"
     }
   ],
   "tables": [
@@ -20228,6 +20823,96 @@
       "column_count": 7,
       "foreign_key_count": 1,
       "source_document": "docs/技术开发/database/schema-draft.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-117",
+      "name": "finance_actions",
+      "schema": "p11",
+      "module_id": "MOD-15",
+      "column_count": 8,
+      "foreign_key_count": 2,
+      "source_document": "docs/技术开发/database/migrations/029_original_seller_finance.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-113",
+      "name": "finance_batch_contexts",
+      "schema": "p11",
+      "module_id": "MOD-15",
+      "column_count": 25,
+      "foreign_key_count": 10,
+      "source_document": "docs/技术开发/database/migrations/029_original_seller_finance.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-115",
+      "name": "finance_batch_decisions",
+      "schema": "p11",
+      "module_id": "MOD-15",
+      "column_count": 8,
+      "foreign_key_count": 2,
+      "source_document": "docs/技术开发/database/migrations/029_original_seller_finance.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-120",
+      "name": "finance_dispatches",
+      "schema": "p11",
+      "module_id": "MOD-15",
+      "column_count": 7,
+      "foreign_key_count": 4,
+      "source_document": "docs/技术开发/database/migrations/029_original_seller_finance.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-119",
+      "name": "finance_issues",
+      "schema": "p11",
+      "module_id": "MOD-15",
+      "column_count": 6,
+      "foreign_key_count": 2,
+      "source_document": "docs/技术开发/database/migrations/029_original_seller_finance.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-114",
+      "name": "finance_item_contexts",
+      "schema": "p11",
+      "module_id": "MOD-15",
+      "column_count": 5,
+      "foreign_key_count": 4,
+      "source_document": "docs/技术开发/database/migrations/029_original_seller_finance.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-116",
+      "name": "finance_observations",
+      "schema": "p11",
+      "module_id": "MOD-15",
+      "column_count": 12,
+      "foreign_key_count": 1,
+      "source_document": "docs/技术开发/database/migrations/029_original_seller_finance.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-112",
+      "name": "finance_order_closures",
+      "schema": "p11",
+      "module_id": "MOD-15",
+      "column_count": 8,
+      "foreign_key_count": 3,
+      "source_document": "docs/技术开发/database/migrations/029_original_seller_finance.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-118",
+      "name": "finance_refund_mirrors",
+      "schema": "p11",
+      "module_id": "MOD-15",
+      "column_count": 8,
+      "foreign_key_count": 4,
+      "source_document": "docs/技术开发/database/migrations/029_original_seller_finance.sql",
       "runtime_validation": "NOT_EXECUTED"
     },
     {
@@ -21627,7 +22312,16 @@
         "settlement_items",
         "settlement_batches",
         "batch_items",
-        "accepted_usage_settlements"
+        "accepted_usage_settlements",
+        "finance_order_closures",
+        "finance_batch_contexts",
+        "finance_item_contexts",
+        "finance_batch_decisions",
+        "finance_observations",
+        "finance_actions",
+        "finance_refund_mirrors",
+        "finance_issues",
+        "finance_dispatches"
       ],
       "technical_documents": [
         "docs/技术开发/06-调度资源锁与执行租约.md",
@@ -21912,6 +22606,15 @@
         "settlement_batches",
         "batch_items",
         "accepted_usage_settlements",
+        "finance_order_closures",
+        "finance_batch_contexts",
+        "finance_item_contexts",
+        "finance_batch_decisions",
+        "finance_observations",
+        "finance_actions",
+        "finance_refund_mirrors",
+        "finance_issues",
+        "finance_dispatches",
         "rental_sessions",
         "rental_renewals",
         "rental_access_grants",
@@ -21961,9 +22664,17 @@
         "listOwnSettlements",
         "getSettlement",
         "createSettlementBatch",
+        "listSettlementBatchQueue",
         "getSettlementBatch",
         "approveSettlementBatch",
-        "submitSettlementBatch"
+        "submitSettlementBatch",
+        "closeSellerFinanceOrder",
+        "getOrderSellerFinance",
+        "listSellerFinanceRoutes",
+        "querySettlementBatch",
+        "getSellerFinanceHistory",
+        "getSellerFinanceItems",
+        "getSellerFinanceIssues"
       ],
       "tables": [
         "trade_qualifications",
@@ -21975,6 +22686,15 @@
         "settlement_batches",
         "batch_items",
         "accepted_usage_settlements",
+        "finance_order_closures",
+        "finance_batch_contexts",
+        "finance_item_contexts",
+        "finance_batch_decisions",
+        "finance_observations",
+        "finance_actions",
+        "finance_refund_mirrors",
+        "finance_issues",
+        "finance_dispatches",
         "seller_profiles",
         "seller_applications",
         "listings",
@@ -22027,6 +22747,7 @@
         "listOwnSettlements",
         "getSettlement",
         "createSettlementBatch",
+        "listSettlementBatchQueue",
         "getSettlementBatch",
         "approveSettlementBatch",
         "submitSettlementBatch",
@@ -22034,7 +22755,14 @@
         "getOrderPayment",
         "getPaymentChallenge",
         "submitMachinePaymentProof",
-        "getMachinePaymentRecovery"
+        "getMachinePaymentRecovery",
+        "closeSellerFinanceOrder",
+        "getOrderSellerFinance",
+        "listSellerFinanceRoutes",
+        "querySettlementBatch",
+        "getSellerFinanceHistory",
+        "getSellerFinanceItems",
+        "getSellerFinanceIssues"
       ],
       "tables": [
         "trade_qualifications",
@@ -22046,6 +22774,15 @@
         "settlement_batches",
         "batch_items",
         "accepted_usage_settlements",
+        "finance_order_closures",
+        "finance_batch_contexts",
+        "finance_item_contexts",
+        "finance_batch_decisions",
+        "finance_observations",
+        "finance_actions",
+        "finance_refund_mirrors",
+        "finance_issues",
+        "finance_dispatches",
         "payments",
         "refunds",
         "channel_requests",
@@ -23337,6 +24074,15 @@
         "settlement_batches",
         "batch_items",
         "accepted_usage_settlements",
+        "finance_order_closures",
+        "finance_batch_contexts",
+        "finance_item_contexts",
+        "finance_batch_decisions",
+        "finance_observations",
+        "finance_actions",
+        "finance_refund_mirrors",
+        "finance_issues",
+        "finance_dispatches",
         "devices",
         "device_request_nonces",
         "resources",
@@ -24339,13 +25085,21 @@
         "getSettlement",
         "recordAttemptUsage",
         "createSettlementBatch",
+        "listSettlementBatchQueue",
         "getSettlementBatch",
         "approveSettlementBatch",
         "submitSettlementBatch",
         "listRefundReviews",
         "getRefundReview",
         "decideRefundReview",
-        "revokeRefundReview"
+        "revokeRefundReview",
+        "closeSellerFinanceOrder",
+        "getOrderSellerFinance",
+        "listSellerFinanceRoutes",
+        "querySettlementBatch",
+        "getSellerFinanceHistory",
+        "getSellerFinanceItems",
+        "getSellerFinanceIssues"
       ],
       "tables": [
         "trade_qualifications",
@@ -24357,6 +25111,15 @@
         "settlement_batches",
         "batch_items",
         "accepted_usage_settlements",
+        "finance_order_closures",
+        "finance_batch_contexts",
+        "finance_item_contexts",
+        "finance_batch_decisions",
+        "finance_observations",
+        "finance_actions",
+        "finance_refund_mirrors",
+        "finance_issues",
+        "finance_dispatches",
         "payments",
         "refunds",
         "channel_requests",
@@ -24501,6 +25264,7 @@
         "createCapabilityRelease",
         "updateFeatureGate",
         "createSettlementBatch",
+        "listSettlementBatchQueue",
         "getSettlementBatch",
         "approveSettlementBatch",
         "submitSettlementBatch",
@@ -24509,7 +25273,14 @@
         "getOrderPayment",
         "getPaymentChallenge",
         "submitMachinePaymentProof",
-        "getMachinePaymentRecovery"
+        "getMachinePaymentRecovery",
+        "closeSellerFinanceOrder",
+        "getOrderSellerFinance",
+        "listSellerFinanceRoutes",
+        "querySettlementBatch",
+        "getSellerFinanceHistory",
+        "getSellerFinanceItems",
+        "getSellerFinanceIssues"
       ],
       "tables": [
         "audit_events",
@@ -24542,7 +25313,16 @@
         "settlement_items",
         "settlement_batches",
         "batch_items",
-        "accepted_usage_settlements"
+        "accepted_usage_settlements",
+        "finance_order_closures",
+        "finance_batch_contexts",
+        "finance_item_contexts",
+        "finance_batch_decisions",
+        "finance_observations",
+        "finance_actions",
+        "finance_refund_mirrors",
+        "finance_issues",
+        "finance_dispatches"
       ],
       "technical_documents": [
         "docs/技术开发/16-身份授权与安全工程.md",
@@ -26191,11 +26971,11 @@
   "source_manifest": [
     {
       "path": "AGENTS.md",
-      "sha256": "1ae2fe16b065265bc3ae55518310608b899e8bf18a3a571991b2989029cda31e"
+      "sha256": "c83d9dd5a51786a0518326f732beadeaf9ecd8f23c6dc7fde7cc7d07e3637c31"
     },
     {
       "path": "dev/AGENTS.md",
-      "sha256": "22154e41ac783c2ca7a6fe796b027abe94a980b3d40796d91372990e5f7c0f2e"
+      "sha256": "53b8e84056d5a280e64eaf6c4e976007815aa4bd7fbd3b348cf33252a025161d"
     },
     {
       "path": "dev/planning/开发细则源数据.py",
@@ -26203,11 +26983,11 @@
     },
     {
       "path": "dev/planning/编号登记-v1.0.json",
-      "sha256": "9fb00f2085644faeb8b65432df07bb51d15e9de12111e4c9241bb933f5a7a69c"
+      "sha256": "558bda7b8100fecf8bf4fe1fac1618709fb6800a91833d469fb625cbc7eabeb5"
     },
     {
       "path": "dev/src/api/internal/http/routes.json",
-      "sha256": "0f608bb247a3c2df5ffb735c424dc84e877f6fcb1fb4cba824cf9bd01ea8d284"
+      "sha256": "4908d5de3c5f0cbea9604d65b8e866577beae9aef6a1d22dc72453d10257d336"
     },
     {
       "path": "dev/tools/构建开发细则.py",
@@ -26263,11 +27043,11 @@
     },
     {
       "path": "docs/技术开发/13-支付退款账务与渠道结算.md",
-      "sha256": "75958971e0e20adc38e4f421faaa492db9af7aa2fb524de6317dd016cd1f2e19"
+      "sha256": "a4e4af9db7ef18598903d8a78116342ecddd21b83c2def01bcd19c0ee09b09b6"
     },
     {
       "path": "docs/技术开发/14-前端路由状态与接口集成.md",
-      "sha256": "9620de3cd1f317054b8d07d0d23269180f8be90272642ad9a90618b67cc7a23a"
+      "sha256": "76252e7813608f8c7d548a7b04de99661f971b32de5b0bde9964a08eb2537420"
     },
     {
       "path": "docs/技术开发/15-文件媒体与对象存储.md",
@@ -26299,11 +27079,11 @@
     },
     {
       "path": "docs/技术开发/contracts/api-implementation-map-v1.0.json",
-      "sha256": "a70450b99de2f70d6a995d7d0bd3db905cc8949205985675484d905ec6fb9050"
+      "sha256": "593593fdd511be68e9e58c6f85ae40276df805ac459c610ab4bf0ac4189dedf2"
     },
     {
       "path": "docs/技术开发/contracts/database-catalog-v1.0.json",
-      "sha256": "4dd86758883bc500f8449cc2b3d84c6f246ddcade5d43f131f51c6007225eca1"
+      "sha256": "7d789574c5b2cf256f63c1e7508bb60478f678cb20d7e648a0ed6c4518c396da"
     },
     {
       "path": "docs/技术开发/contracts/development-backlog-v1.0.json",
@@ -26311,11 +27091,11 @@
     },
     {
       "path": "docs/技术开发/contracts/requirement-technical-map-v1.0.json",
-      "sha256": "57eabf45389f5c248fe6b3756db47f17cc65c933c64f12fc0170a2141acd5c5a"
+      "sha256": "1f0177b009cf03a0f577e7be65bfdc523ab178a91e609db005b650a7d52679c0"
     },
     {
       "path": "docs/技术开发/contracts/technical-module-catalog-v1.0.json",
-      "sha256": "fc879e18b553b6a8f59e056eb49dcfc673171f51e5eab10747ec9f8acf2f15e2"
+      "sha256": "9b270a1c9b88b709cb1cabbdccb3caec59888ddaa4ff4a7c6d0ebcd2d134db46"
     },
     {
       "path": "docs/技术开发/database/migrations/002_nb_contract_guards.sql",
@@ -26426,6 +27206,10 @@
       "sha256": "b61435ea03d6c3f6a786dfe74cd224ea1bcbe9ab4e2cd613902944c83e3051f6"
     },
     {
+      "path": "docs/技术开发/database/migrations/029_original_seller_finance.sql",
+      "sha256": "275e532ceda5eb85bdfe0ab4da5ad420f79f90fb73960e4c744340bcc948a91e"
+    },
+    {
       "path": "docs/技术开发/database/schema-draft.sql",
       "sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1"
     },
@@ -26479,7 +27263,7 @@
     },
     {
       "path": "docs/白皮书/contracts/openapi-control-v3.0.json",
-      "sha256": "261946abad94053dd39a416cc04a962b218da576b5c7b768e317da4fd30880c4"
+      "sha256": "9f8d007524888f537562186cb927610c78061099dd03d496c43f5ef3acb9870b"
     },
     {
       "path": "docs/需求推进/NB-1.0/04-计价与账单衔接.md",
@@ -26499,7 +27283,7 @@
     },
     {
       "path": "scripts/技术开发数据.py",
-      "sha256": "c05c27703c6021b5d6032aa783ded43674536e02e67112bd3368f84fa12ae763"
+      "sha256": "2bb0d58eaaba0596492a270e95f5927a3546d3312408c0576ccf3a098252eca7"
     },
     {
       "path": "scripts/端对端加密数据.py",
@@ -26511,8 +27295,8 @@
     "tasks": 56,
     "steps": 222,
     "constraints": 47,
-    "control_operations": 158,
-    "tables": 111,
+    "control_operations": 166,
+    "tables": 120,
     "requirements": 80,
     "acceptance_cases": 80,
     "current_tasks": 55,

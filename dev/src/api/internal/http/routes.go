@@ -44,6 +44,34 @@ func (s *Server) loadRoutes() bool {
 }
 func (s *Server) handlerNamed(name string) handler {
 	switch name {
+	case "closeSellerFinanceOrder":
+		return s.closeSellerFinanceOrder
+	case "getOrderSellerFinance":
+		return s.getOrderSellerFinance
+	case "listOwnSettlements":
+		return s.listOwnSettlements
+	case "listSettlementBatchQueue":
+		return s.listSettlementBatchQueue
+	case "getSettlement":
+		return s.getSettlement
+	case "getSettlementBatch":
+		return s.getSettlementBatch
+	case "listSellerFinanceRoutes":
+		return s.listSellerFinanceRoutes
+	case "createSettlementBatch":
+		return s.createSettlementBatch
+	case "approveSettlementBatch":
+		return s.approveSettlementBatch
+	case "submitSettlementBatch":
+		return s.submitSettlementBatch
+	case "querySettlementBatch":
+		return s.querySettlementBatch
+	case "getSellerFinanceHistory":
+		return s.getSellerFinanceHistory
+	case "getSellerFinanceItems":
+		return s.getSellerFinanceItems
+	case "getSellerFinanceIssues":
+		return s.getSellerFinanceIssues
 	case "getDisputePolicy":
 		return s.getDisputePolicy
 	case "recoverDisputeCopy":

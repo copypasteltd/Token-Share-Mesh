@@ -6950,63 +6950,51 @@
     "/seller/settlements": {
       "get": {
         "operationId": "listOwnSettlements",
+        "summary": "listOwnSettlements",
         "tags": [
-          "Finance"
-        ],
-        "summary": "查询本人应结/未知/到账",
-        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。",
-        "security": [
-          {
-            "BearerAuth": []
-          },
-          {
-            "BrowserCookie": []
-          }
-        ],
-        "x-required-scopes": [
-          "seller:settlement_read"
+          "OriginalSellerFinance"
         ],
         "parameters": [
           {
-            "name": "cursor",
             "in": "query",
+            "name": "cursor",
             "schema": {
               "type": "string",
-              "maxLength": 512
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
             }
           },
           {
-            "name": "limit",
             "in": "query",
+            "name": "limit",
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100,
-              "default": 20
+              "maximum": 20,
+              "default": 10
             }
           }
         ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "finance:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.",
         "responses": {
           "200": {
-            "description": "设计响应；不是运行证据。跨对象归属、状态与资金门槛仍在服务端验证。",
-            "headers": {
-              "X-Request-ID": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-                  "maxLength": 128
-                }
-              },
-              "Date": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
+            "description": "Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SettlementPage"
+                  "$ref": "#/components/schemas/SellerFinancePage"
                 }
               }
             }
@@ -7023,6 +7011,9 @@
           "404": {
             "$ref": "#/components/responses/404"
           },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
           "429": {
             "$ref": "#/components/responses/429"
           },
@@ -7035,26 +7026,14 @@
     "/settlements/{settlement_id}": {
       "get": {
         "operationId": "getSettlement",
+        "summary": "getSettlement",
         "tags": [
-          "Finance"
-        ],
-        "summary": "查询本人结算与原渠道状态",
-        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。",
-        "security": [
-          {
-            "BearerAuth": []
-          },
-          {
-            "BrowserCookie": []
-          }
-        ],
-        "x-required-scopes": [
-          "seller:settlement_read"
+          "OriginalSellerFinance"
         ],
         "parameters": [
           {
-            "name": "settlement_id",
             "in": "path",
+            "name": "settlement_id",
             "required": true,
             "schema": {
               "type": "string",
@@ -7063,23 +7042,22 @@
             }
           }
         ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "finance:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.",
         "responses": {
           "200": {
-            "description": "设计响应；不是运行证据。跨对象归属、状态与资金门槛仍在服务端验证。",
-            "headers": {
-              "X-Request-ID": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-                  "maxLength": 128
-                }
-              },
-              "Date": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
+            "description": "Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct",
             "content": {
               "application/json": {
                 "schema": {
@@ -7099,6 +7077,9 @@
           },
           "404": {
             "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
           },
           "429": {
             "$ref": "#/components/responses/429"
@@ -8539,52 +8520,38 @@
     "/admin/settlement-batches": {
       "post": {
         "operationId": "createSettlementBatch",
+        "summary": "createSettlementBatch",
         "tags": [
-          "Finance"
-        ],
-        "summary": "仅从合格账创建结算批次",
-        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。",
-        "security": [
-          {
-            "BearerAuth": []
-          },
-          {
-            "BrowserCookie": []
-          }
-        ],
-        "x-required-scopes": [
-          "finance:prepare"
+          "OriginalSellerFinance"
         ],
         "parameters": [
           {
-            "name": "Idempotency-Key",
             "in": "header",
+            "name": "Idempotency-Key",
             "required": true,
             "schema": {
               "type": "string",
               "minLength": 8,
               "maxLength": 128
-            },
-            "description": "同主体/操作/资源范围同键同输入复用；不同输入409。未知结果先查询。"
+            }
           }
         ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "finance:prepare"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.",
         "responses": {
-          "201": {
-            "description": "设计响应；不是运行证据。跨对象归属、状态与资金门槛仍在服务端验证。",
-            "headers": {
-              "X-Request-ID": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-                  "maxLength": 128
-                }
-              },
-              "Date": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
+          "200": {
+            "description": "Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct",
             "content": {
               "application/json": {
                 "schema": {
@@ -8607,9 +8574,6 @@
           },
           "409": {
             "$ref": "#/components/responses/409"
-          },
-          "422": {
-            "$ref": "#/components/responses/422"
           },
           "429": {
             "$ref": "#/components/responses/429"
@@ -8628,32 +8592,94 @@
             }
           }
         },
-        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie requests"
-      }
-    },
-    "/admin/settlement-batches/{batch_id}": {
+        "x-browser-csrf": "Exact Origin and current session-bound CSRF"
+      },
       "get": {
-        "operationId": "getSettlementBatch",
+        "operationId": "listSettlementBatchQueue",
+        "summary": "listSettlementBatchQueue",
         "tags": [
-          "Finance"
+          "OriginalSellerFinance"
         ],
-        "summary": "查询原结算批次及未知状态",
-        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。",
-        "security": [
+        "parameters": [
           {
-            "BearerAuth": []
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
           },
           {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 10
+            }
+          }
+        ],
+        "security": [
+          {
             "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "x-required-scopes": [
           "finance:read"
         ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.",
+        "responses": {
+          "200": {
+            "description": "Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerFinancePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/admin/settlement-batches/{batch_id}": {
+      "get": {
+        "operationId": "getSettlementBatch",
+        "summary": "getSettlementBatch",
+        "tags": [
+          "OriginalSellerFinance"
+        ],
         "parameters": [
           {
-            "name": "batch_id",
             "in": "path",
+            "name": "batch_id",
             "required": true,
             "schema": {
               "type": "string",
@@ -8662,23 +8688,22 @@
             }
           }
         ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "finance:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.",
         "responses": {
           "200": {
-            "description": "设计响应；不是运行证据。跨对象归属、状态与资金门槛仍在服务端验证。",
-            "headers": {
-              "X-Request-ID": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-                  "maxLength": 128
-                }
-              },
-              "Date": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
+            "description": "Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct",
             "content": {
               "application/json": {
                 "schema": {
@@ -8698,6 +8723,9 @@
           },
           "404": {
             "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
           },
           "429": {
             "$ref": "#/components/responses/429"
@@ -8711,62 +8739,48 @@
     "/admin/settlement-batches/{batch_id}/approve": {
       "post": {
         "operationId": "approveSettlementBatch",
+        "summary": "approveSettlementBatch",
         "tags": [
-          "Finance"
+          "OriginalSellerFinance"
         ],
-        "summary": "独立人员复核结算批次",
-        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。",
-        "security": [
+        "parameters": [
           {
-            "BearerAuth": []
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
           },
           {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
             "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "x-required-scopes": [
           "finance:review"
         ],
-        "parameters": [
-          {
-            "name": "batch_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-              "maxLength": 128
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 8,
-              "maxLength": 128
-            },
-            "description": "同主体/操作/资源范围同键同输入复用；不同输入409。未知结果先查询。"
-          }
-        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.",
         "responses": {
           "200": {
-            "description": "设计响应；不是运行证据。跨对象归属、状态与资金门槛仍在服务端验证。",
-            "headers": {
-              "X-Request-ID": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-                  "maxLength": 128
-                }
-              },
-              "Date": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
+            "description": "Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct",
             "content": {
               "application/json": {
                 "schema": {
@@ -8790,9 +8804,6 @@
           "409": {
             "$ref": "#/components/responses/409"
           },
-          "422": {
-            "$ref": "#/components/responses/422"
-          },
           "429": {
             "$ref": "#/components/responses/429"
           },
@@ -8805,37 +8816,25 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BatchActionWrite"
+                "$ref": "#/components/schemas/SellerFinanceReviewWrite"
               }
             }
           }
         },
-        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie requests"
+        "x-browser-csrf": "Exact Origin and current session-bound CSRF"
       }
     },
     "/admin/settlement-batches/{batch_id}/submit": {
       "post": {
         "operationId": "submitSettlementBatch",
+        "summary": "submitSettlementBatch",
         "tags": [
-          "Finance"
-        ],
-        "summary": "提交已复核原批次且未知先查",
-        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。",
-        "security": [
-          {
-            "BearerAuth": []
-          },
-          {
-            "BrowserCookie": []
-          }
-        ],
-        "x-required-scopes": [
-          "finance:submit"
+          "OriginalSellerFinance"
         ],
         "parameters": [
           {
-            "name": "batch_id",
             "in": "path",
+            "name": "batch_id",
             "required": true,
             "schema": {
               "type": "string",
@@ -8844,34 +8843,32 @@
             }
           },
           {
-            "name": "Idempotency-Key",
             "in": "header",
+            "name": "Idempotency-Key",
             "required": true,
             "schema": {
               "type": "string",
               "minLength": 8,
               "maxLength": 128
-            },
-            "description": "同主体/操作/资源范围同键同输入复用；不同输入409。未知结果先查询。"
+            }
           }
         ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "finance:submit"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.",
         "responses": {
           "200": {
-            "description": "设计响应；不是运行证据。跨对象归属、状态与资金门槛仍在服务端验证。",
-            "headers": {
-              "X-Request-ID": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-                  "maxLength": 128
-                }
-              },
-              "Date": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
+            "description": "Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct",
             "content": {
               "application/json": {
                 "schema": {
@@ -8895,9 +8892,6 @@
           "409": {
             "$ref": "#/components/responses/409"
           },
-          "422": {
-            "$ref": "#/components/responses/422"
-          },
           "429": {
             "$ref": "#/components/responses/429"
           },
@@ -8910,12 +8904,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BatchActionWrite"
+                "$ref": "#/components/schemas/SellerFinanceVersionWrite"
               }
             }
           }
         },
-        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie requests"
+        "x-browser-csrf": "Exact Origin and current session-bound CSRF"
       }
     },
     "/admin/audit-events": {
@@ -14293,6 +14287,574 @@
         },
         "x-browser-csrf": "Exact Origin/session-bound CSRF, including read-only POST recovery"
       }
+    },
+    "/orders/{order_id}/finance-close": {
+      "post": {
+        "operationId": "closeSellerFinanceOrder",
+        "summary": "closeSellerFinanceOrder",
+        "tags": [
+          "OriginalSellerFinance"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "finance:close"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.",
+        "responses": {
+          "200": {
+            "description": "Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerFinanceClosure"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SellerFinanceVersionWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and current session-bound CSRF"
+      }
+    },
+    "/orders/{order_id}/seller-finance": {
+      "get": {
+        "operationId": "getOrderSellerFinance",
+        "summary": "getOrderSellerFinance",
+        "tags": [
+          "OriginalSellerFinance"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "finance:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.",
+        "responses": {
+          "200": {
+            "description": "Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerFinanceOrder"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/admin/settlement-routes": {
+      "get": {
+        "operationId": "listSellerFinanceRoutes",
+        "summary": "listSellerFinanceRoutes",
+        "tags": [
+          "OriginalSellerFinance"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "finance:prepare"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.",
+        "responses": {
+          "200": {
+            "description": "Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerFinanceRoutePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/admin/settlement-batches/{batch_id}/query": {
+      "post": {
+        "operationId": "querySettlementBatch",
+        "summary": "querySettlementBatch",
+        "tags": [
+          "OriginalSellerFinance"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "finance:query"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.",
+        "responses": {
+          "200": {
+            "description": "Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementBatch"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SellerFinanceVersionWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and current session-bound CSRF"
+      }
+    },
+    "/settlement-batches/{batch_id}/history": {
+      "get": {
+        "operationId": "getSellerFinanceHistory",
+        "summary": "getSellerFinanceHistory",
+        "tags": [
+          "OriginalSellerFinance"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,9}$",
+              "maxLength": 10
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 10
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "finance:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.",
+        "responses": {
+          "200": {
+            "description": "Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerFinanceHistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/settlement-batches/{batch_id}/items": {
+      "get": {
+        "operationId": "getSellerFinanceItems",
+        "summary": "getSellerFinanceItems",
+        "tags": [
+          "OriginalSellerFinance"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 10
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "finance:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.",
+        "responses": {
+          "200": {
+            "description": "Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerFinanceItemsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/settlement-batches/{batch_id}/issues": {
+      "get": {
+        "operationId": "getSellerFinanceIssues",
+        "summary": "getSellerFinanceIssues",
+        "tags": [
+          "OriginalSellerFinance"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 10
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "finance:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.",
+        "responses": {
+          "200": {
+            "description": "Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerFinanceIssuesPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -18286,12 +18848,47 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "batch_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
           "settlement_id": {
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
             "maxLength": 128
           },
+          "order_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
           "seller_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "payment_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "finance_route_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "prepared_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "approved_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "submitted_by": {
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
             "maxLength": 128
@@ -18304,50 +18901,64 @@
           "state": {
             "type": "string",
             "enum": [
-              "PENDING_EVIDENCE",
-              "DISPUTED",
-              "CHANNEL_ELIGIBLE",
+              "DRAFT",
+              "REVIEWING",
+              "APPROVED",
               "SUBMITTED",
               "SETTLED",
               "UNKNOWN",
-              "REVERSED",
               "FAILED"
             ]
           },
-          "ledger_refs": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-              "maxLength": 128
-            },
-            "minItems": 1,
-            "maxItems": 100
-          },
-          "gross_trade_fen": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "commission_fen": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "channel_cost_fen": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "seller_net_fen": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "channel_reference": {
+          "review_state": {
             "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-            "maxLength": 128
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "finance_kind": {
+            "type": "string",
+            "enum": [
+              "SELLER_DIRECT_RECEIPT_1",
+              "ORIGINAL_SELLER_ROYALTY_1"
+            ]
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "SANDBOX",
+              "PRODUCTION"
+            ]
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/SellerFinanceSnapshot"
+          },
+          "snapshot_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "review_required": {
+            "type": "boolean"
+          },
+          "confirmed_original_credit_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "confirmed_commission_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "financial_meaning": {
+            "type": "string",
+            "enum": [
+              "EARNED_MIRROR_NOT_WALLET_OR_BANK_CREDIT",
+              "ORIGINAL_ALIPAY_SELLER_CREDIT_REFUNDS_SEPARATE_NO_SECOND_PAYOUT",
+              "ORIGINAL_PLATFORM_COMMISSION_SHARED_NOT_NEW_SELLER_OR_BANK_PAYOUT"
+            ]
           },
           "updated_at": {
             "type": "string",
@@ -18355,17 +18966,27 @@
           }
         },
         "required": [
+          "batch_id",
           "settlement_id",
+          "order_id",
           "seller_id",
+          "payment_id",
+          "finance_route_ref",
+          "prepared_by",
           "version",
           "state",
-          "ledger_refs",
-          "gross_trade_fen",
-          "commission_fen",
-          "channel_cost_fen",
-          "seller_net_fen",
+          "review_state",
+          "finance_kind",
+          "environment",
+          "snapshot",
+          "snapshot_digest",
+          "review_required",
+          "confirmed_original_credit_fen",
+          "confirmed_commission_fen",
+          "financial_meaning",
           "updated_at"
-        ]
+        ],
+        "description": "Three distinct current actors for preparation/review/dispatch. Direct collection only queries the original Alipay seller credit. Original credit and refunds are separate; not a wallet, new seller payment or bank payout."
       },
       "ReviewWrite": {
         "type": "object",
@@ -19552,33 +20173,28 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "settlement_ids": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-              "maxLength": 128
-            },
-            "minItems": 1,
-            "maxItems": 100
-          },
-          "eligibility_evidence_ref": {
+          "order_id": {
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
             "maxLength": 128
           },
-          "reconciliation_run_ref": {
+          "expected_order_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483645
+          },
+          "finance_route_ref": {
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
             "maxLength": 128
           }
         },
         "required": [
-          "settlement_ids",
-          "eligibility_evidence_ref",
-          "reconciliation_run_ref"
+          "order_id",
+          "expected_order_version",
+          "finance_route_ref"
         ],
-        "description": "金额/收款对象从合格权威账读取，客户端不能提交任意账户金额。"
+        "description": "Server selects original qualifications, journals, amounts, actual seller and channel. No arbitrary settlement IDs, amount, payee or ordinary transfer."
       },
       "BatchActionWrite": {
         "type": "object",
@@ -19609,6 +20225,46 @@
             "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
             "maxLength": 128
           },
+          "settlement_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "order_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "seller_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "payment_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "finance_route_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "prepared_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "approved_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "submitted_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
           "version": {
             "type": "integer",
             "minimum": 1,
@@ -19618,46 +20274,91 @@
             "type": "string",
             "enum": [
               "DRAFT",
-              "REVIEWED",
+              "REVIEWING",
+              "APPROVED",
               "SUBMITTED",
+              "SETTLED",
               "UNKNOWN",
-              "RECONCILED",
               "FAILED"
             ]
           },
-          "settlement_ids": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-              "maxLength": 128
-            },
-            "minItems": 1,
-            "maxItems": 100
-          },
-          "created_by": {
+          "review_state": {
             "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-            "maxLength": 128
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ]
           },
-          "reviewed_by": {
+          "finance_kind": {
             "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-            "maxLength": 128
+            "enum": [
+              "SELLER_DIRECT_RECEIPT_1",
+              "ORIGINAL_SELLER_ROYALTY_1"
+            ]
           },
-          "channel_reference": {
+          "environment": {
             "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-            "maxLength": 128
+            "enum": [
+              "SANDBOX",
+              "PRODUCTION"
+            ]
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/SellerFinanceSnapshot"
+          },
+          "snapshot_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "review_required": {
+            "type": "boolean"
+          },
+          "confirmed_original_credit_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "confirmed_commission_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "financial_meaning": {
+            "type": "string",
+            "enum": [
+              "EARNED_MIRROR_NOT_WALLET_OR_BANK_CREDIT",
+              "ORIGINAL_ALIPAY_SELLER_CREDIT_REFUNDS_SEPARATE_NO_SECOND_PAYOUT",
+              "ORIGINAL_PLATFORM_COMMISSION_SHARED_NOT_NEW_SELLER_OR_BANK_PAYOUT"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "required": [
           "batch_id",
+          "settlement_id",
+          "order_id",
+          "seller_id",
+          "payment_id",
+          "finance_route_ref",
+          "prepared_by",
           "version",
           "state",
-          "settlement_ids",
-          "created_by"
-        ]
+          "review_state",
+          "finance_kind",
+          "environment",
+          "snapshot",
+          "snapshot_digest",
+          "review_required",
+          "confirmed_original_credit_fen",
+          "confirmed_commission_fen",
+          "financial_meaning",
+          "updated_at"
+        ],
+        "description": "Three distinct current actors for preparation/review/dispatch. Direct collection only queries the original Alipay seller credit. Original credit and refunds are separate; not a wallet, new seller payment or bank payout."
       },
       "AuditEvent": {
         "type": "object",
@@ -26547,6 +27248,596 @@
         },
         "required": [
           "dispute_id",
+          "items",
+          "next_cursor"
+        ]
+      },
+      "SellerFinanceSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "payment_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "buyer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "seller_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "order_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "contract_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "collected_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "gross_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "commission_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "seller_net_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "confirmed_refund_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "positive_qualification_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000
+          },
+          "qualification_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "confirmed_refund_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "refund_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "order_id",
+          "payment_id",
+          "buyer_id",
+          "seller_id",
+          "order_version",
+          "contract_hash",
+          "collected_fen",
+          "gross_fen",
+          "commission_fen",
+          "seller_net_fen",
+          "confirmed_refund_fen",
+          "positive_qualification_count",
+          "qualification_digest",
+          "confirmed_refund_count",
+          "refund_digest"
+        ],
+        "description": "Original closed order, positive accepted/independently metered qualifications, balanced journals and confirmed signed unused-balance refunds. collected=gross+refund; gross=commission+net. No caller amounts."
+      },
+      "SellerFinancePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettlementBatch"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "SellerFinanceClosure": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "order_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "closed": {
+            "const": true
+          },
+          "meaning": {
+            "const": "ORIGINAL_ORDER_CLOSED_NO_AUTOMATIC_REFUND_OR_PAYOUT"
+          }
+        },
+        "required": [
+          "order_id",
+          "order_version",
+          "closed",
+          "meaning"
+        ]
+      },
+      "SellerFinanceOrder": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "order_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "SANDBOX",
+              "PRODUCTION"
+            ]
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "earned_gross_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "accrued_commission_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "provisional_seller_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "confirmed_refund_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "batch": {
+            "$ref": "#/components/schemas/SettlementBatch"
+          },
+          "meaning": {
+            "const": "EARNED_PROVISIONAL_AND_ORIGINAL_CHANNEL_FACTS_ARE_SEPARATE"
+          }
+        },
+        "required": [
+          "order_id",
+          "order_version",
+          "closed",
+          "earned_gross_fen",
+          "accrued_commission_fen",
+          "provisional_seller_fen",
+          "confirmed_refund_fen",
+          "meaning"
+        ]
+      },
+      "SellerFinanceRoute": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "finance_route_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "finance_kind": {
+            "type": "string",
+            "enum": [
+              "SELLER_DIRECT_RECEIPT_1",
+              "ORIGINAL_SELLER_ROYALTY_1"
+            ]
+          },
+          "seller_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "commission_bps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "new_batch_supported": {
+            "type": "boolean"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "finance_route_ref",
+          "finance_kind",
+          "seller_id",
+          "commission_bps",
+          "new_batch_supported",
+          "valid_until"
+        ],
+        "description": "No channel account identifier, credentials or private route snapshot. Current new batches support only independently approved direct/no-fee original collection; formal royalty sales remain disabled."
+      },
+      "SellerFinanceRoutePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SellerFinanceRoute"
+            },
+            "minItems": 0,
+            "maxItems": 128
+          }
+        },
+        "required": [
+          "order_id",
+          "items"
+        ]
+      },
+      "SellerFinanceReviewWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483645
+          },
+          "snapshot_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "ORIGINAL_FACTS_CONFIRMED",
+              "INSUFFICIENT_EVIDENCE",
+              "ORIGINAL_ROUTE_UNAVAILABLE",
+              "REQUIRES_RECONCILIATION"
+            ]
+          }
+        },
+        "required": [
+          "expected_version",
+          "snapshot_digest",
+          "decision",
+          "reason_code"
+        ]
+      },
+      "SellerFinanceVersionWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483645
+          }
+        },
+        "required": [
+          "expected_version"
+        ]
+      },
+      "SellerFinanceHistoryEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "case_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "PREPARE",
+              "REVIEW",
+              "DISPATCH",
+              "QUERY",
+              "OBSERVE",
+              "REQUIRE_REVIEW"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "REVIEWING",
+              "APPROVED",
+              "SUBMITTED",
+              "SETTLED",
+              "UNKNOWN",
+              "FAILED"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "action_id",
+          "case_version",
+          "action",
+          "state",
+          "created_at"
+        ]
+      },
+      "SellerFinanceHistoryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SellerFinanceHistoryEntry"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,9}$",
+                "maxLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "batch_id",
+          "items",
+          "next_cursor"
+        ]
+      },
+      "SellerFinanceItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "qualification_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "journal_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "gross_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "commission_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "channel_cost_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "seller_net_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "HELD",
+              "ELIGIBLE",
+              "BATCHED",
+              "SETTLED",
+              "REVERSED"
+            ]
+          }
+        },
+        "required": [
+          "item_id",
+          "qualification_id",
+          "journal_id",
+          "gross_fen",
+          "commission_fen",
+          "channel_cost_fen",
+          "seller_net_fen",
+          "state"
+        ]
+      },
+      "SellerFinanceItemsPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SellerFinanceItem"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "batch_id",
+          "items",
+          "next_cursor"
+        ]
+      },
+      "SellerFinanceIssue": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "issue_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "DIRECT_RECEIPT_DISCREPANCY",
+              "ORIGINAL_QUERY_UNRESOLVED",
+              "ORIGINAL_ROUTE_REVOKED",
+              "ORIGINAL_FACTS_CHANGED",
+              "ORIGINAL_QUERY_HORIZON_EXCEEDED",
+              "SHARING_FAILED"
+            ]
+          },
+          "query_generation": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "issue_id",
+          "reason_code",
+          "query_generation",
+          "created_at"
+        ]
+      },
+      "SellerFinanceIssuesPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SellerFinanceIssue"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "batch_id",
           "items",
           "next_cursor"
         ]

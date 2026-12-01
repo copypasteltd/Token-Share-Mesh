@@ -2,7 +2,7 @@
   "version": "1.0-draft",
   "date": "2026-10-29",
   "source": "docs/白皮书/contracts/openapi-control-v3.0.json",
-  "canonical_api_sha256": "b1a3bb02c27ac83a7793663f5cafe64c12a959ebcc0b12b4932bfac82e4318d6",
+  "canonical_api_sha256": "c67a84f59811790e470914e398f1a5bcafda526e1108d4bf418d47bc83337724",
   "status": "DESIGN_UNIMPLEMENTED",
   "operations": [
     {
@@ -5020,19 +5020,19 @@
       "operation_id": "listOwnSettlements",
       "method": "GET",
       "path": "/seller/settlements",
-      "summary": "查询本人应结/未知/到账",
+      "summary": "listOwnSettlements",
       "module_id": "MOD-15",
       "task_id": "DEV-40",
       "planned_handler": "dev/src/api/internal/http/mod_15/listOwnSettlements.go",
       "required_scopes": [
-        "seller:settlement_read"
+        "finance:read"
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": null,
@@ -5042,6 +5042,7 @@
         "401",
         "403",
         "404",
+        "409",
         "429",
         "503"
       ],
@@ -5070,28 +5071,34 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "50ecb95a647226e9ed34ffa94d22e9a54bcb5eb80ee9f2cc69b2d3be4ceaa889",
+      "canonical_operation_sha256": "eb12c04038144bf2688499e067dffa06f5057d6ccb65f2bd7d03c5d5dc3a64f0",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listOwnSettlements",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
     },
     {
       "operation_id": "getSettlement",
       "method": "GET",
       "path": "/settlements/{settlement_id}",
-      "summary": "查询本人结算与原渠道状态",
+      "summary": "getSettlement",
       "module_id": "MOD-15",
       "task_id": "DEV-40",
       "planned_handler": "dev/src/api/internal/http/mod_15/getSettlement.go",
       "required_scopes": [
-        "seller:settlement_read"
+        "finance:read"
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": null,
@@ -5101,6 +5108,7 @@
         "401",
         "403",
         "404",
+        "409",
         "429",
         "503"
       ],
@@ -5129,10 +5137,16 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "24e81be184160102257bb6392becd177cc20009ed29d548b243becf4c6bc26dd",
+      "canonical_operation_sha256": "0add9f0b7363cb483f48ac3614406bf51a4e6a873ffd742de1c1ba4112a4bad8",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getSettlement",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
     },
     {
       "operation_id": "createReview",
@@ -6277,7 +6291,7 @@
       "operation_id": "createSettlementBatch",
       "method": "POST",
       "path": "/admin/settlement-batches",
-      "summary": "仅从合格账创建结算批次",
+      "summary": "createSettlementBatch",
       "module_id": "MOD-15",
       "task_id": "DEV-40",
       "planned_handler": "dev/src/api/internal/http/mod_15/createSettlementBatch.go",
@@ -6286,23 +6300,22 @@
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": {
         "$ref": "#/components/schemas/SettlementBatchWrite"
       },
       "response_codes": [
-        "201",
+        "200",
         "400",
         "401",
         "403",
         "404",
         "409",
-        "422",
         "429",
         "503"
       ],
@@ -6331,28 +6344,34 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "1cb362228b6827c11015c23a7a71b0efb8c530d39c7802d3f7569636fc6bb422",
+      "canonical_operation_sha256": "27eccd50810a68c77631121158e4b60e8cbfd8812dc107d9ab0be7a327e90214",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "createSettlementBatch",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
     },
     {
-      "operation_id": "getSettlementBatch",
+      "operation_id": "listSettlementBatchQueue",
       "method": "GET",
-      "path": "/admin/settlement-batches/{batch_id}",
-      "summary": "查询原结算批次及未知状态",
+      "path": "/admin/settlement-batches",
+      "summary": "listSettlementBatchQueue",
       "module_id": "MOD-15",
       "task_id": "DEV-40",
-      "planned_handler": "dev/src/api/internal/http/mod_15/getSettlementBatch.go",
+      "planned_handler": "dev/src/api/internal/http/mod_15/listSettlementBatchQueue.go",
       "required_scopes": [
         "finance:read"
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": null,
@@ -6362,6 +6381,7 @@
         "401",
         "403",
         "404",
+        "409",
         "429",
         "503"
       ],
@@ -6390,16 +6410,88 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "0f72a83c1187c5d2f87bb5b37d1428ccb9716bbf4b5ec5704a4fc5d4745ac640",
+      "canonical_operation_sha256": "2b1aa241150c85c443d7645a223556fddc00ad60336eb246e63c7f26a61a4b16",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listSettlementBatchQueue",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
+    },
+    {
+      "operation_id": "getSettlementBatch",
+      "method": "GET",
+      "path": "/admin/settlement-batches/{batch_id}",
+      "summary": "getSettlementBatch",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/getSettlementBatch.go",
+      "required_scopes": [
+        "finance:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "ad676dacddf63e43f5e593a5b6824a3bf76f5c49660e2562a8100d779feb1e8c",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getSettlementBatch",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
     },
     {
       "operation_id": "approveSettlementBatch",
       "method": "POST",
       "path": "/admin/settlement-batches/{batch_id}/approve",
-      "summary": "独立人员复核结算批次",
+      "summary": "approveSettlementBatch",
       "module_id": "MOD-15",
       "task_id": "DEV-40",
       "planned_handler": "dev/src/api/internal/http/mod_15/approveSettlementBatch.go",
@@ -6408,14 +6500,14 @@
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": {
-        "$ref": "#/components/schemas/BatchActionWrite"
+        "$ref": "#/components/schemas/SellerFinanceReviewWrite"
       },
       "response_codes": [
         "200",
@@ -6424,7 +6516,6 @@
         "403",
         "404",
         "409",
-        "422",
         "429",
         "503"
       ],
@@ -6453,16 +6544,22 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "1a81b0b684885122ace31f7da1602a95b7af4514964ec313f604f06ab0c4ed4c",
+      "canonical_operation_sha256": "9a5607fca62e139b73c7587b869fd7f4d03a0fba2d1fb7d10a2bd443ccb02d9c",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "approveSettlementBatch",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
     },
     {
       "operation_id": "submitSettlementBatch",
       "method": "POST",
       "path": "/admin/settlement-batches/{batch_id}/submit",
-      "summary": "提交已复核原批次且未知先查",
+      "summary": "submitSettlementBatch",
       "module_id": "MOD-15",
       "task_id": "DEV-40",
       "planned_handler": "dev/src/api/internal/http/mod_15/submitSettlementBatch.go",
@@ -6471,14 +6568,14 @@
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": {
-        "$ref": "#/components/schemas/BatchActionWrite"
+        "$ref": "#/components/schemas/SellerFinanceVersionWrite"
       },
       "response_codes": [
         "200",
@@ -6487,7 +6584,6 @@
         "403",
         "404",
         "409",
-        "422",
         "429",
         "503"
       ],
@@ -6516,10 +6612,16 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "8e5c19c4f35f38008913ec077db72e2f81e332671633749f7ce3d0943c86a2b9",
+      "canonical_operation_sha256": "34ff612ce6c18a67eb863271e1696eaefe65128ef8e83eea51540eded4a853cc",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "submitSettlementBatch",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
     },
     {
       "operation_id": "listAuditEvents",
@@ -10911,6 +11013,472 @@
         "source": "dev/src/api/internal/http/routes.json",
         "handler_file": "dev/src/api/internal/http/server.go",
         "handler": "abandonDisputeCopy",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
+    },
+    {
+      "operation_id": "closeSellerFinanceOrder",
+      "method": "POST",
+      "path": "/orders/{order_id}/finance-close",
+      "summary": "closeSellerFinanceOrder",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/closeSellerFinanceOrder.go",
+      "required_scopes": [
+        "finance:close"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/SellerFinanceVersionWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "daf6165c3ba9427c3ebc8bb44e6c8104dbf2904e50c8538d0dd6275ded30ba70",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "closeSellerFinanceOrder",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
+    },
+    {
+      "operation_id": "getOrderSellerFinance",
+      "method": "GET",
+      "path": "/orders/{order_id}/seller-finance",
+      "summary": "getOrderSellerFinance",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/getOrderSellerFinance.go",
+      "required_scopes": [
+        "finance:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "54e87604e3dc1a146ad50c930d5e539db3b32361e30c711b50fae47ed406ca90",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getOrderSellerFinance",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
+    },
+    {
+      "operation_id": "listSellerFinanceRoutes",
+      "method": "GET",
+      "path": "/admin/settlement-routes",
+      "summary": "listSellerFinanceRoutes",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/listSellerFinanceRoutes.go",
+      "required_scopes": [
+        "finance:prepare"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "a24e762153053a1ee43e6c489c679330200f5ca9cf037aa59eb6d13960779cf9",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listSellerFinanceRoutes",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
+    },
+    {
+      "operation_id": "querySettlementBatch",
+      "method": "POST",
+      "path": "/admin/settlement-batches/{batch_id}/query",
+      "summary": "querySettlementBatch",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/querySettlementBatch.go",
+      "required_scopes": [
+        "finance:query"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/SellerFinanceVersionWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-12",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "fe640e1485100ecec397b47781306f0da7d682cae0d2bbf84212cd3ff8e79802",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "querySettlementBatch",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
+    },
+    {
+      "operation_id": "getSellerFinanceHistory",
+      "method": "GET",
+      "path": "/settlement-batches/{batch_id}/history",
+      "summary": "getSellerFinanceHistory",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/getSellerFinanceHistory.go",
+      "required_scopes": [
+        "finance:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "597ac8cde84f88af8b19b9ca643cf8ed6325c825c0f94b61528aadfe815832dc",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getSellerFinanceHistory",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
+    },
+    {
+      "operation_id": "getSellerFinanceItems",
+      "method": "GET",
+      "path": "/settlement-batches/{batch_id}/items",
+      "summary": "getSellerFinanceItems",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/getSellerFinanceItems.go",
+      "required_scopes": [
+        "finance:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "94c2d30cf7393281537a94a808ba794b6a3eb67f0f89ea77984c74070b903b1a",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getSellerFinanceItems",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
+    },
+    {
+      "operation_id": "getSellerFinanceIssues",
+      "method": "GET",
+      "path": "/settlement-batches/{batch_id}/issues",
+      "summary": "getSellerFinanceIssues",
+      "module_id": "MOD-15",
+      "task_id": "DEV-40",
+      "planned_handler": "dev/src/api/internal/http/mod_15/getSellerFinanceIssues.go",
+      "required_scopes": [
+        "finance:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F19",
+        "P11-F20",
+        "P11-F53",
+        "P11-F55"
+      ],
+      "acceptance_ids": [
+        "P11-T19",
+        "P11-T20",
+        "P11-T53",
+        "P11-T55"
+      ],
+      "source_documents": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "1d31212f385b365ca038a75f5445dc03ff1bba357841d073ef1f9523cfdd937e",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getSellerFinanceIssues",
         "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
         "evidence_authority": "dev/progress/implementation-status.json"
       }

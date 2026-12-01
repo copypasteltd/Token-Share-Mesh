@@ -1,0 +1,489 @@
+{
+  "profile_id": "P11_ORIGINAL_SELLER_FINANCE_SOURCE_1",
+  "authority": "docs/技术开发/附录-原卖家收益与渠道核对源码.md",
+  "source_refs": [
+    "dev/planning/编号登记-v1.0.json",
+    "dev/src/api/cmd/p11-api/main.go",
+    "dev/src/api/internal/http/routes.go",
+    "dev/src/api/internal/http/routes.json",
+    "dev/src/api/internal/http/seller_finance.go",
+    "dev/src/api/internal/http/server.go",
+    "dev/src/api/tests/seller_finance_http_test.go",
+    "dev/src/frontend/packages/core/src/index.ts",
+    "dev/src/frontend/packages/core/src/model.ts",
+    "dev/src/frontend/packages/core/src/seller-finance.ts",
+    "dev/src/frontend/packages/core/tests/seller-finance.test.ts",
+    "dev/src/internal/identity/sessions.go",
+    "dev/src/internal/paymenthost/config.go",
+    "dev/src/internal/paymenthost/host.go",
+    "dev/src/internal/payments/alipay.go",
+    "dev/src/internal/payments/refund_store.go",
+    "dev/src/internal/payments/seller_finance_alipay.go",
+    "dev/src/internal/payments/seller_finance_authority.go",
+    "dev/src/internal/payments/seller_finance_commands.go",
+    "dev/src/internal/payments/seller_finance_mirror.go",
+    "dev/src/internal/payments/seller_finance_protocol.go",
+    "dev/src/internal/payments/seller_finance_queries.go",
+    "dev/src/internal/payments/seller_finance_receipt.go",
+    "dev/src/internal/payments/seller_finance_recovery.go",
+    "dev/src/internal/payments/seller_finance_service.go",
+    "dev/src/internal/payments/seller_finance_store.go",
+    "dev/src/internal/payments/seller_finance_test.go",
+    "dev/src/internal/persistence/migrations/029_original_seller_finance.sql",
+    "dev/src/internal/persistence/migrations/source-v29.json",
+    "dev/src/miniapp/src/app.css",
+    "dev/src/miniapp/src/components/seller-finance.tsx",
+    "dev/src/miniapp/src/pages/order/index.tsx",
+    "dev/src/miniapp/src/pages/share/index.tsx",
+    "dev/src/tests/integration/completion_billing_test.go",
+    "dev/src/tests/integration/original_refund_test.go",
+    "dev/src/tests/integration/seller_finance_test.go",
+    "dev/src/web/src/main.tsx",
+    "dev/src/web/src/seller-finance.tsx",
+    "dev/src/web/src/styles.css",
+    "dev/tools/整理R026卖家结算源码.py",
+    "dev/开发轮次执行规则.md",
+    "docs/技术开发/contracts/original-seller-finance-source-v1.json",
+    "docs/技术开发/database/migrations/029_original_seller_finance.sql",
+    "docs/技术开发/附录-原卖家收益与渠道核对源码.md",
+    "scripts/技术开发数据.py",
+    "scripts/白皮书契约数据.py"
+  ],
+  "development_policy": "dev/开发轮次执行规则.md",
+  "finance_profile_id": "P11_ORIGINAL_SELLER_FINANCE_1",
+  "route_evidence_type": "ORIGINAL_SELLER_FINANCE_ROUTE_1",
+  "route_kinds": [
+    "SELLER_DIRECT_RECEIPT_1",
+    "ORIGINAL_SELLER_ROYALTY_1"
+  ],
+  "current_new_batch_kinds": [
+    "SELLER_DIRECT_RECEIPT_1"
+  ],
+  "independent_roles": [
+    "FINANCE",
+    "PAYMENT_REVIEWER",
+    "OPERATOR"
+  ],
+  "receipt_profile": "P11_SELLER_FINANCE_SIGNED_RECEIPT_1",
+  "limits": {
+    "maximum_collected_fen": 5000,
+    "maximum_positive_source_rows": 5000,
+    "maximum_confirmed_refunds": 5000,
+    "maximum_page_size": 20,
+    "maximum_routes_per_host": 128,
+    "initial_submission_window_seconds": 3,
+    "query_timeout_seconds": 10,
+    "query_interval_seconds": 15,
+    "maximum_automatic_query_attempts": 128,
+    "maximum_json_write_bytes": 65536
+  },
+  "rpc_methods": {
+    "SELLER_DIRECT_RECEIPT_1": [
+      "alipay.trade.query"
+    ],
+    "ORIGINAL_SELLER_ROYALTY_1": [
+      "alipay.trade.query",
+      "alipay.trade.order.settle",
+      "alipay.trade.order.settle.query"
+    ]
+  },
+  "operations": [
+    {
+      "id": "INT-059",
+      "operation_id": "listOwnSettlements",
+      "method": "GET",
+      "path": "/seller/settlements"
+    },
+    {
+      "id": "INT-050",
+      "operation_id": "getSettlement",
+      "method": "GET",
+      "path": "/settlements/{settlement_id}"
+    },
+    {
+      "id": "INT-030",
+      "operation_id": "createSettlementBatch",
+      "method": "POST",
+      "path": "/admin/settlement-batches"
+    },
+    {
+      "id": "INT-051",
+      "operation_id": "getSettlementBatch",
+      "method": "GET",
+      "path": "/admin/settlement-batches/{batch_id}"
+    },
+    {
+      "id": "INT-001",
+      "operation_id": "approveSettlementBatch",
+      "method": "POST",
+      "path": "/admin/settlement-batches/{batch_id}/approve"
+    },
+    {
+      "id": "INT-086",
+      "operation_id": "submitSettlementBatch",
+      "method": "POST",
+      "path": "/admin/settlement-batches/{batch_id}/submit"
+    },
+    {
+      "id": "INT-159",
+      "operation_id": "closeSellerFinanceOrder",
+      "method": "POST",
+      "path": "/orders/{order_id}/finance-close"
+    },
+    {
+      "id": "INT-160",
+      "operation_id": "getOrderSellerFinance",
+      "method": "GET",
+      "path": "/orders/{order_id}/seller-finance"
+    },
+    {
+      "id": "INT-161",
+      "operation_id": "listSettlementBatchQueue",
+      "method": "GET",
+      "path": "/admin/settlement-batches"
+    },
+    {
+      "id": "INT-162",
+      "operation_id": "listSellerFinanceRoutes",
+      "method": "GET",
+      "path": "/admin/settlement-routes"
+    },
+    {
+      "id": "INT-163",
+      "operation_id": "querySettlementBatch",
+      "method": "POST",
+      "path": "/admin/settlement-batches/{batch_id}/query"
+    },
+    {
+      "id": "INT-164",
+      "operation_id": "getSellerFinanceHistory",
+      "method": "GET",
+      "path": "/settlement-batches/{batch_id}/history"
+    },
+    {
+      "id": "INT-165",
+      "operation_id": "getSellerFinanceItems",
+      "method": "GET",
+      "path": "/settlement-batches/{batch_id}/items"
+    },
+    {
+      "id": "INT-166",
+      "operation_id": "getSellerFinanceIssues",
+      "method": "GET",
+      "path": "/settlement-batches/{batch_id}/issues"
+    }
+  ],
+  "tables": {
+    "finance_order_closures": "DATA-112",
+    "finance_batch_contexts": "DATA-113",
+    "finance_item_contexts": "DATA-114",
+    "finance_batch_decisions": "DATA-115",
+    "finance_observations": "DATA-116",
+    "finance_actions": "DATA-117",
+    "finance_refund_mirrors": "DATA-118",
+    "finance_issues": "DATA-119",
+    "finance_dispatches": "DATA-120"
+  },
+  "requirements": "SF001—060",
+  "tests": [
+    {
+      "id": "SF-T001",
+      "name": "TestFinanceRouteRequiresExactOriginalMerchantAndIndependentFiniteCostPolicy",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T002",
+      "name": "TestDirectFinanceAdapterNeverAcquiresPaymentRefundOrRoyaltyMethods",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T003",
+      "name": "TestDirectFinanceSubmitOnlyQueriesTheOriginalSellerCredit",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T004",
+      "name": "TestFinanceIntentCannotRetargetSellerContractOrRefundAmount",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T005",
+      "name": "TestDirectReceiptMissingDateOrAmountRemainsUnknown",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T006",
+      "name": "TestDirectReceiptDifferenceIsArchivedAsDiscrepancyWithoutInventedNet",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T007",
+      "name": "TestRoyaltyAcceptanceNeverMeansCompletedSharing",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T008",
+      "name": "TestRoyaltyQueryRequiresSingleExactRecipientOriginalNumberAndAmount",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T009",
+      "name": "TestRoyaltyQueryProcessingAndFailureStaySeparateFromConfirmedSuccess",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T010",
+      "name": "TestRoyaltyOpenIDCannotBeSilentlyMatchedAsLegacyUserID",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T011",
+      "name": "TestFinanceReceiptArchiveBindsBatchGenerationAndOriginalIntent",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T012",
+      "name": "TestFinanceClosedObservationCannotBeArchivedAgain",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T013",
+      "name": "TestFinanceExpiredNewUseStillAllowsApprovedOriginalQueryHorizon",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T014",
+      "name": "TestDirectReceiptCannotHideNonzeroReportedChannelFee",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T015",
+      "name": "TestSellerFinanceServiceCloseCancelsAndActuallyJoinsOwnedWork",
+      "source": "dev/src/internal/payments/seller_finance_test.go",
+      "kind": "GO_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T016",
+      "name": "TestSellerFinanceCannotCloseActiveExecutionOrInferIncomeFromPayment",
+      "source": "dev/src/tests/integration/seller_finance_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T017",
+      "name": "TestSellerFinanceRequiresConfirmedOriginalUnusedRefundBeforeBatch",
+      "source": "dev/src/tests/integration/seller_finance_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T018",
+      "name": "TestSellerFinanceDirectOriginalChainSettlesWithoutASecondPayout",
+      "source": "dev/src/tests/integration/seller_finance_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T019",
+      "name": "TestSellerFinanceSamePreparerCannotReviewEvenWithBothRoles",
+      "source": "dev/src/tests/integration/seller_finance_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T020",
+      "name": "TestSellerFinanceCurrentApprovalRevocationBlocksNewDispatch",
+      "source": "dev/src/tests/integration/seller_finance_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T021",
+      "name": "TestSellerFinanceForeignAccountCannotReadOriginalSettlementOrCloseOrder",
+      "source": "dev/src/tests/integration/seller_finance_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T022",
+      "name": "TestSellerFinanceNewDisputeBlocksApprovalOfOriginalBatch",
+      "source": "dev/src/tests/integration/seller_finance_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T023",
+      "name": "TestSellerFinanceUnknownReadRecoversOriginalBatchWithoutNewDispatch",
+      "source": "dev/src/tests/integration/seller_finance_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T024",
+      "name": "TestSellerFinanceOriginalCreditCanStillRecordAfterDisputeDuringQuery",
+      "source": "dev/src/tests/integration/seller_finance_test.go",
+      "kind": "NATIVE_SQL_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T025",
+      "name": "TestHTTPSellerFinanceAllReadsRequireCurrentAccount",
+      "source": "dev/src/api/tests/seller_finance_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T026",
+      "name": "TestHTTPSellerFinanceUnconfiguredHostDoesNotInventZeroIncomeOrCredit",
+      "source": "dev/src/api/tests/seller_finance_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T027",
+      "name": "TestHTTPSellerFinanceWritesPreserveCookieCsrfIncludingQuery",
+      "source": "dev/src/api/tests/seller_finance_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T028",
+      "name": "TestHTTPSellerFinanceDisabledSubmissionCannotBecomeOrdinaryTransfer",
+      "source": "dev/src/api/tests/seller_finance_http_test.go",
+      "kind": "HTTP_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T029",
+      "name": "seller finance DTO rejects unbalanced figures private accounts and false bank credit",
+      "source": "dev/src/frontend/packages/core/tests/seller-finance.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T030",
+      "name": "seller direct credit must identify distinct preparation review and submission actors",
+      "source": "dev/src/frontend/packages/core/tests/seller-finance.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T031",
+      "name": "original order finance cannot retarget another original batch or invent zero costs",
+      "source": "dev/src/frontend/packages/core/tests/seller-finance.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T032",
+      "name": "preparation requires an explicit current route and user confirmation",
+      "source": "dev/src/frontend/packages/core/tests/seller-finance.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T033",
+      "name": "unknown finance preparation reuses original key body and route after recovery",
+      "source": "dev/src/frontend/packages/core/tests/seller-finance.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T034",
+      "name": "a changed finance request cannot replace an unknown original intent",
+      "source": "dev/src/frontend/packages/core/tests/seller-finance.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T035",
+      "name": "stored finance command cannot inject a payee amount or raw private key",
+      "source": "dev/src/frontend/packages/core/tests/seller-finance.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T036",
+      "name": "late original finance read after account change cannot populate another owner",
+      "source": "dev/src/frontend/packages/core/tests/seller-finance.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T037",
+      "name": "finance recovery keeps pending metadata partitioned by original account and service",
+      "source": "dev/src/frontend/packages/core/tests/seller-finance.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T038",
+      "name": "wrong returned original order retains the pending finance operation",
+      "source": "dev/src/frontend/packages/core/tests/seller-finance.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "SF-T039",
+      "name": "ending use requires the original buyer and explicit confirmation and does not apply refund",
+      "source": "dev/src/frontend/packages/core/tests/seller-finance.test.ts",
+      "kind": "TYPESCRIPT_SOURCE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "status": "SOURCE_ONLY_UNVERIFIED",
+  "annex": "docs/技术开发/附录-原卖家收益与渠道核对源码.md",
+  "source_contract": "docs/技术开发/contracts/original-seller-finance-source-v1.json",
+  "original_closure_sources_review_direct_query_recovery_host_http_ui_source_wired": true,
+  "direct_receipt_creates_second_seller_payment": false,
+  "current_new_batch_collection": "SELLER_DIRECT_NO_FEE",
+  "royalty_adapter_is_new_sale_authority": false,
+  "bank_payout_or_wallet_proven": false,
+  "source_migration": "029_original_seller_finance.sql",
+  "migration_applied": false,
+  "compiled_or_executed": false,
+  "real_policy_payment_device_verified": false,
+  "new_media_captured": false,
+  "full_development_round_complete": false,
+  "test_definition_count": 39,
+  "remaining": [
+    "正式带费/分账新售及退款合同、个人seller/应用/服务/平台费与费用资格，已赚取服务退款和佣金冲销、租赁最终计费来源、全量对账与双人受控修复",
+    "真实原付款/退款/收款及条件分账授权、超时/并发/重启/撤权恢复、完整HTTP/UI跨模块组合与真机性能证据；本次不执行",
+    "Sub2API源码裁剪、LMA/JNI/媒体、可信配对/批准更新、E2E独立计量/正式接受、密文流控和中断恢复及其余全部56/222生产接线与测试源码；DEV32无真实证明OFF、DEV55延后"
+  ],
+  "planned_control_operations": 166,
+  "registered_control_schemas": 226,
+  "platform_tables": 120,
+  "control_http_operations": 137,
+  "native_sdk_data_plane_operations": 3,
+  "local_buyer_sdk_operations": 3
+}

@@ -51,6 +51,11 @@ func refundIntegrationFixture(t *testing.T) *originalRefundFixture {
 	if e != nil {
 		t.Fatal(e)
 	}
+	return refundForOriginalPayment(t, f, paid)
+}
+
+func refundForOriginalPayment(t *testing.T, f *machinePaymentFixture, paid payments.Payment) *originalRefundFixture {
+	t.Helper()
 	r := &originalRefundFixture{payment: f, paid: paid, routeRef: ids.New("rroute")}
 	r.route = payments.RefundRoute{Profile: payments.RefundProfile, Revision: ids.New("rr"), OriginalBindingHash: f.binding.Digest(), EvidenceRef: f.policy.RefundEvidenceRef, EvidenceHash: f.policy.RefundEvidenceHash, ValidFrom: f.binding.ValidFrom, ValidUntil: f.binding.ValidUntil, ResolveUntil: f.binding.ResolveUntil}
 	f.buyer.Scopes = append(f.buyer.Scopes, "refund:create", "refund:read")

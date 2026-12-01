@@ -14,6 +14,7 @@ import { RefundPanel, RefundReviewDesk } from './refund';
 import { CompletionPanel } from './completion';
 import { ReviewPanel, SellerReputation, ReviewModerationDesk } from './reputation';
 import {DisputePanel,DisputeReviewDesk} from './disputes';
+import {FinanceOrderPanel,SellerFinancePanel,SellerFinanceDesk} from './seller-finance';
 
 const storage = browserStorage('tsm-web:');
 const client = new ControlClient(P11_API_BASE, browserTransport, 'WEB');
@@ -39,7 +40,7 @@ function App() {
     <nav aria-label='主导航'>{tabs.map(([key, label]) => <button key={key} className={tab === key ? 'nav selected' : 'nav'} aria-current={tab === key ? 'page' : undefined} onClick={() => setTab(key)}>{label}</button>)}</nav>
     <div className='account-control'>{s.session ? <button className='text-button' onClick={() => setTab('account')}>已登录 · 我的账号 ↗</button> : <button className='button small' disabled={!s.ready || s.busy} onClick={() => void model.login()}>支付宝登录 ↗</button>}</div></header>
     <main id='main' className='main'><Feedback />{!s.ready && <div className='notice' role='status'>正在核对登录状态…</div>}
-      {tab === 'guide' ? <Guide /> : !s.session ? <Welcome /> : tab === 'market' ? <Market /> : tab === 'orders' ? <Orders /> : tab === 'share' ? <Share /> : tab === 'developer' ? <Developer /> : <><Account /><RefundReviewDesk model={model} /><ReviewModerationDesk model={model}/><DisputeReviewDesk model={model}/></>}
+      {tab === 'guide' ? <Guide /> : !s.session ? <Welcome /> : tab === 'market' ? <Market /> : tab === 'orders' ? <Orders /> : tab === 'share' ? <Share /> : tab === 'developer' ? <Developer /> : <><Account /><RefundReviewDesk model={model} /><ReviewModerationDesk model={model}/><DisputeReviewDesk model={model}/><SellerFinanceDesk model={model}/></>}
     </main><footer className='site-footer'><span>用户自发共享的个人设备 · 由选定卖家履约</span><span>按需确认，每一单都清楚。</span></footer></>;
 }
 function Welcome() {
@@ -104,7 +105,7 @@ function Orders() {
   return <><div className='page-heading'><div><div className='eyebrow'>每一笔，都有原始合同</div><h1>我的订单</h1></div></div><div className='two-columns'><section className='white-panel'><h2>查询本人订单</h2><label className='field'>完整订单号<input aria-label='订单号' value={id} maxLength={128} onChange={e => setId(e.target.value)} /></label><button className='button primary' disabled={s.busy || !id} onClick={() => void model.readOrder(id)}>查询订单 →</button><h3>本机最近记录</h3><p className='muted'>仅保存当前账号在此设备上查看过的订单号，不代表全部历史订单。</p>{s.recentIds.length ? <ul className='history'>{s.recentIds.map(value => <li key={value}><button className='text-button' disabled={s.busy} onClick={() => { setId(value); void model.readOrder(value); }}>{value} ↗</button></li>)}</ul> : <p className='empty'>暂无本机记录。</p>}</section>
     <section className='white-panel' aria-label='订单详情' data-order-id={o?.order_id}>{o ? <><div className='order-heading'><h2>订单详情</h2><span className='status-tag'>{stateLabel(o.state)}</span></div><p className='break'>{o.order_id}</p><dl className='facts'><dt>实际个人卖家</dt><dd>{o.seller_id}</dd><dt>当前确认用量</dt><dd>暂无已确认用量</dd><dt>最终费用</dt><dd>待确认</dd></dl>
       {contract ? <><PriceLines price={contract.price} /><dl className='facts'><dt>最高预估费用</dt><dd>{yuan(contract.seller_price_fen + contract.buyer_fee_fen)}</dd><dt>预算上限</dt><dd>{yuan(contract.total_budget_fen)}</dd><dt>隐私边界</dt><dd>{privacyLabel(contract.policy)}</dd><dt>合同摘要</dt><dd>{contract.contract_hash}</dd></dl></> : <p>该订单为历史合同版本，请保留原合同并联系支持核对。</p>}
-      {contract && <PaymentPanel model={model} order={o} />}{contract && <RefundPanel model={model} order={o} />}{contract && <CompletionPanel model={model} order={o} />}{contract && <ReviewPanel model={model} order={o}/><DisputePanel model={model} order={o}/>}<p className='notice'>{o.state === 'WAITING_PAYMENT' ? '订单仍待付款和资格确认；尚未开始计时。' : '仅展示服务端已确认状态；运行、计量和停止结果等待确认。'}</p><button className='button' disabled={s.busy} onClick={() => void model.readOrder(o.order_id)}>刷新订单状态 ↻</button></> : <div className='empty'>选择或查询一笔本人订单后，查看合同和当前状态。</div>}</section></div></>;
+      {contract && <PaymentPanel model={model} order={o} />}{contract && <RefundPanel model={model} order={o} />}{contract && <CompletionPanel model={model} order={o} />}{contract && <ReviewPanel model={model} order={o}/><DisputePanel model={model} order={o}/><FinanceOrderPanel model={model} order={o}/>}<p className='notice'>{o.state === 'WAITING_PAYMENT' ? '订单仍待付款和资格确认；尚未开始计时。' : '仅展示服务端已确认状态；运行、计量和停止结果等待确认。'}</p><button className='button' disabled={s.busy} onClick={() => void model.readOrder(o.order_id)}>刷新订单状态 ↻</button></> : <div className='empty'>选择或查询一笔本人订单后，查看合同和当前状态。</div>}</section></div></>;
 }
 function Share() {
   const s = useApp(); const attempted = useRef<string | null>(null);
@@ -116,7 +117,7 @@ function Share() {
     }
   }, [s.busy, s.sellerLoaded, s.session?.profile.user_id]);
   return <><div className='page-heading'><div><div className='eyebrow'>由你决定，如何共享</div><h1>我的共享</h1></div><button className='button' disabled={s.busy} onClick={() => void model.loadSeller()}>刷新本人状态 ↻</button></div>
-    <div className='two-columns'><section className='white-panel'><h2>{s.seller?.display_name || '个人卖家资格'}</h2><p>你自主挂出自己的设备，决定价格和共享条件。平台不采购设备，也不承诺保底收入。</p><dl className='facts'><dt>卖家资格</dt><dd>{s.seller ? stateLabel(s.seller.qualification_state) : '尚未取得'}</dd><dt>收款资格</dt><dd>{s.seller ? stateLabel(s.seller.payee_eligibility_state) : '待核验'}</dd><dt>已结算收入</dt><dd>暂无已确认账单</dd></dl></section>
+    <div className='two-columns'><section className='white-panel'><h2>{s.seller?.display_name || '个人卖家资格'}</h2><p>你自主挂出自己的设备，决定价格和共享条件。平台不采购设备，也不承诺保底收入。</p><dl className='facts'><dt>卖家资格</dt><dd>{s.seller ? stateLabel(s.seller.qualification_state) : '尚未取得'}</dd><dt>收款资格</dt><dd>{s.seller ? stateLabel(s.seller.payee_eligibility_state) : '待核验'}</dd><dt>收益与原渠道核对</dt><dd>按下方原单记录分别查看</dd></dl></section>
       <section><h2>本人挂牌</h2>{s.listings.length ? s.listings.map(l => <article key={l.listing_id} className='white-panel listing'><div className='order-heading'><h3>{l.definition.title}</h3><span className='status-tag'>{stateLabel(l.state)}</span></div><p>修订 {l.revision} · {modeLabels[l.definition.policy.service_mode]}</p><PriceLines price={l.definition.price} /><p className='muted break'>本人设备编号：{l.definition.device_ids.join(' / ')}</p></article>) : <div className='white-panel empty'>暂无可展示的本人挂牌。完成资格及设备配对后，才能设置价格并申请上架。</div>}</section></div><ProviderDevices model={model} /></>;
 }
 function Developer() { return <section className='white-panel readable'><div className='eyebrow'>内容留在可信程序</div><h1>开发者接入</h1><p>文本与媒体调用将使用OpenAI或Anthropic兼容入口。每个路由需要明确绑定个人卖家、模式、预算和协议档位。</p><h2>端对端加密</h2><p>在自己的电脑或可信局域网程序中配置端点和密钥。小程序与Web只负责交易控制，不在此输入Prompt或上传解密密钥。</p><p className='notice'>本地程序配对、调用路由及推理接口尚未开放。此处不会生成可调用的示例密钥或把明文当作加密发送。</p><button className='button' disabled>可信程序配对尚未开放</button></section>; }

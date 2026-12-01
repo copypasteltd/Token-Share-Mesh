@@ -936,7 +936,7 @@ def extend_endpoint_directory_contracts(api: dict) -> dict:
 
 
 def make_openapi() -> dict:
-    return extend_original_dispute_contracts(extend_trade_reputation_contracts(extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer()))))))
+    return extend_original_seller_finance_contracts(extend_original_dispute_contracts(extend_trade_reputation_contracts(extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer())))))))
 
 
 def extend_blind_transfer_contracts(api: dict) -> dict:
@@ -1254,6 +1254,67 @@ def extend_original_dispute_contracts(api: dict) -> dict:
         if request:item['requestBody']={'required':True,'content':{'application/json':{'schema':ref(request)}}}
         if method=='post':item['x-browser-csrf']='Exact Origin/session-bound CSRF, including read-only POST recovery'
         if operation=='readDisputeCopy':item['x-cache-policy']='no-store; no idempotency response copy or private content journal'
+        paths.setdefault(path,{})[method]=item
+    return api
+
+
+def extend_original_seller_finance_contracts(api: dict) -> dict:
+    """SF original seller direct-receipt reconciliation and gated royalty source."""
+    s,paths=api['components']['schemas'],api['paths']
+    money={'type':'integer','minimum':0,'maximum':5000}
+    version={'type':'integer','minimum':1,'maximum':2147483645}
+    state=enum('DRAFT','REVIEWING','APPROVED','SUBMITTED','SETTLED','UNKNOWN','FAILED')
+    kind=enum('SELLER_DIRECT_RECEIPT_1','ORIGINAL_SELLER_ROYALTY_1')
+    fields={key:ID for key in ['order_id','payment_id','buyer_id','seller_id']}
+    fields.update({'order_version':VERSION,'contract_hash':HASH,**{k:money for k in ['collected_fen','gross_fen','commission_fen','seller_net_fen','confirmed_refund_fen']},
+        'positive_qualification_count':{'type':'integer','minimum':1,'maximum':5000},'qualification_digest':HASH,
+        'confirmed_refund_count':{'type':'integer','minimum':0,'maximum':5000},'refund_digest':HASH})
+    s['SellerFinanceSnapshot']=obj(fields,description='Original closed order, positive accepted/independently metered qualifications, balanced journals and confirmed signed unused-balance refunds. collected=gross+refund; gross=commission+net. No caller amounts.')
+    fields={key:ID for key in ['batch_id','settlement_id','order_id','seller_id','payment_id','finance_route_ref','prepared_by','approved_by','submitted_by']}
+    fields.update({'version':VERSION,'state':state,'review_state':enum('PENDING','APPROVED','REJECTED'),'finance_kind':kind,'environment':enum('SANDBOX','PRODUCTION'),'snapshot':ref('SellerFinanceSnapshot'),
+        'snapshot_digest':HASH,'review_required':{'type':'boolean'},'confirmed_original_credit_fen':money,'confirmed_commission_fen':money,
+        'financial_meaning':enum('EARNED_MIRROR_NOT_WALLET_OR_BANK_CREDIT','ORIGINAL_ALIPAY_SELLER_CREDIT_REFUNDS_SEPARATE_NO_SECOND_PAYOUT','ORIGINAL_PLATFORM_COMMISSION_SHARED_NOT_NEW_SELLER_OR_BANK_PAYOUT'),'updated_at':TIME})
+    s['SettlementBatch']=obj(fields,[k for k in fields if k not in ('approved_by','submitted_by')],description='Three distinct current actors for preparation/review/dispatch. Direct collection only queries the original Alipay seller credit. Original credit and refunds are separate; not a wallet, new seller payment or bank payout.')
+    s['Settlement']=deepcopy(s['SettlementBatch'])
+    s['SellerFinancePage']=obj({'items':arr(ref('SettlementBatch'),20),'next_cursor':{'anyOf':[ID,{'type':'null'}]}})
+    s['SellerFinanceClosure']=obj({'order_id':ID,'order_version':VERSION,'closed':{'const':True},'meaning':{'const':'ORIGINAL_ORDER_CLOSED_NO_AUTOMATIC_REFUND_OR_PAYOUT'}})
+    fields={'order_id':ID,'order_version':VERSION,'environment':enum('SANDBOX','PRODUCTION'),'closed':{'type':'boolean'},**{k:money for k in ['earned_gross_fen','accrued_commission_fen','provisional_seller_fen','confirmed_refund_fen']},
+        'batch':ref('SettlementBatch'),'meaning':{'const':'EARNED_PROVISIONAL_AND_ORIGINAL_CHANNEL_FACTS_ARE_SEPARATE'}}
+    s['SellerFinanceOrder']=obj(fields,[k for k in fields if k not in ('batch','environment')])
+    s['SellerFinanceRoute']=obj({'finance_route_ref':ID,'finance_kind':kind,'seller_id':ID,'commission_bps':{'type':'integer','minimum':0,'maximum':10000},'new_batch_supported':{'type':'boolean'},'valid_until':TIME},
+        description='No channel account identifier, credentials or private route snapshot. Current new batches support only independently approved direct/no-fee original collection; formal royalty sales remain disabled.')
+    s['SellerFinanceRoutePage']=obj({'order_id':ID,'items':arr(ref('SellerFinanceRoute'),128)})
+    s['SettlementBatchWrite']=obj({'order_id':ID,'expected_order_version':version,'finance_route_ref':ID},description='Server selects original qualifications, journals, amounts, actual seller and channel. No arbitrary settlement IDs, amount, payee or ordinary transfer.')
+    s['SellerFinanceReviewWrite']=obj({'expected_version':version,'snapshot_digest':HASH,'decision':enum('APPROVED','REJECTED'),
+        'reason_code':enum('ORIGINAL_FACTS_CONFIRMED','INSUFFICIENT_EVIDENCE','ORIGINAL_ROUTE_UNAVAILABLE','REQUIRES_RECONCILIATION')})
+    s['SellerFinanceVersionWrite']=obj({'expected_version':version})
+    s['SellerFinanceHistoryEntry']=obj({'action_id':ID,'case_version':VERSION,'action':enum('PREPARE','REVIEW','DISPATCH','QUERY','OBSERVE','REQUIRE_REVIEW'),'state':state,'created_at':TIME})
+    s['SellerFinanceHistoryPage']=obj({'batch_id':ID,'items':arr(ref('SellerFinanceHistoryEntry'),20),'next_cursor':{'anyOf':[{'type':'string','pattern':'^[1-9][0-9]{0,9}$','maxLength':10},{'type':'null'}]}})
+    s['SellerFinanceItem']=obj({'item_id':ID,'qualification_id':ID,'journal_id':ID,**{k:money for k in ['gross_fen','commission_fen','channel_cost_fen','seller_net_fen']},'state':enum('HELD','ELIGIBLE','BATCHED','SETTLED','REVERSED')})
+    s['SellerFinanceItemsPage']=obj({'batch_id':ID,'items':arr(ref('SellerFinanceItem'),20),'next_cursor':{'anyOf':[ID,{'type':'null'}]}})
+    s['SellerFinanceIssue']=obj({'issue_id':ID,'reason_code':enum('DIRECT_RECEIPT_DISCREPANCY','ORIGINAL_QUERY_UNRESOLVED','ORIGINAL_ROUTE_REVOKED','ORIGINAL_FACTS_CHANGED','ORIGINAL_QUERY_HORIZON_EXCEEDED','SHARING_FAILED'),'query_generation':VERSION,'created_at':TIME})
+    s['SellerFinanceIssuesPage']=obj({'batch_id':ID,'items':arr(ref('SellerFinanceIssue'),20),'next_cursor':{'anyOf':[ID,{'type':'null'}]}})
+    rows=[('/seller/settlements','get','listOwnSettlements',None,'SellerFinancePage','finance:read'),('/settlements/{settlement_id}','get','getSettlement',None,'Settlement','finance:read'),
+        ('/admin/settlement-batches','post','createSettlementBatch','SettlementBatchWrite','SettlementBatch','finance:prepare'),('/admin/settlement-batches/{batch_id}','get','getSettlementBatch',None,'SettlementBatch','finance:read'),
+        ('/admin/settlement-batches/{batch_id}/approve','post','approveSettlementBatch','SellerFinanceReviewWrite','SettlementBatch','finance:review'),('/admin/settlement-batches/{batch_id}/submit','post','submitSettlementBatch','SellerFinanceVersionWrite','SettlementBatch','finance:submit'),
+        ('/orders/{order_id}/finance-close','post','closeSellerFinanceOrder','SellerFinanceVersionWrite','SellerFinanceClosure','finance:close'),('/orders/{order_id}/seller-finance','get','getOrderSellerFinance',None,'SellerFinanceOrder','finance:read'),
+        ('/admin/settlement-batches','get','listSettlementBatchQueue',None,'SellerFinancePage','finance:read'),('/admin/settlement-routes','get','listSellerFinanceRoutes',None,'SellerFinanceRoutePage','finance:prepare'),
+        ('/admin/settlement-batches/{batch_id}/query','post','querySettlementBatch','SellerFinanceVersionWrite','SettlementBatch','finance:query'),
+        ('/settlement-batches/{batch_id}/history','get','getSellerFinanceHistory',None,'SellerFinanceHistoryPage','finance:read'),('/settlement-batches/{batch_id}/items','get','getSellerFinanceItems',None,'SellerFinanceItemsPage','finance:read'),('/settlement-batches/{batch_id}/issues','get','getSellerFinanceIssues',None,'SellerFinanceIssuesPage','finance:read')]
+    paged={'listOwnSettlements','listSettlementBatchQueue','getSellerFinanceHistory','getSellerFinanceItems','getSellerFinanceIssues'}
+    for path,method,operation,request,response,scope in rows:
+        params=[{'in':'path','name':key,'required':True,'schema':ID} for key in __import__('re').findall(r'\{([^}]+)\}',path)]
+        if operation in paged:
+            cursor={'type':'string','pattern':'^[1-9][0-9]{0,9}$','maxLength':10} if operation=='getSellerFinanceHistory' else ID
+            params += [{'in':'query','name':'cursor','schema':cursor},{'in':'query','name':'limit','schema':{'type':'integer','minimum':1,'maximum':20,'default':10}}]
+        if operation=='listSellerFinanceRoutes':params.append({'in':'query','name':'order_id','required':True,'schema':ID})
+        if method=='post':params.append({'in':'header','name':'Idempotency-Key','required':True,'schema':{'type':'string','minLength':8,'maxLength':128}})
+        item={'operationId':operation,'summary':operation,'tags':['OriginalSellerFinance'],'parameters':params,'security':[{'BrowserCookie':[]},{'BearerAuth':[]}],
+            'x-required-scopes':[scope],'x-source-status':'SOURCE_ONLY_UNCOMPILED_UNEXECUTED',
+            'description':'Original C2C seller finance with current roles, independent source snapshots, bounded dispute holds and exact original-query recovery. Direct/no-fee collection is never paid to the seller twice. Royalty adapter source does not enable a new collection/sale capability. No ordinary transfer or bank payout.',
+            'responses':{'200':{'description':'Original financial metadata; request acceptance, actual original credit, refund and bank payout remain distinct','content':{'application/json':{'schema':ref(response)}}},
+                **{str(c):{'$ref':'#/components/responses/'+str(c)} for c in [400,401,403,404,409,429,503]}}}
+        if request:item['requestBody']={'required':True,'content':{'application/json':{'schema':ref(request)}}};item['x-browser-csrf']='Exact Origin and current session-bound CSRF'
         paths.setdefault(path,{})[method]=item
     return api
 

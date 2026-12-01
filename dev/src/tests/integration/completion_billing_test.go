@@ -27,6 +27,7 @@ import (
 )
 
 type completionFixture struct {
+	payment *machinePaymentFixture
 	claimFixture
 	service     *invocation.Completion
 	buyer       identity.Principal
@@ -106,7 +107,7 @@ func completionOriginalBuyer(t *testing.T, originalBuyer *identity.Principal) co
 	}
 	buyer := paid.buyer
 	buyer.Scopes = append(buyer.Scopes, "job:read", "job:decide", "job:cancel", "bill:read")
-	return completionFixture{base, service, buyer, declaration, statement}
+	return completionFixture{claimFixture: base, service: service, buyer: buyer, declaration: declaration, statement: statement, payment: paid}
 }
 func (f completionFixture) register(t *testing.T) invocation.ResultView {
 	t.Helper()

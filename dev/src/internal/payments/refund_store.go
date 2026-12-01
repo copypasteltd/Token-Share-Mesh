@@ -109,6 +109,9 @@ func originalRefundsTx(ctx context.Context, tx pgx.Tx, paid Snapshot) ([]Refund,
 	return result, nil
 }
 func (s *RefundService) reverifyOriginalPaidTx(ctx context.Context, tx pgx.Tx, paid machineRecord, original Registration, originalReceipt string) (Snapshot, string, error) {
+	return s.machine.reverifyOriginalPaidTx(ctx, tx, paid, original, originalReceipt)
+}
+func (s *Machine) reverifyOriginalPaidTx(ctx context.Context, tx pgx.Tx, paid machineRecord, original Registration, originalReceipt string) (Snapshot, string, error) {
 	var id, hash string
 	var encoded []byte
 	var observed time.Time
@@ -127,7 +130,7 @@ AND (($5='' AND r.id=c.last_receipt_id) OR r.id=$5) FOR SHARE OF r`,
 	if outbox.Digest(encoded) != hash {
 		return Snapshot{}, "", ErrProof
 	}
-	raw, e := s.machine.receipts.OpenReceipt(paid.Intent.Scope, encoded)
+	raw, e := s.receipts.OpenReceipt(paid.Intent.Scope, encoded)
 	if e != nil {
 		return Snapshot{}, "", e
 	}

@@ -17,8 +17,8 @@ P11｜开发细则 v1.0｜MOD-15｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | 岗位/人员 | 财务工程；实际负责人/工期未分配 |
 | 计划路径 | dev/src/internal/finance |
 | 协作模块 | [MOD-04](MOD-04-合同订单路由预算.md)、[MOD-05](MOD-05-支付退款适配.md)、[MOD-14](MOD-14-用量计量.md) |
-| 应用服务 | LedgerService、SettlementEligibility、Reconciler |
-| 权威表 | trade_qualifications、ledger_accounts、journal_transactions、journal_entries、settlements、settlement_items、settlement_batches、batch_items、accepted_usage_settlements |
+| 应用服务 | LedgerService、SettlementEligibility、Reconciler、SellerFinanceService、AlipaySellerFinance |
+| 权威表 | trade_qualifications、ledger_accounts、journal_transactions、journal_entries、settlements、settlement_items、settlement_batches、batch_items、accepted_usage_settlements、finance_order_closures、finance_batch_contexts、finance_item_contexts、finance_batch_decisions、finance_observations、finance_actions、finance_refund_mirrors、finance_issues、finance_dispatches |
 | 适用约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-002](../docs/02-表格化需求约束.md#CON-002)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-012](../docs/02-表格化需求约束.md#CON-012)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-015](../docs/02-表格化需求约束.md#CON-015)、[CON-016](../docs/02-表格化需求约束.md#CON-016)、[CON-017](../docs/02-表格化需求约束.md#CON-017)、[CON-018](../docs/02-表格化需求约束.md#CON-018)、[CON-035](../docs/02-表格化需求约束.md#CON-035)、[CON-036](../docs/02-表格化需求约束.md#CON-036)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-039](../docs/02-表格化需求约束.md#CON-039)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-047](../docs/02-表格化需求约束.md#CON-047) |
 | 核心规范 | [13-支付退款账务与渠道结算.md](../../docs/技术开发/13-支付退款账务与渠道结算.md) |
 
@@ -28,10 +28,18 @@ P11｜开发细则 v1.0｜MOD-15｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | --- | --- | --- | --- | --- | --- |
 | INT-001 | approveSettlementBatch | POST /admin/settlement-batches/{batch_id}/approve | [DEV-40](../开发细则总表.md#DEV-40) | finance:review | TX-12 / 必需稳定键 |
 | INT-030 | createSettlementBatch | POST /admin/settlement-batches | [DEV-40](../开发细则总表.md#DEV-40) | finance:prepare | TX-12 / 必需稳定键 |
-| INT-050 | getSettlement | GET /settlements/{settlement_id} | [DEV-40](../开发细则总表.md#DEV-40) | seller:settlement_read | READ_PROJECTION / 见权威契约 |
+| INT-050 | getSettlement | GET /settlements/{settlement_id} | [DEV-40](../开发细则总表.md#DEV-40) | finance:read | READ_PROJECTION / 见权威契约 |
 | INT-051 | getSettlementBatch | GET /admin/settlement-batches/{batch_id} | [DEV-40](../开发细则总表.md#DEV-40) | finance:read | READ_PROJECTION / 见权威契约 |
-| INT-059 | listOwnSettlements | GET /seller/settlements | [DEV-40](../开发细则总表.md#DEV-40) | seller:settlement_read | READ_PROJECTION / 见权威契约 |
+| INT-059 | listOwnSettlements | GET /seller/settlements | [DEV-40](../开发细则总表.md#DEV-40) | finance:read | READ_PROJECTION / 见权威契约 |
 | INT-086 | submitSettlementBatch | POST /admin/settlement-batches/{batch_id}/submit | [DEV-40](../开发细则总表.md#DEV-40) | finance:submit | TX-12 / 必需稳定键 |
+| INT-159 | closeSellerFinanceOrder | POST /orders/{order_id}/finance-close | [DEV-40](../开发细则总表.md#DEV-40) | finance:close | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-160 | getOrderSellerFinance | GET /orders/{order_id}/seller-finance | [DEV-40](../开发细则总表.md#DEV-40) | finance:read | READ_PROJECTION / 见权威契约 |
+| INT-161 | listSettlementBatchQueue | GET /admin/settlement-batches | [DEV-40](../开发细则总表.md#DEV-40) | finance:read | READ_PROJECTION / 见权威契约 |
+| INT-162 | listSellerFinanceRoutes | GET /admin/settlement-routes | [DEV-40](../开发细则总表.md#DEV-40) | finance:prepare | READ_PROJECTION / 见权威契约 |
+| INT-163 | querySettlementBatch | POST /admin/settlement-batches/{batch_id}/query | [DEV-40](../开发细则总表.md#DEV-40) | finance:query | TX-12 / 必需稳定键 |
+| INT-164 | getSellerFinanceHistory | GET /settlement-batches/{batch_id}/history | [DEV-40](../开发细则总表.md#DEV-40) | finance:read | READ_PROJECTION / 见权威契约 |
+| INT-165 | getSellerFinanceItems | GET /settlement-batches/{batch_id}/items | [DEV-40](../开发细则总表.md#DEV-40) | finance:read | READ_PROJECTION / 见权威契约 |
+| INT-166 | getSellerFinanceIssues | GET /settlement-batches/{batch_id}/issues | [DEV-40](../开发细则总表.md#DEV-40) | finance:read | READ_PROJECTION / 见权威契约 |
 
 [完整控制面、数据表与需求追踪](../docs/04-接口数据与需求追踪.md)；请求/响应 Schema 和响应码沿用既有 OpenAPI。
 
@@ -109,7 +117,7 @@ NB-R1需求增量：NB-R015、NB-R024、NB-R033、NB-R035、NB-R041；[正反向
 | 实施目标 | 按实际seller渠道绑定实现到账/成交资格/争议hold、渠道结算能力及原号查询；直收路径只记录到账不重复平台出款。 |
 | 原完成证据 | 个人收款/平台费资格有正式证据；同源不双出款，UNKNOWN先查；模拟金额不算正式销量。 |
 | 门槛 | POC-06、E01、E02 |
-| 控制操作 | listOwnSettlements、getSettlement、createSettlementBatch、getSettlementBatch、approveSettlementBatch、submitSettlementBatch |
+| 控制操作 | listOwnSettlements、getSettlement、createSettlementBatch、listSettlementBatchQueue、getSettlementBatch、approveSettlementBatch、submitSettlementBatch、closeSellerFinanceOrder、getOrderSellerFinance、listSellerFinanceRoutes、querySettlementBatch、getSellerFinanceHistory、getSellerFinanceItems、getSellerFinanceIssues |
 | 需求约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-002](../docs/02-表格化需求约束.md#CON-002)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-012](../docs/02-表格化需求约束.md#CON-012)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-015](../docs/02-表格化需求约束.md#CON-015)、[CON-016](../docs/02-表格化需求约束.md#CON-016)、[CON-017](../docs/02-表格化需求约束.md#CON-017)、[CON-018](../docs/02-表格化需求约束.md#CON-018)、[CON-035](../docs/02-表格化需求约束.md#CON-035)、[CON-036](../docs/02-表格化需求约束.md#CON-036)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-039](../docs/02-表格化需求约束.md#CON-039)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-047](../docs/02-表格化需求约束.md#CON-047) |
 | 统一交付 | 适用 CHK-01—08；不适用项注明理由；证据规则见 DOC-06 |
 

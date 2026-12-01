@@ -60,6 +60,7 @@ type Config struct {
 	Rentals                          *rental.Service
 	Payments                         *payments.Machine
 	Refunds                          *payments.RefundService
+	SellerFinance                    *payments.SellerFinanceService
 	EndpointDirectory                *endpointregistry.Service
 	BlindTransfer                    *blindtransfer.Service
 	BlindExecution                   *blindtransfer.Execution
@@ -80,6 +81,9 @@ type actor struct {
 }
 
 func New(c Config) (*Server, error) {
+	if c.SellerFinance != nil && (!c.SellerFinance.UsesMachine(c.Payments) || !c.SellerFinance.UsesDB(c.Sessions.DB) || !c.SellerFinance.UsesDB(c.Trade.DB)) {
+		return nil, fault.New(fault.Unavailable, "Seller finance requires the original payment and identity store")
+	}
 	if c.Disputes != nil && (!c.Disputes.UsesDB(c.Sessions.DB) || !c.Disputes.UsesDB(c.Trade.DB)) {
 		return nil, fault.New(fault.Unavailable, "Disputes and original identity/trade must share one store")
 	}

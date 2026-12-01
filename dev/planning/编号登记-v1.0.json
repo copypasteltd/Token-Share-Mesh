@@ -159,7 +159,15 @@
     "revokeDisputeCopy": "INT-155",
     "getDisputeHistory": "INT-156",
     "recoverDisputeCopy": "INT-157",
-    "abandonDisputeCopy": "INT-158"
+    "abandonDisputeCopy": "INT-158",
+    "closeSellerFinanceOrder": "INT-159",
+    "getOrderSellerFinance": "INT-160",
+    "listSettlementBatchQueue": "INT-161",
+    "listSellerFinanceRoutes": "INT-162",
+    "querySettlementBatch": "INT-163",
+    "getSellerFinanceHistory": "INT-164",
+    "getSellerFinanceItems": "INT-165",
+    "getSellerFinanceIssues": "INT-166"
   },
   "tables": {
     "acceptances": "DATA-001",
@@ -272,6 +280,15 @@
     "dispute_refund_recommendations": "DATA-108",
     "refund_application_dispute_links": "DATA-109",
     "dispute_actions": "DATA-110",
-    "dispute_copy_abandonments": "DATA-111"
+    "dispute_copy_abandonments": "DATA-111",
+    "finance_order_closures": "DATA-112",
+    "finance_batch_contexts": "DATA-113",
+    "finance_item_contexts": "DATA-114",
+    "finance_batch_decisions": "DATA-115",
+    "finance_observations": "DATA-116",
+    "finance_actions": "DATA-117",
+    "finance_refund_mirrors": "DATA-118",
+    "finance_issues": "DATA-119",
+    "finance_dispatches": "DATA-120"
   }
 }

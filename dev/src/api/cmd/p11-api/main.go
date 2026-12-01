@@ -212,9 +212,11 @@ func run() error {
 	}
 	var paymentService *payments.Machine
 	var refundService *payments.RefundService
+	var sellerFinance *payments.SellerFinanceService
 	if paymentHost != nil {
 		paymentService = paymentHost.Machine()
 		refundService = paymentHost.Refunds()
+		sellerFinance = paymentHost.SellerFinance()
 		// Wait for actual callers before dropping keys or the outer DB.
 		defer func() { _ = paymentHost.Close(context.Background()) }()
 	}
@@ -254,6 +256,7 @@ func run() error {
 		Rentals:           rentals,
 		Payments:          paymentService,
 		Refunds:           refundService,
+		SellerFinance:     sellerFinance,
 		EndpointDirectory: &endpointregistry.Service{DB: db},
 		BlindTransfer:     blindTransfer,
 		BlindExecution:    blindExecution,

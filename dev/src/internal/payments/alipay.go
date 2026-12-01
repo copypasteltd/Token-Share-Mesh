@@ -61,6 +61,9 @@ type Alipay struct {
 	// Immutable after construction. Only NewAlipayRefund sets this on its
 	// privately owned RPC client; public Machine Pay never acquires these APIs.
 	refundOnly bool
+	// Independently owned seller-finance RPC client; never enabled on the
+	// public Machine Pay or refund adapter.
+	financeOnly string
 }
 
 func (a *Alipay) Format(w fmt.State, _ rune) {
@@ -295,6 +298,12 @@ func (a *Alipay) call(ctx context.Context, method string, biz any) (*verifiedRPC
 func (a *Alipay) permitsMethod(method string) bool {
 	if a.refundOnly {
 		return method == refundMethod || method == refundQueryMethod
+	}
+	if a.financeOnly == SellerDirectReceipt {
+		return method == sellerReceiptMethod
+	}
+	if a.financeOnly == SellerOriginalRoyalty {
+		return method == sellerReceiptMethod || method == sellerRoyaltyMethod || method == sellerRoyaltyQueryMethod
 	}
 	return method == precreateMethod || method == verifyMethod
 }

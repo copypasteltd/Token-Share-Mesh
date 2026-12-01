@@ -254,6 +254,16 @@
     "compiled_or_executed": false,
     "full_scope_complete": false
   },
+  "original_seller_finance_source": {
+    "status": "SOURCE_ONLY_UNVERIFIED",
+    "annex": "docs/技术开发/附录-原卖家收益与渠道核对源码.md",
+    "source_contract": "docs/技术开发/contracts/original-seller-finance-source-v1.json",
+    "closure_qualified_snapshot_direct_receipt_conditional_royalty_review_recovery_http_ui_source_wired": true,
+    "new_royalty_sale_enabled": false,
+    "migration_applied": false,
+    "compiled_or_executed": false,
+    "full_scope_complete": false
+  },
   "unproven_capabilities": [
     "PERSONAL_COMPUTE_SELLER_ADMISSION",
     "C2C_COMMISSION_SPLIT",

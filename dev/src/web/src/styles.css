@@ -130,3 +130,5 @@ p { margin: 12px 0; } small, .muted { color: #3A3A3A; font-size: 13px; line-heig
 .review-textarea { box-sizing: border-box; display: block; width: 100%; min-height: 112px; padding: 12px; border: 3px solid var(--ink, #171717); background: var(--paper, #fff); color: inherit; font: inherit; resize: vertical; }
 
 .dispute-detail,.dispute-copies{border-top:3px solid var(--ink,#181818);margin-top:20px;padding-top:16px}.dispute-private{border:3px solid #181818;padding:16px;background:#fff5bf}.dispute-image{display:block;max-width:100%;height:auto;max-height:640px;object-fit:contain}.dispute-private pre,.preserve-lines{white-space:pre-wrap;overflow-wrap:anywhere}.dispute-detail textarea{min-height:110px;max-width:100%}.dispute-detail fieldset{border:2px solid #181818}
+
+.finance-detail{border-top:3px solid #191919;padding-top:16px;margin-top:20px}.finance-actions{display:flex;gap:10px;flex-wrap:wrap}

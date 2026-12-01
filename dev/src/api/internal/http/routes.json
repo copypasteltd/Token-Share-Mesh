@@ -1,7 +1,7 @@
 {
   "version": "P11_CONTROL_HTTP_R026",
   "base_path": "/v1/p11",
-  "scope": "123 original control/content/E2E/reputation/dispute source HTTP registrations. Explicit selected copies and support recommendations confer no financial authority. SOURCE_ONLY.",
+  "scope": "137 original control/content/E2E/reputation/dispute/seller-finance source HTTP registrations. Direct receipt is not a second seller payout or bank transfer. SOURCE_ONLY.",
   "operations": [
     {
       "operation_id": "createPaymentIntent",
@@ -862,6 +862,104 @@
       "method": "POST",
       "path": "/disputes/{dispute_id}/copy-abandonments",
       "handler": "abandonDisputeCopy",
+      "anonymous": false
+    },
+    {
+      "operation_id": "listOwnSettlements",
+      "method": "GET",
+      "path": "/seller/settlements",
+      "handler": "listOwnSettlements",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getSettlement",
+      "method": "GET",
+      "path": "/settlements/{settlement_id}",
+      "handler": "getSettlement",
+      "anonymous": false
+    },
+    {
+      "operation_id": "createSettlementBatch",
+      "method": "POST",
+      "path": "/admin/settlement-batches",
+      "handler": "createSettlementBatch",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getSettlementBatch",
+      "method": "GET",
+      "path": "/admin/settlement-batches/{batch_id}",
+      "handler": "getSettlementBatch",
+      "anonymous": false
+    },
+    {
+      "operation_id": "approveSettlementBatch",
+      "method": "POST",
+      "path": "/admin/settlement-batches/{batch_id}/approve",
+      "handler": "approveSettlementBatch",
+      "anonymous": false
+    },
+    {
+      "operation_id": "submitSettlementBatch",
+      "method": "POST",
+      "path": "/admin/settlement-batches/{batch_id}/submit",
+      "handler": "submitSettlementBatch",
+      "anonymous": false
+    },
+    {
+      "operation_id": "closeSellerFinanceOrder",
+      "method": "POST",
+      "path": "/orders/{order_id}/finance-close",
+      "handler": "closeSellerFinanceOrder",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getOrderSellerFinance",
+      "method": "GET",
+      "path": "/orders/{order_id}/seller-finance",
+      "handler": "getOrderSellerFinance",
+      "anonymous": false
+    },
+    {
+      "operation_id": "listSettlementBatchQueue",
+      "method": "GET",
+      "path": "/admin/settlement-batches",
+      "handler": "listSettlementBatchQueue",
+      "anonymous": false
+    },
+    {
+      "operation_id": "listSellerFinanceRoutes",
+      "method": "GET",
+      "path": "/admin/settlement-routes",
+      "handler": "listSellerFinanceRoutes",
+      "anonymous": false
+    },
+    {
+      "operation_id": "querySettlementBatch",
+      "method": "POST",
+      "path": "/admin/settlement-batches/{batch_id}/query",
+      "handler": "querySettlementBatch",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getSellerFinanceHistory",
+      "method": "GET",
+      "path": "/settlement-batches/{batch_id}/history",
+      "handler": "getSellerFinanceHistory",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getSellerFinanceItems",
+      "method": "GET",
+      "path": "/settlement-batches/{batch_id}/items",
+      "handler": "getSellerFinanceItems",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getSellerFinanceIssues",
+      "method": "GET",
+      "path": "/settlement-batches/{batch_id}/issues",
+      "handler": "getSellerFinanceIssues",
       "anonymous": false
     }
   ]

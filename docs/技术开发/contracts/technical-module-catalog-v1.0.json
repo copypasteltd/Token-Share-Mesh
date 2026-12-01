@@ -437,12 +437,23 @@
         "settlement_items",
         "settlement_batches",
         "batch_items",
-        "accepted_usage_settlements"
+        "accepted_usage_settlements",
+        "finance_order_closures",
+        "finance_batch_contexts",
+        "finance_item_contexts",
+        "finance_batch_decisions",
+        "finance_observations",
+        "finance_actions",
+        "finance_refund_mirrors",
+        "finance_issues",
+        "finance_dispatches"
       ],
       "application_services": [
         "LedgerService",
         "SettlementEligibility",
-        "Reconciler"
+        "Reconciler",
+        "SellerFinanceService",
+        "AlipaySellerFinance"
       ],
       "dependencies": [
         "MOD-04",

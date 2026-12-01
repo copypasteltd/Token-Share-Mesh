@@ -29,12 +29,18 @@ type registrationFile struct {
 	TokenFile   string              `json:"app_auth_token_file,omitempty"`
 }
 type hostFile struct {
-	Profile       string                   `json:"profile_id"`
-	Environment   string                   `json:"environment"`
-	ProofKeys     string                   `json:"proof_keyring_file"`
-	ReceiptKeys   string                   `json:"receipt_keyring_file"`
-	Registrations []registrationFile       `json:"registrations"`
-	Refunds       []refundRegistrationFile `json:"original_refund_routes,omitempty"`
+	Profile       string                          `json:"profile_id"`
+	Environment   string                          `json:"environment"`
+	ProofKeys     string                          `json:"proof_keyring_file"`
+	ReceiptKeys   string                          `json:"receipt_keyring_file"`
+	Registrations []registrationFile              `json:"registrations"`
+	Refunds       []refundRegistrationFile        `json:"original_refund_routes,omitempty"`
+	SellerFinance []sellerFinanceRegistrationFile `json:"original_seller_finance_routes,omitempty"`
+}
+type sellerFinanceRegistrationFile struct {
+	Ref                string                      `json:"finance_route_ref"`
+	OriginalCapability string                      `json:"original_capability_ref"`
+	Route              payments.SellerFinanceRoute `json:"route"`
 }
 type refundRegistrationFile struct {
 	Ref                string               `json:"refund_route_ref"`
@@ -157,6 +163,15 @@ func readRefundChannel(root *os.Root, spec registrationFile, route payments.Refu
 	e := readChannelWith(root, spec, func(c payments.AlipayConfig) error {
 		var e error
 		result, e = payments.NewAlipayRefund(payments.AlipayRefundConfig{Channel: c, Route: route})
+		return e
+	})
+	return result, e
+}
+func readSellerFinanceChannel(root *os.Root, spec registrationFile, route payments.SellerFinanceRoute) (*payments.AlipaySellerFinance, error) {
+	var result *payments.AlipaySellerFinance
+	e := readChannelWith(root, spec, func(c payments.AlipayConfig) error {
+		var e error
+		result, e = payments.NewAlipaySellerFinance(payments.AlipaySellerFinanceConfig{Channel: c, Route: route})
 		return e
 	})
 	return result, e
