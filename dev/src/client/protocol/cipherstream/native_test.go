@@ -184,7 +184,7 @@ func TestCipherNativeBlindScanDoesNotProveEncryptedEND(t *testing.T) {
 	prefix := raw[:last]
 	m.CipherBytes = decimalBytes(int64(len(prefix)))
 	m.CipherHash = Hash(prefix)
-	msg, _ := signedBytes("MANIFEST_SIGNATURE", m.unsigned(), 8192)
+	msg, _ := signedBytes("MANIFEST_SIGNATURE", m.Unsigned(), 8192)
 	m.Signature = base64.RawURLEncoding.EncodeToString(ed25519.Sign(f.signer, msg))
 	if _, e := InspectOpaque(bytes.NewReader(prefix), f.expected, m, f.now); e != nil {
 		t.Fatal("valid signed opaque prefix should remain only structural evidence", e)

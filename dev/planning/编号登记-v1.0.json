@@ -122,7 +122,16 @@
     "getOwnEndpointBundle": "INT-118",
     "rotateEndpointBundle": "INT-119",
     "revokeEndpointBundle": "INT-120",
-    "getOrderEndpointBundle": "INT-121"
+    "getOrderEndpointBundle": "INT-121",
+    "prepareOriginalBlindCall": "INT-122",
+    "getOriginalBlindCall": "INT-123",
+    "authorizeOriginalBlindObject": "INT-124",
+    "getOriginalBlindObject": "INT-125",
+    "beginOriginalBlindObject": "INT-126",
+    "putOriginalBlindChunk": "INT-127",
+    "getOriginalBlindChunk": "INT-128",
+    "sealOriginalBlindObject": "INT-129",
+    "revokeOriginalBlindCall": "INT-130"
   },
   "tables": {
     "acceptances": "DATA-001",
@@ -210,6 +219,9 @@
     "native_result_content_chunks": "DATA-083",
     "native_result_read_grants": "DATA-084",
     "endpoint_public_bundles": "DATA-085",
-    "endpoint_public_key_claims": "DATA-086"
+    "endpoint_public_key_claims": "DATA-086",
+    "blind_calls": "DATA-087",
+    "blind_objects": "DATA-088",
+    "blind_chunks": "DATA-089"
   }
 }

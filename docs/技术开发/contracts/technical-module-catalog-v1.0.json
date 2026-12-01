@@ -282,7 +282,10 @@
         "encryption_intents",
         "envelopes",
         "endpoint_public_bundles",
-        "endpoint_public_key_claims"
+        "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks"
       ],
       "application_services": [
         "TrustStore",

@@ -11220,6 +11220,848 @@
           }
         }
       }
+    },
+    "/orders/{order_id}/blind-calls": {
+      "post": {
+        "operationId": "prepareOriginalBlindCall",
+        "tags": [
+          "OriginalBlindTransfer"
+        ],
+        "summary": "prepareOriginalBlindCall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BT源码未编译运行/023未迁移。当前原C2C资金/角色/公钥版本/设备/预算每次重查；不接SDK API key。READY只证明原签名密文结构，未证明AEAD/END/执行/可信usage。OUTPUT等待独立E2E租约；不允许明文T1替代。",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-cipher-chunk-bytes": 32768,
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          },
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "原调用/原密文的当前状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginalBlindCall"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OriginalBlindPrepare"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie requests"
+      }
+    },
+    "/blind-calls/{call_id}": {
+      "get": {
+        "operationId": "getOriginalBlindCall",
+        "tags": [
+          "OriginalBlindTransfer"
+        ],
+        "summary": "getOriginalBlindCall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BT源码未编译运行/023未迁移。当前原C2C资金/角色/公钥版本/设备/预算每次重查；不接SDK API key。READY只证明原签名密文结构，未证明AEAD/END/执行/可信usage。OUTPUT等待独立E2E租约；不允许明文T1替代。",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-cipher-chunk-bytes": 32768,
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          },
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "原调用/原密文的当前状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginalBlindCall"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/blind-calls/{call_id}/objects": {
+      "post": {
+        "operationId": "authorizeOriginalBlindObject",
+        "tags": [
+          "OriginalBlindTransfer"
+        ],
+        "summary": "authorizeOriginalBlindObject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BT源码未编译运行/023未迁移。当前原C2C资金/角色/公钥版本/设备/预算每次重查；不接SDK API key。READY只证明原签名密文结构，未证明AEAD/END/执行/可信usage。OUTPUT等待独立E2E租约；不允许明文T1替代。",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-cipher-chunk-bytes": 32768,
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          },
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "原调用/原密文的当前状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginalBlindObject"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OriginalBlindObjectRequest"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie requests"
+      }
+    },
+    "/blind-calls/{call_id}/objects/{object_id}": {
+      "get": {
+        "operationId": "getOriginalBlindObject",
+        "tags": [
+          "OriginalBlindTransfer"
+        ],
+        "summary": "getOriginalBlindObject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "object_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BT源码未编译运行/023未迁移。当前原C2C资金/角色/公钥版本/设备/预算每次重查；不接SDK API key。READY只证明原签名密文结构，未证明AEAD/END/执行/可信usage。OUTPUT等待独立E2E租约；不允许明文T1替代。",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-cipher-chunk-bytes": 32768,
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          },
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "原调用/原密文的当前状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginalBlindObject"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/blind-calls/{call_id}/objects/{object_id}/begin": {
+      "post": {
+        "operationId": "beginOriginalBlindObject",
+        "tags": [
+          "OriginalBlindTransfer"
+        ],
+        "summary": "beginOriginalBlindObject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "object_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BT源码未编译运行/023未迁移。当前原C2C资金/角色/公钥版本/设备/预算每次重查；不接SDK API key。READY只证明原签名密文结构，未证明AEAD/END/执行/可信usage。OUTPUT等待独立E2E租约；不允许明文T1替代。",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-cipher-chunk-bytes": 32768,
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          },
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "原调用/原密文的当前状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginalBlindObject"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OriginalBlindBegin"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie requests"
+      }
+    },
+    "/blind-calls/{call_id}/objects/{object_id}/chunks/{cipher_chunk_index}": {
+      "post": {
+        "operationId": "putOriginalBlindChunk",
+        "tags": [
+          "OriginalBlindTransfer"
+        ],
+        "summary": "putOriginalBlindChunk",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "object_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "cipher_chunk_index",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,3})$",
+              "x-maximum-value": 2111
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BT源码未编译运行/023未迁移。当前原C2C资金/角色/公钥版本/设备/预算每次重查；不接SDK API key。READY只证明原签名密文结构，未证明AEAD/END/执行/可信usage。OUTPUT等待独立E2E租约；不允许明文T1替代。",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-cipher-chunk-bytes": 32768,
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          },
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "原调用/原密文的当前状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginalBlindObject"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OriginalBlindChunk"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie requests"
+      },
+      "get": {
+        "operationId": "getOriginalBlindChunk",
+        "tags": [
+          "OriginalBlindTransfer"
+        ],
+        "summary": "getOriginalBlindChunk",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "object_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "cipher_chunk_index",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,3})$",
+              "x-maximum-value": 2111
+            }
+          }
+        ],
+        "description": "BT源码未编译运行/023未迁移。当前原C2C资金/角色/公钥版本/设备/预算每次重查；不接SDK API key。READY只证明原签名密文结构，未证明AEAD/END/执行/可信usage。OUTPUT等待独立E2E租约；不允许明文T1替代。",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-cipher-chunk-bytes": 32768,
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          },
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "原调用/原密文的当前状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginalBlindChunk"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/blind-calls/{call_id}/objects/{object_id}/seal": {
+      "post": {
+        "operationId": "sealOriginalBlindObject",
+        "tags": [
+          "OriginalBlindTransfer"
+        ],
+        "summary": "sealOriginalBlindObject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "object_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BT源码未编译运行/023未迁移。当前原C2C资金/角色/公钥版本/设备/预算每次重查；不接SDK API key。READY只证明原签名密文结构，未证明AEAD/END/执行/可信usage。OUTPUT等待独立E2E租约；不允许明文T1替代。",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-cipher-chunk-bytes": 32768,
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          },
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "原调用/原密文的当前状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginalBlindObject"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OriginalBlindSeal"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie requests"
+      }
+    },
+    "/blind-calls/{call_id}/revoke": {
+      "post": {
+        "operationId": "revokeOriginalBlindCall",
+        "tags": [
+          "OriginalBlindTransfer"
+        ],
+        "summary": "revokeOriginalBlindCall",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BT源码未编译运行/023未迁移。当前原C2C资金/角色/公钥版本/设备/预算每次重查；不接SDK API key。READY只证明原签名密文结构，未证明AEAD/END/执行/可信usage。OUTPUT等待独立E2E租约；不允许明文T1替代。",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-cipher-chunk-bytes": 32768,
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          },
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "原调用/原密文的当前状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginalBlindRevocationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OriginalBlindRevocation"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie requests"
+      }
     }
   },
   "components": {
@@ -20355,6 +21197,567 @@
           "next_cursor"
         ],
         "description": "仅本人当前角色的每endpoint最新保留版本，撤销不退回旧版；固定每页2，64KiB回复上界。cursor绑定账户及设备。"
+      },
+      "OriginalBlindContext": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "job_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "attempt_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "seller_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "buyer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "seller_endpoint_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "buyer_endpoint_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "buyer_result_key_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "sender_endpoint_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "sender_signing_key_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "receiver_endpoint_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "receiver_encryption_key_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "local_policy_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "object_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "stream_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "contract_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "buyer_result_key_fingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "receiver_key_fingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "kernel_environment_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "profile_id": {
+            "const": "BINARY_STREAM_1"
+          },
+          "suite_id": {
+            "const": "P11_SODIUM_1_0_22_SEAL_SECRETSTREAM_ED25519_JCS_1"
+          },
+          "canonicalization_id": {
+            "const": "RFC8785_JCS_1"
+          },
+          "service_mode": {
+            "const": "E2E"
+          },
+          "privacy_profile": {
+            "const": "PLATFORM_BLIND"
+          },
+          "api_profile_id": {
+            "type": "string",
+            "enum": [
+              "P11_CHAT_TEXT_NATIVE_1",
+              "P11_RESPONSES_TEXT_NATIVE_1",
+              "P11_MESSAGES_TEXT_NATIVE_1"
+            ]
+          },
+          "fencing_token": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "maxLength": 20
+          },
+          "epoch": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "maxLength": 20
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "original_hard_deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "BUYER_TO_SELLER",
+              "SELLER_TO_BUYER"
+            ]
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "INPUT",
+              "OUTPUT",
+              "CONTROL"
+            ]
+          },
+          "stream_header": {
+            "const": ""
+          },
+          "delivery_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "delivery_revision": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "order_id",
+          "job_id",
+          "attempt_id",
+          "seller_id",
+          "buyer_id",
+          "seller_endpoint_id",
+          "buyer_endpoint_id",
+          "buyer_result_key_id",
+          "sender_endpoint_id",
+          "sender_signing_key_id",
+          "receiver_endpoint_id",
+          "receiver_encryption_key_id",
+          "local_policy_id",
+          "object_id",
+          "stream_id",
+          "contract_hash",
+          "buyer_result_key_fingerprint",
+          "receiver_key_fingerprint",
+          "kernel_environment_digest",
+          "profile_id",
+          "suite_id",
+          "canonicalization_id",
+          "service_mode",
+          "privacy_profile",
+          "api_profile_id",
+          "fencing_token",
+          "epoch",
+          "deadline",
+          "original_hard_deadline",
+          "direction",
+          "purpose",
+          "stream_header"
+        ],
+        "description": "平台授予的无stream_header模板，客户端加密后带真实header的Context必须逐字段匹配；不是执行授权。"
+      },
+      "OriginalBlindManifest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_CIPHER_MANIFEST_1"
+          },
+          "context_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "header_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "cipher_bytes": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "maxLength": 20
+          },
+          "cipher_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "signer_key_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "signature_profile_id": {
+            "const": "ED25519_JCS_1"
+          },
+          "signature": {
+            "type": "string",
+            "minLength": 86,
+            "maxLength": 86
+          }
+        },
+        "required": [
+          "profile_id",
+          "context_hash",
+          "header_hash",
+          "cipher_bytes",
+          "cipher_sha256",
+          "signer_key_id",
+          "expires_at",
+          "signature_profile_id",
+          "signature"
+        ]
+      },
+      "OriginalBlindPrepare": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "original_client_call_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "buyer_recipient_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "buyer_bundle_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "seller_recipient_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "seller_bundle_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "local_policy_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "original_client_call_id",
+          "buyer_recipient_id",
+          "buyer_bundle_hash",
+          "seller_recipient_id",
+          "seller_bundle_hash",
+          "local_policy_id"
+        ],
+        "description": "无内容原调用意图；local_policy_id只绑定买家声明，执行端必须独立检查当前本地政策。"
+      },
+      "OriginalBlindObjectRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "OUTPUT",
+              "CONTROL"
+            ]
+          },
+          "delivery_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "purpose"
+        ]
+      },
+      "OriginalBlindLimits": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data_limit_bytes": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "maxLength": 20
+          },
+          "wire_limit_bytes": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "maxLength": 20
+          },
+          "record_limit": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "data_limit_bytes",
+          "wire_limit_bytes",
+          "record_limit"
+        ]
+      },
+      "OriginalBlindObject": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_ORIGINAL_BLIND_TRANSFER_1"
+          },
+          "call_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "GRANTED",
+              "UPLOADING",
+              "READY",
+              "REVOKED",
+              "EXPIRED"
+            ]
+          },
+          "original_context": {
+            "$ref": "#/components/schemas/OriginalBlindContext"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/OriginalBlindLimits"
+          },
+          "original_public_model": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "original_buyer_bundle": {
+            "$ref": "#/components/schemas/EndpointPublicBundle"
+          },
+          "original_seller_bundle": {
+            "$ref": "#/components/schemas/EndpointPublicBundle"
+          },
+          "original_manifest": {
+            "$ref": "#/components/schemas/OriginalBlindManifest"
+          },
+          "original_manifest_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "next_missing_chunk": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "maxLength": 20
+          },
+          "total_chunks": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "maxLength": 20
+          },
+          "independent_trust_required": {
+            "const": true
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "profile_id",
+          "call_id",
+          "state",
+          "original_context",
+          "limits",
+          "original_public_model",
+          "original_buyer_bundle",
+          "original_seller_bundle",
+          "next_missing_chunk",
+          "total_chunks",
+          "independent_trust_required",
+          "replayed"
+        ]
+      },
+      "OriginalBlindCall": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_BLIND_CALL_1"
+          },
+          "call_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "REVOKED",
+              "EXPIRED"
+            ]
+          },
+          "input": {
+            "$ref": "#/components/schemas/OriginalBlindObject"
+          },
+          "reservation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "reserved_fen": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "maxLength": 20
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "profile_id",
+          "call_id",
+          "state",
+          "input",
+          "reservation_id",
+          "reserved_fen",
+          "replayed"
+        ]
+      },
+      "OriginalBlindBegin": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "original_manifest": {
+            "$ref": "#/components/schemas/OriginalBlindManifest"
+          }
+        },
+        "required": [
+          "original_manifest"
+        ]
+      },
+      "OriginalBlindChunk": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "chunk_index": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "maxLength": 20
+          },
+          "cipher_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "ciphertext": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 43691,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        },
+        "required": [
+          "chunk_index",
+          "cipher_sha256",
+          "ciphertext"
+        ],
+        "description": "仅原密文：规范无padding base64url、最多32768字节、索引0—2111、原摘要和实际保留字节必须相同。"
+      },
+      "OriginalBlindSeal": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "original_manifest_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "original_manifest_hash"
+        ]
+      },
+      "OriginalBlindRevocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "BUYER_CANCELED",
+              "SELLER_STOPPED",
+              "PERMISSION_REVOKED"
+            ]
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "OriginalBlindRevocationResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "state": {
+            "const": "REVOKED_OR_EXPIRED"
+          },
+          "execution_cleanup_and_budget_resolution": {
+            "const": "SEPARATELY_REQUIRED"
+          }
+        },
+        "required": [
+          "call_id",
+          "state",
+          "execution_cleanup_and_budget_resolution"
+        ]
       }
     },
     "responses": {

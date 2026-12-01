@@ -30,7 +30,7 @@ type Writer struct {
 }
 
 func NewWriter(out io.Writer, c Context, recipient []byte, signer ed25519.PrivateKey, l Limits, now time.Time) (_ *Writer, answer error) {
-	if out == nil || c.StreamHeader != "" || len(signer) != ed25519.PrivateKeySize || len(recipient) != sodium.KeyBytes || Hash(recipient) != c.ReceiverFingerprint || l.validate(c.Purpose) != nil {
+	if out == nil || c.StreamHeader != "" || len(signer) != ed25519.PrivateKeySize || len(recipient) != sodium.KeyBytes || Hash(recipient) != c.ReceiverFingerprint || l.Validate(c.Purpose) != nil {
 		return nil, ErrEnvelope
 	}
 	key := make([]byte, sodium.KeyBytes)
@@ -63,7 +63,7 @@ func NewWriter(out io.Writer, c Context, recipient []byte, signer ed25519.Privat
 		return nil, e
 	}
 	h := Header{Context: c, Sealed: base64.RawURLEncoding.EncodeToString(sealed), SealedHash: Hash(sealed), SignatureProfile: SignatureProfile}
-	msg, e := signedBytes("HEADER_SIGNATURE", h.unsigned(), MaximumHeaderBytes)
+	msg, e := signedBytes("HEADER_SIGNATURE", h.Unsigned(), MaximumHeaderBytes)
 	if e != nil {
 		return nil, e
 	}
@@ -72,7 +72,7 @@ func NewWriter(out io.Writer, c Context, recipient []byte, signer ed25519.Privat
 	if e != nil {
 		return nil, ErrEnvelope
 	}
-	unsigned, e := canonicaljson.Encode(h.unsigned(), MaximumHeaderBytes)
+	unsigned, e := canonicaljson.Encode(h.Unsigned(), MaximumHeaderBytes)
 	if e != nil {
 		return nil, ErrEnvelope
 	}

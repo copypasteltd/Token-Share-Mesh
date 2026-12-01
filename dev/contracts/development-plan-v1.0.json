@@ -744,7 +744,10 @@
         "encryption_intents",
         "envelopes",
         "endpoint_public_bundles",
-        "endpoint_public_key_claims"
+        "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks"
       ],
       "application_services": [
         "TrustStore",
@@ -5621,7 +5624,12 @@
         "CON-046"
       ],
       "operation_ids": [
-        "registerEnvelope"
+        "registerEnvelope",
+        "prepareOriginalBlindCall",
+        "getOriginalBlindCall",
+        "beginOriginalBlindObject",
+        "putOriginalBlindChunk",
+        "sealOriginalBlindObject"
       ],
       "conditional_branch": false,
       "milestone_id": "MS-05"
@@ -5739,7 +5747,11 @@
         "CON-046"
       ],
       "operation_ids": [
-        "createCipherChannel"
+        "createCipherChannel",
+        "authorizeOriginalBlindObject",
+        "getOriginalBlindObject",
+        "getOriginalBlindChunk",
+        "revokeOriginalBlindCall"
       ],
       "conditional_branch": false,
       "milestone_id": "MS-05"
@@ -16973,6 +16985,693 @@
         "evidence_authority": "dev/progress/implementation-status.json"
       },
       "id": "INT-121"
+    },
+    {
+      "operation_id": "prepareOriginalBlindCall",
+      "method": "POST",
+      "path": "/orders/{order_id}/blind-calls",
+      "summary": "prepareOriginalBlindCall",
+      "module_id": "MOD-10",
+      "task_id": "DEV-30",
+      "planned_handler": "dev/src/api/internal/http/mod_10/prepareOriginalBlindCall.go",
+      "required_scopes": [
+        "cipher:transfer"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        },
+        {
+          "DeviceProof": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/OriginalBlindPrepare"
+      },
+      "response_codes": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F33",
+        "P11-F34",
+        "P11-F35",
+        "P11-F72",
+        "P11-F73",
+        "P11-F80"
+      ],
+      "acceptance_ids": [
+        "P11-T33",
+        "P11-T34",
+        "P11-T35",
+        "P11-T72",
+        "P11-T73",
+        "P11-T80"
+      ],
+      "source_documents": [
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-低开销隐私执行完整方案.md"
+      ],
+      "canonical_operation_sha256": "8459044761882d7fe081f59cdae645b9e81761ca44edc41b26b965f62781b90d",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "prepareOriginalBlindCall",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-122"
+    },
+    {
+      "operation_id": "getOriginalBlindCall",
+      "method": "GET",
+      "path": "/blind-calls/{call_id}",
+      "summary": "getOriginalBlindCall",
+      "module_id": "MOD-10",
+      "task_id": "DEV-30",
+      "planned_handler": "dev/src/api/internal/http/mod_10/getOriginalBlindCall.go",
+      "required_scopes": [
+        "cipher:transfer"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        },
+        {
+          "DeviceProof": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F33",
+        "P11-F34",
+        "P11-F35",
+        "P11-F72",
+        "P11-F73",
+        "P11-F80"
+      ],
+      "acceptance_ids": [
+        "P11-T33",
+        "P11-T34",
+        "P11-T35",
+        "P11-T72",
+        "P11-T73",
+        "P11-T80"
+      ],
+      "source_documents": [
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-低开销隐私执行完整方案.md"
+      ],
+      "canonical_operation_sha256": "a10ccfa2b1f63afe1f699d0e5c45bdfea5a57b27b5dffcfcd1c24121ebe3fa51",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getOriginalBlindCall",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-123"
+    },
+    {
+      "operation_id": "authorizeOriginalBlindObject",
+      "method": "POST",
+      "path": "/blind-calls/{call_id}/objects",
+      "summary": "authorizeOriginalBlindObject",
+      "module_id": "MOD-11",
+      "task_id": "DEV-31",
+      "planned_handler": "dev/src/api/internal/http/mod_11/authorizeOriginalBlindObject.go",
+      "required_scopes": [
+        "cipher:transfer"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        },
+        {
+          "DeviceProof": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/OriginalBlindObjectRequest"
+      },
+      "response_codes": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F34",
+        "P11-F35",
+        "P11-F39",
+        "P11-F40",
+        "P11-F74",
+        "P11-F76"
+      ],
+      "acceptance_ids": [
+        "P11-T34",
+        "P11-T35",
+        "P11-T39",
+        "P11-T40",
+        "P11-T74",
+        "P11-T76"
+      ],
+      "source_documents": [
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-低开销隐私执行完整方案.md"
+      ],
+      "canonical_operation_sha256": "86220f8ca79680c8c3dc3e980a33922c4a670e4a6ef496949911c475c897fef0",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "authorizeOriginalBlindObject",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-124"
+    },
+    {
+      "operation_id": "getOriginalBlindObject",
+      "method": "GET",
+      "path": "/blind-calls/{call_id}/objects/{object_id}",
+      "summary": "getOriginalBlindObject",
+      "module_id": "MOD-11",
+      "task_id": "DEV-31",
+      "planned_handler": "dev/src/api/internal/http/mod_11/getOriginalBlindObject.go",
+      "required_scopes": [
+        "cipher:transfer"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        },
+        {
+          "DeviceProof": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F34",
+        "P11-F35",
+        "P11-F39",
+        "P11-F40",
+        "P11-F74",
+        "P11-F76"
+      ],
+      "acceptance_ids": [
+        "P11-T34",
+        "P11-T35",
+        "P11-T39",
+        "P11-T40",
+        "P11-T74",
+        "P11-T76"
+      ],
+      "source_documents": [
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-低开销隐私执行完整方案.md"
+      ],
+      "canonical_operation_sha256": "9682092d069a2e850b5ae58d21ed04bb5d7f2cbc59da5090e55b01acb4556f96",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getOriginalBlindObject",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-125"
+    },
+    {
+      "operation_id": "beginOriginalBlindObject",
+      "method": "POST",
+      "path": "/blind-calls/{call_id}/objects/{object_id}/begin",
+      "summary": "beginOriginalBlindObject",
+      "module_id": "MOD-10",
+      "task_id": "DEV-30",
+      "planned_handler": "dev/src/api/internal/http/mod_10/beginOriginalBlindObject.go",
+      "required_scopes": [
+        "cipher:transfer"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        },
+        {
+          "DeviceProof": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/OriginalBlindBegin"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F33",
+        "P11-F34",
+        "P11-F35",
+        "P11-F72",
+        "P11-F73",
+        "P11-F80"
+      ],
+      "acceptance_ids": [
+        "P11-T33",
+        "P11-T34",
+        "P11-T35",
+        "P11-T72",
+        "P11-T73",
+        "P11-T80"
+      ],
+      "source_documents": [
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-低开销隐私执行完整方案.md"
+      ],
+      "canonical_operation_sha256": "f44a45bc488e2f0c9b63fd60e2e29971c7b86aa1c70f648f7dd8dcf2a452d995",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "beginOriginalBlindObject",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-126"
+    },
+    {
+      "operation_id": "putOriginalBlindChunk",
+      "method": "POST",
+      "path": "/blind-calls/{call_id}/objects/{object_id}/chunks/{cipher_chunk_index}",
+      "summary": "putOriginalBlindChunk",
+      "module_id": "MOD-10",
+      "task_id": "DEV-30",
+      "planned_handler": "dev/src/api/internal/http/mod_10/putOriginalBlindChunk.go",
+      "required_scopes": [
+        "cipher:transfer"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        },
+        {
+          "DeviceProof": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/OriginalBlindChunk"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F33",
+        "P11-F34",
+        "P11-F35",
+        "P11-F72",
+        "P11-F73",
+        "P11-F80"
+      ],
+      "acceptance_ids": [
+        "P11-T33",
+        "P11-T34",
+        "P11-T35",
+        "P11-T72",
+        "P11-T73",
+        "P11-T80"
+      ],
+      "source_documents": [
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-低开销隐私执行完整方案.md"
+      ],
+      "canonical_operation_sha256": "61b5f3c1136f9b6a7f9f9913a05081abe689c8f2c94ba6e1d8cbc5df18e5bfd7",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "putOriginalBlindChunk",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-127"
+    },
+    {
+      "operation_id": "getOriginalBlindChunk",
+      "method": "GET",
+      "path": "/blind-calls/{call_id}/objects/{object_id}/chunks/{cipher_chunk_index}",
+      "summary": "getOriginalBlindChunk",
+      "module_id": "MOD-11",
+      "task_id": "DEV-31",
+      "planned_handler": "dev/src/api/internal/http/mod_11/getOriginalBlindChunk.go",
+      "required_scopes": [
+        "cipher:transfer"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        },
+        {
+          "DeviceProof": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F34",
+        "P11-F35",
+        "P11-F39",
+        "P11-F40",
+        "P11-F74",
+        "P11-F76"
+      ],
+      "acceptance_ids": [
+        "P11-T34",
+        "P11-T35",
+        "P11-T39",
+        "P11-T40",
+        "P11-T74",
+        "P11-T76"
+      ],
+      "source_documents": [
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-低开销隐私执行完整方案.md"
+      ],
+      "canonical_operation_sha256": "a823e424cb14a7cbfbbe6cb264d72cc6538e7bf19e030aa05d5b37b8082dde98",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getOriginalBlindChunk",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-128"
+    },
+    {
+      "operation_id": "sealOriginalBlindObject",
+      "method": "POST",
+      "path": "/blind-calls/{call_id}/objects/{object_id}/seal",
+      "summary": "sealOriginalBlindObject",
+      "module_id": "MOD-10",
+      "task_id": "DEV-30",
+      "planned_handler": "dev/src/api/internal/http/mod_10/sealOriginalBlindObject.go",
+      "required_scopes": [
+        "cipher:transfer"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        },
+        {
+          "DeviceProof": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/OriginalBlindSeal"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F33",
+        "P11-F34",
+        "P11-F35",
+        "P11-F72",
+        "P11-F73",
+        "P11-F80"
+      ],
+      "acceptance_ids": [
+        "P11-T33",
+        "P11-T34",
+        "P11-T35",
+        "P11-T72",
+        "P11-T73",
+        "P11-T80"
+      ],
+      "source_documents": [
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-低开销隐私执行完整方案.md"
+      ],
+      "canonical_operation_sha256": "31f97968b0c1898d621f668492bb4ba798947414391e2143db1a45ee8c4b983b",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "sealOriginalBlindObject",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-129"
+    },
+    {
+      "operation_id": "revokeOriginalBlindCall",
+      "method": "POST",
+      "path": "/blind-calls/{call_id}/revoke",
+      "summary": "revokeOriginalBlindCall",
+      "module_id": "MOD-11",
+      "task_id": "DEV-31",
+      "planned_handler": "dev/src/api/internal/http/mod_11/revokeOriginalBlindCall.go",
+      "required_scopes": [
+        "cipher:transfer"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        },
+        {
+          "DeviceProof": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/OriginalBlindRevocation"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F34",
+        "P11-F35",
+        "P11-F39",
+        "P11-F40",
+        "P11-F74",
+        "P11-F76"
+      ],
+      "acceptance_ids": [
+        "P11-T34",
+        "P11-T35",
+        "P11-T39",
+        "P11-T40",
+        "P11-T74",
+        "P11-T76"
+      ],
+      "source_documents": [
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-低开销隐私执行完整方案.md"
+      ],
+      "canonical_operation_sha256": "1ccc13c649a86013b0392a5b102a1d642b7ef82b9b57692688df9c11a4c1f7eb",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "revokeOriginalBlindCall",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-130"
     }
   ],
   "tables": [
@@ -17084,6 +17783,36 @@
       "column_count": 2,
       "foreign_key_count": 2,
       "source_document": "docs/技术开发/database/schema-draft.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-087",
+      "name": "blind_calls",
+      "schema": "p11",
+      "module_id": "MOD-10",
+      "column_count": 28,
+      "foreign_key_count": 13,
+      "source_document": "docs/技术开发/database/migrations/023_original_blind_transfer.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-089",
+      "name": "blind_chunks",
+      "schema": "p11",
+      "module_id": "MOD-10",
+      "column_count": 4,
+      "foreign_key_count": 1,
+      "source_document": "docs/技术开发/database/migrations/023_original_blind_transfer.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-088",
+      "name": "blind_objects",
+      "schema": "p11",
+      "module_id": "MOD-10",
+      "column_count": 17,
+      "foreign_key_count": 1,
+      "source_document": "docs/技术开发/database/migrations/023_original_blind_transfer.sql",
       "runtime_validation": "NOT_EXECUTED"
     },
     {
@@ -17311,8 +18040,8 @@
       "name": "jobs",
       "schema": "p11",
       "module_id": "MOD-06",
-      "column_count": 19,
-      "foreign_key_count": 7,
+      "column_count": 20,
+      "foreign_key_count": 8,
       "source_document": "docs/技术开发/database/schema-draft.sql",
       "runtime_validation": "NOT_EXECUTED"
     },
@@ -19616,7 +20345,10 @@
         "encryption_intents",
         "envelopes",
         "endpoint_public_bundles",
-        "endpoint_public_key_claims"
+        "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks"
       ],
       "technical_documents": [
         "docs/技术开发/16-身份授权与安全工程.md",
@@ -19665,7 +20397,12 @@
         "getOwnEndpointBundle",
         "rotateEndpointBundle",
         "revokeEndpointBundle",
-        "getOrderEndpointBundle"
+        "getOrderEndpointBundle",
+        "prepareOriginalBlindCall",
+        "getOriginalBlindCall",
+        "beginOriginalBlindObject",
+        "putOriginalBlindChunk",
+        "sealOriginalBlindObject"
       ],
       "tables": [
         "recipient_keys",
@@ -19673,6 +20410,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "devices",
         "device_request_nonces",
         "resources",
@@ -19729,7 +20469,16 @@
         "createJob",
         "listResults",
         "registerEnvelope",
-        "createCipherChannel"
+        "createCipherChannel",
+        "prepareOriginalBlindCall",
+        "getOriginalBlindCall",
+        "authorizeOriginalBlindObject",
+        "getOriginalBlindObject",
+        "beginOriginalBlindObject",
+        "putOriginalBlindChunk",
+        "getOriginalBlindChunk",
+        "sealOriginalBlindObject",
+        "revokeOriginalBlindCall"
       ],
       "tables": [
         "recipient_keys",
@@ -19737,6 +20486,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "devices",
         "device_request_nonces",
         "resources",
@@ -19803,7 +20555,16 @@
         "createOriginalResultReadGrant",
         "getOriginalResultContent",
         "getOriginalResultChunk",
-        "getOriginalResultUploadStatus"
+        "getOriginalResultUploadStatus",
+        "prepareOriginalBlindCall",
+        "getOriginalBlindCall",
+        "authorizeOriginalBlindObject",
+        "getOriginalBlindObject",
+        "beginOriginalBlindObject",
+        "putOriginalBlindChunk",
+        "getOriginalBlindChunk",
+        "sealOriginalBlindObject",
+        "revokeOriginalBlindCall"
       ],
       "tables": [
         "recipient_keys",
@@ -19811,6 +20572,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "devices",
         "device_request_nonces",
         "resources",
@@ -19888,6 +20652,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "devices",
         "device_request_nonces",
         "resources",
@@ -19946,6 +20713,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "audit_events",
         "feature_gates",
         "releases"
@@ -19995,6 +20765,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "audit_events",
         "feature_gates",
         "releases"
@@ -20049,7 +20822,11 @@
         "createOriginalResultReadGrant",
         "getOriginalResultContent",
         "getOriginalResultChunk",
-        "getOriginalResultUploadStatus"
+        "getOriginalResultUploadStatus",
+        "authorizeOriginalBlindObject",
+        "getOriginalBlindObject",
+        "getOriginalBlindChunk",
+        "revokeOriginalBlindCall"
       ],
       "tables": [
         "trade_qualifications",
@@ -20131,7 +20908,11 @@
         "createCapabilityRelease",
         "recordDisputeDecision",
         "updateFeatureGate",
-        "listAuditEvents"
+        "listAuditEvents",
+        "authorizeOriginalBlindObject",
+        "getOriginalBlindObject",
+        "getOriginalBlindChunk",
+        "revokeOriginalBlindCall"
       ],
       "tables": [
         "audit_events",
@@ -20150,6 +20931,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "reviews",
         "disputes",
         "appeals",
@@ -20641,6 +21425,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "audit_events",
         "feature_gates",
         "releases"
@@ -21970,14 +22757,22 @@
         "getOwnEndpointBundle",
         "rotateEndpointBundle",
         "revokeEndpointBundle",
-        "getOrderEndpointBundle"
+        "getOrderEndpointBundle",
+        "prepareOriginalBlindCall",
+        "getOriginalBlindCall",
+        "beginOriginalBlindObject",
+        "putOriginalBlindChunk",
+        "sealOriginalBlindObject"
       ],
       "tables": [
         "recipient_keys",
         "encryption_intents",
         "envelopes",
         "endpoint_public_bundles",
-        "endpoint_public_key_claims"
+        "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks"
       ],
       "technical_documents": [
         "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
@@ -22014,14 +22809,22 @@
         "DEV-44"
       ],
       "operation_ids": [
-        "registerEnvelope"
+        "registerEnvelope",
+        "prepareOriginalBlindCall",
+        "getOriginalBlindCall",
+        "beginOriginalBlindObject",
+        "putOriginalBlindChunk",
+        "sealOriginalBlindObject"
       ],
       "tables": [
         "recipient_keys",
         "encryption_intents",
         "envelopes",
         "endpoint_public_bundles",
-        "endpoint_public_key_claims"
+        "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks"
       ],
       "technical_documents": [
         "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
@@ -22058,7 +22861,11 @@
         "DEV-54"
       ],
       "operation_ids": [
-        "createCipherChannel"
+        "createCipherChannel",
+        "authorizeOriginalBlindObject",
+        "getOriginalBlindObject",
+        "getOriginalBlindChunk",
+        "revokeOriginalBlindCall"
       ],
       "tables": [
         "cipher_channels"
@@ -22129,6 +22936,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "users",
         "role_grants",
         "api_keys",
@@ -22179,7 +22989,11 @@
         "completeAsset",
         "createAssetTransferGrant",
         "listResults",
-        "createCipherChannel"
+        "createCipherChannel",
+        "authorizeOriginalBlindObject",
+        "getOriginalBlindObject",
+        "getOriginalBlindChunk",
+        "revokeOriginalBlindCall"
       ],
       "tables": [
         "assets",
@@ -22369,14 +23183,22 @@
         "DEV-56"
       ],
       "operation_ids": [
-        "registerEnvelope"
+        "registerEnvelope",
+        "prepareOriginalBlindCall",
+        "getOriginalBlindCall",
+        "beginOriginalBlindObject",
+        "putOriginalBlindChunk",
+        "sealOriginalBlindObject"
       ],
       "tables": [
         "recipient_keys",
         "encryption_intents",
         "envelopes",
         "endpoint_public_bundles",
-        "endpoint_public_key_claims"
+        "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks"
       ],
       "technical_documents": [
         "docs/技术开发/07-统一协议网关与Sub2API改造.md",
@@ -22690,11 +23512,11 @@
   "source_manifest": [
     {
       "path": "AGENTS.md",
-      "sha256": "2b7bc1ebd5e114ae36f1b0ac4205fbbd2c8d68ca2664013646c249c693401f02"
+      "sha256": "028e9e91b74c9c48e2c084ea5a58b41504f49b89d1b889eb535a97d8f2d17bea"
     },
     {
       "path": "dev/AGENTS.md",
-      "sha256": "9a721b6720885ebc8245cb657fae27eff582baf05a9e0d00d8915e84e475ba6e"
+      "sha256": "ea6ef91cec0eb9ca85bd3e97d01f44959d18742bbe93d07dc5a19706df6b8e9e"
     },
     {
       "path": "dev/planning/开发细则源数据.py",
@@ -22702,11 +23524,11 @@
     },
     {
       "path": "dev/planning/编号登记-v1.0.json",
-      "sha256": "65a10141d4f87079c99ebe9b1edf7939b1293071013e1f17db934b5ebf8e49cf"
+      "sha256": "2b32cc0d132328bfa0fdcc002bdbef95d6dcb7b9645479a32ecf0d93287b6c6b"
     },
     {
       "path": "dev/src/api/internal/http/routes.json",
-      "sha256": "b25d114a00a6855cf96f7b992ce0402c2ed551f789b21b98339740082279bbfb"
+      "sha256": "59df11dcf876dea689c3cb19ea453415f33a2dc4c949d7bd52cdb1d06916e68f"
     },
     {
       "path": "dev/tools/构建开发细则.py",
@@ -22742,7 +23564,7 @@
     },
     {
       "path": "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
-      "sha256": "301ea31194daf4ae3fc81354d4c9fb9fc75d4cd02b26c472078b9e1274671e61"
+      "sha256": "4bb105d8c5f23d956c3ffa4cf34260ec64b0fce1f2398843e02f318a330d94fd"
     },
     {
       "path": "docs/技术开发/09-Windows与Linux原生客户端设计.md",
@@ -22798,11 +23620,11 @@
     },
     {
       "path": "docs/技术开发/contracts/api-implementation-map-v1.0.json",
-      "sha256": "eb1312504f2329d62cb01cca64a3aa18870831a29b820ea54a8e3b3b6c9cd2b0"
+      "sha256": "17698b7904bef9532cc77b0b00dfa8092cec0d8934c4016987411e511582d762"
     },
     {
       "path": "docs/技术开发/contracts/database-catalog-v1.0.json",
-      "sha256": "3b68a213e17c4a1686ad77bca05f38b495eee286710911e3f79101a2a7d89a93"
+      "sha256": "eb39c24bdf4e279e4243fd6ac30de9e527423fd4b041a580c11ff02eed7130fc"
     },
     {
       "path": "docs/技术开发/contracts/development-backlog-v1.0.json",
@@ -22810,11 +23632,11 @@
     },
     {
       "path": "docs/技术开发/contracts/requirement-technical-map-v1.0.json",
-      "sha256": "f50184a339c7ee2b2f209e289b7341764796d84d0787c4a939f4640d705eafcd"
+      "sha256": "e73fbd29e02324e7fd95f338fdef74cea3bbf06d398bcf0d5acbdd5b1b5f4a02"
     },
     {
       "path": "docs/技术开发/contracts/technical-module-catalog-v1.0.json",
-      "sha256": "746f136f731afb26829cc2c255a49aee508cf11f06278e2a79b90f1e62236cb3"
+      "sha256": "ddfece05efc50310a431f57e24ea95f8fe5b06888f7722b83165a6cd8a1c7273"
     },
     {
       "path": "docs/技术开发/database/migrations/002_nb_contract_guards.sql",
@@ -22901,6 +23723,10 @@
       "sha256": "a3dcef7ef69b3943a052072651b06bac211e197ac35f8e406f32cb3eefacd812"
     },
     {
+      "path": "docs/技术开发/database/migrations/023_original_blind_transfer.sql",
+      "sha256": "90064d05d700fd31ee32afd2695587b129d1dc7f5a1c4f8a1e2a72a2253dbe0d"
+    },
+    {
       "path": "docs/技术开发/database/schema-draft.sql",
       "sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1"
     },
@@ -22954,7 +23780,7 @@
     },
     {
       "path": "docs/白皮书/contracts/openapi-control-v3.0.json",
-      "sha256": "0a4a5609e302ce122ee4e7e0726c395f4a7439f26554c83e454a4614b64085a3"
+      "sha256": "cd89dc5ae5c8472a08caf011d5158b81c60123641a46f20d79073a4a3ffb7191"
     },
     {
       "path": "docs/需求推进/NB-1.0/04-计价与账单衔接.md",
@@ -22974,7 +23800,7 @@
     },
     {
       "path": "scripts/技术开发数据.py",
-      "sha256": "19005c1d3c083936592e2187dba181e64db92b4eaffb7133f27cb60a626e452f"
+      "sha256": "3436a74c97a4a388bed726f0d7aef91a65c376105ce23219cfafcff203b92774"
     },
     {
       "path": "scripts/端对端加密数据.py",
@@ -22986,8 +23812,8 @@
     "tasks": 56,
     "steps": 222,
     "constraints": 47,
-    "control_operations": 121,
-    "tables": 86,
+    "control_operations": 130,
+    "tables": 89,
     "requirements": 80,
     "acceptance_cases": 80,
     "current_tasks": 55,

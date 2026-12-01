@@ -1,7 +1,7 @@
 {
   "version": "P11_CONTROL_HTTP_R026",
   "base_path": "/v1/p11",
-  "scope": "81 explicit control/content/public-directory source registrations. Directory metadata does not enable E2E grants, blind content or execution. SOURCE_ONLY.",
+  "scope": "90 explicit original control/content/public-directory/blind-transfer source registrations. No private E2E execution lease/Host completion is implied. SOURCE_ONLY.",
   "operations": [
     {
       "operation_id": "createPaymentIntent",
@@ -568,6 +568,69 @@
       "method": "GET",
       "path": "/orders/{order_id}/endpoint-bundles/{recipient_id}",
       "handler": "getOrderEndpointBundle",
+      "anonymous": false
+    },
+    {
+      "operation_id": "prepareOriginalBlindCall",
+      "method": "POST",
+      "path": "/orders/{order_id}/blind-calls",
+      "handler": "prepareOriginalBlindCall",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getOriginalBlindCall",
+      "method": "GET",
+      "path": "/blind-calls/{call_id}",
+      "handler": "getOriginalBlindCall",
+      "anonymous": false
+    },
+    {
+      "operation_id": "authorizeOriginalBlindObject",
+      "method": "POST",
+      "path": "/blind-calls/{call_id}/objects",
+      "handler": "authorizeOriginalBlindObject",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getOriginalBlindObject",
+      "method": "GET",
+      "path": "/blind-calls/{call_id}/objects/{object_id}",
+      "handler": "getOriginalBlindObject",
+      "anonymous": false
+    },
+    {
+      "operation_id": "beginOriginalBlindObject",
+      "method": "POST",
+      "path": "/blind-calls/{call_id}/objects/{object_id}/begin",
+      "handler": "beginOriginalBlindObject",
+      "anonymous": false
+    },
+    {
+      "operation_id": "putOriginalBlindChunk",
+      "method": "POST",
+      "path": "/blind-calls/{call_id}/objects/{object_id}/chunks/{cipher_chunk_index}",
+      "handler": "putOriginalBlindChunk",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getOriginalBlindChunk",
+      "method": "GET",
+      "path": "/blind-calls/{call_id}/objects/{object_id}/chunks/{cipher_chunk_index}",
+      "handler": "getOriginalBlindChunk",
+      "anonymous": false
+    },
+    {
+      "operation_id": "sealOriginalBlindObject",
+      "method": "POST",
+      "path": "/blind-calls/{call_id}/objects/{object_id}/seal",
+      "handler": "sealOriginalBlindObject",
+      "anonymous": false
+    },
+    {
+      "operation_id": "revokeOriginalBlindCall",
+      "method": "POST",
+      "path": "/blind-calls/{call_id}/revoke",
+      "handler": "revokeOriginalBlindCall",
       "anonymous": false
     }
   ]

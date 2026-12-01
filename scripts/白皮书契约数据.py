@@ -452,7 +452,7 @@ def make_schemas() -> dict:
     return s
 
 
-def make_openapi() -> dict:
+def _make_openapi_before_blind_transfer() -> dict:
     schemas = make_schemas()
     error_codes = {400: "输入/帧结构错误", 401: "未认证或凭据已撤销", 403: "权限/隐私/资格/证据不满足",
         404: "资源不存在或不可见", 409: "状态/幂等/资金或执行未知冲突", 410: "报价或对象已过期",
@@ -927,6 +927,84 @@ def extend_endpoint_directory_contracts(api: dict) -> dict:
             'x-response-max-bytes': 65536, 'x-account-endpoints-per-role-max': 32, 'x-retained-versions-per-endpoint-max': 32,
             'security': [{'BrowserCookie': []}, {'BearerAuth': []}]+([] if operation == 'getOrderEndpointBundle' else [{'DeviceProof': []}]),
             'responses': {success: {'description': '原公钥当前状态；独立信任仍必需', 'content': {'application/json': {'schema': ref(response)}}},
+                **{str(code): {'$ref': '#/components/responses/'+str(code)} for code in [400, 401, 403, 404, 409, 429, 503]}}}
+        if request:
+            item['requestBody'] = {'required': True, 'content': {'application/json': {'schema': ref(request)}}}
+            item['x-browser-csrf'] = 'Exact Origin and session-bound X-CSRF-Token for Cookie requests'
+        paths.setdefault(path, {})[method] = item
+    return api
+
+
+def make_openapi() -> dict:
+    return extend_blind_transfer_contracts(_make_openapi_before_blind_transfer())
+
+
+def extend_blind_transfer_contracts(api: dict) -> dict:
+    """BT source contracts. No SQL, compiler, validator or native runtime."""
+    s, paths = api['components']['schemas'], api['paths']
+    counter = {'type': 'string', 'pattern': '^(0|[1-9][0-9]{0,19})$', 'maxLength': 20}
+    context = {k: ID for k in ['order_id', 'job_id', 'attempt_id', 'seller_id', 'buyer_id', 'seller_endpoint_id',
+        'buyer_endpoint_id', 'buyer_result_key_id', 'sender_endpoint_id', 'sender_signing_key_id',
+        'receiver_endpoint_id', 'receiver_encryption_key_id', 'local_policy_id', 'object_id', 'stream_id']}
+    context.update({k: HASH for k in ['contract_hash', 'buyer_result_key_fingerprint', 'receiver_key_fingerprint', 'kernel_environment_digest']})
+    context.update({'profile_id': {'const': 'BINARY_STREAM_1'},
+        'suite_id': {'const': 'P11_SODIUM_1_0_22_SEAL_SECRETSTREAM_ED25519_JCS_1'},
+        'canonicalization_id': {'const': 'RFC8785_JCS_1'}, 'service_mode': {'const': 'E2E'},
+        'privacy_profile': {'const': 'PLATFORM_BLIND'}, 'api_profile_id': enum('P11_CHAT_TEXT_NATIVE_1', 'P11_RESPONSES_TEXT_NATIVE_1', 'P11_MESSAGES_TEXT_NATIVE_1'),
+        'fencing_token': counter, 'epoch': counter, 'deadline': TIME, 'original_hard_deadline': TIME,
+        'direction': enum('BUYER_TO_SELLER', 'SELLER_TO_BUYER'), 'purpose': enum('INPUT', 'OUTPUT', 'CONTROL'),
+        'stream_header': {'const': ''}, 'delivery_id': ID, 'delivery_revision': counter})
+    s['OriginalBlindContext'] = obj(context, [k for k in context if k not in ('delivery_id', 'delivery_revision')],
+        description='平台授予的无stream_header模板，客户端加密后带真实header的Context必须逐字段匹配；不是执行授权。')
+    s['OriginalBlindManifest'] = obj({'profile_id': {'const': 'P11_CIPHER_MANIFEST_1'}, 'context_hash': HASH,
+        'header_hash': HASH, 'cipher_bytes': counter, 'cipher_sha256': HASH, 'signer_key_id': ID,
+        'expires_at': TIME, 'signature_profile_id': {'const': 'ED25519_JCS_1'},
+        'signature': {'type': 'string', 'minLength': 86, 'maxLength': 86}})
+    s['OriginalBlindPrepare'] = obj({'original_client_call_id': ID, 'buyer_recipient_id': ID, 'buyer_bundle_hash': HASH,
+        'seller_recipient_id': ID, 'seller_bundle_hash': HASH, 'local_policy_id': ID},
+        description='无内容原调用意图；local_policy_id只绑定买家声明，执行端必须独立检查当前本地政策。')
+    s['OriginalBlindObjectRequest'] = obj({'purpose': enum('OUTPUT', 'CONTROL'), 'delivery_id': ID}, ['purpose'])
+    s['OriginalBlindLimits'] = obj({'data_limit_bytes': counter, 'wire_limit_bytes': counter, 'record_limit': counter})
+    fields = {'profile_id': {'const': 'P11_ORIGINAL_BLIND_TRANSFER_1'}, 'call_id': ID,
+        'state': enum('GRANTED', 'UPLOADING', 'READY', 'REVOKED', 'EXPIRED'), 'original_context': ref('OriginalBlindContext'),
+        'limits': ref('OriginalBlindLimits'), 'original_public_model': ID, 'original_buyer_bundle': ref('EndpointPublicBundle'),
+        'original_seller_bundle': ref('EndpointPublicBundle'), 'original_manifest': ref('OriginalBlindManifest'),
+        'original_manifest_hash': HASH, 'next_missing_chunk': counter, 'total_chunks': counter,
+        'independent_trust_required': {'const': True}, 'replayed': {'type': 'boolean'}}
+    s['OriginalBlindObject'] = obj(fields, [k for k in fields if k not in ('original_manifest', 'original_manifest_hash')])
+    s['OriginalBlindCall'] = obj({'profile_id': {'const': 'P11_BLIND_CALL_1'}, 'call_id': ID,
+        'state': enum('ACTIVE', 'REVOKED', 'EXPIRED'), 'input': ref('OriginalBlindObject'),
+        'reservation_id': ID, 'reserved_fen': counter, 'replayed': {'type': 'boolean'}})
+    s['OriginalBlindBegin'] = obj({'original_manifest': ref('OriginalBlindManifest')})
+    s['OriginalBlindChunk'] = obj({'chunk_index': counter, 'cipher_sha256': HASH,
+        'ciphertext': {'type': 'string', 'minLength': 2, 'maxLength': 43691, 'pattern': '^[A-Za-z0-9_-]+$'}},
+        description='仅原密文：规范无padding base64url、最多32768字节、索引0—2111、原摘要和实际保留字节必须相同。')
+    s['OriginalBlindSeal'] = obj({'original_manifest_hash': HASH})
+    s['OriginalBlindRevocation'] = obj({'reason': enum('BUYER_CANCELED', 'SELLER_STOPPED', 'PERMISSION_REVOKED')})
+    s['OriginalBlindRevocationResult'] = obj({'call_id': ID, 'state': {'const': 'REVOKED_OR_EXPIRED'},
+        'execution_cleanup_and_budget_resolution': {'const': 'SEPARATELY_REQUIRED'}})
+    rows = [
+        ('/orders/{order_id}/blind-calls', 'post', 'prepareOriginalBlindCall', 'OriginalBlindPrepare', 'OriginalBlindCall', '201'),
+        ('/blind-calls/{call_id}', 'get', 'getOriginalBlindCall', None, 'OriginalBlindCall', '200'),
+        ('/blind-calls/{call_id}/objects', 'post', 'authorizeOriginalBlindObject', 'OriginalBlindObjectRequest', 'OriginalBlindObject', '201'),
+        ('/blind-calls/{call_id}/objects/{object_id}', 'get', 'getOriginalBlindObject', None, 'OriginalBlindObject', '200'),
+        ('/blind-calls/{call_id}/objects/{object_id}/begin', 'post', 'beginOriginalBlindObject', 'OriginalBlindBegin', 'OriginalBlindObject', '200'),
+        ('/blind-calls/{call_id}/objects/{object_id}/chunks/{cipher_chunk_index}', 'post', 'putOriginalBlindChunk', 'OriginalBlindChunk', 'OriginalBlindObject', '200'),
+        ('/blind-calls/{call_id}/objects/{object_id}/chunks/{cipher_chunk_index}', 'get', 'getOriginalBlindChunk', None, 'OriginalBlindChunk', '200'),
+        ('/blind-calls/{call_id}/objects/{object_id}/seal', 'post', 'sealOriginalBlindObject', 'OriginalBlindSeal', 'OriginalBlindObject', '200'),
+        ('/blind-calls/{call_id}/revoke', 'post', 'revokeOriginalBlindCall', 'OriginalBlindRevocation', 'OriginalBlindRevocationResult', '200')]
+    for path, method, operation, request, response, success in rows:
+        params = [{'in': 'path', 'name': key, 'required': True, 'schema':
+            ({'type': 'string', 'pattern': '^(0|[1-9][0-9]{0,3})$', 'x-maximum-value': 2111} if key == 'cipher_chunk_index' else ID)}
+            for key in __import__('re').findall(r'\{([^}]+)\}', path)]
+        if method == 'post': params.append({'in': 'header', 'name': 'Idempotency-Key', 'required': True,
+            'schema': {'type': 'string', 'minLength': 8, 'maxLength': 128}})
+        item = {'operationId': operation, 'tags': ['OriginalBlindTransfer'], 'summary': operation, 'parameters': params,
+            'description': 'BT源码未编译运行/023未迁移。当前原C2C资金/角色/公钥版本/设备/预算每次重查；不接SDK API key。READY只证明原签名密文结构，未证明AEAD/END/执行/可信usage。OUTPUT等待独立E2E租约；不允许明文T1替代。',
+            'x-required-scopes': ['cipher:transfer'], 'x-response-max-bytes': 65536,
+            'x-source-status': 'SOURCE_ONLY_UNCOMPILED_UNEXECUTED', 'x-cipher-chunk-bytes': 32768,
+            'security': [{'BrowserCookie': []}, {'BearerAuth': []}, {'DeviceProof': []}],
+            'responses': {success: {'description': '原调用/原密文的当前状态', 'content': {'application/json': {'schema': ref(response)}}},
                 **{str(code): {'$ref': '#/components/responses/'+str(code)} for code in [400, 401, 403, 404, 409, 429, 503]}}}
         if request:
             item['requestBody'] = {'required': True, 'content': {'application/json': {'schema': ref(request)}}}

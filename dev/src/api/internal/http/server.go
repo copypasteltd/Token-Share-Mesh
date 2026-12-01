@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"net/url"
 	"p11.local/compute/client/protocol/devicecontrol"
+	"p11.local/compute/internal/blindtransfer"
 	"p11.local/compute/internal/dispatch/device"
 	"p11.local/compute/internal/endpointregistry"
 	"p11.local/compute/internal/identity"
@@ -58,6 +59,7 @@ type Config struct {
 	Payments                         *payments.Machine
 	Refunds                          *payments.RefundService
 	EndpointDirectory                *endpointregistry.Service
+	BlindTransfer                    *blindtransfer.Service
 }
 type Server struct {
 	c                          Config
@@ -73,6 +75,9 @@ type actor struct {
 }
 
 func New(c Config) (*Server, error) {
+	if c.BlindTransfer != nil && (!c.BlindTransfer.UsesDB(c.Sessions.DB) || !c.BlindTransfer.UsesDB(c.Keys.DB) || !c.BlindTransfer.UsesDB(c.Trade.DB)) {
+		return nil, fault.New(fault.Unavailable, "Original blind transport and identity must share the original database")
+	}
 	if c.EndpointDirectory != nil && (!c.EndpointDirectory.UsesDB(c.Sessions.DB) || !c.EndpointDirectory.UsesDB(c.Keys.DB) || !c.EndpointDirectory.UsesDB(c.Trade.DB)) {
 		return nil, fault.New(fault.Unavailable, "Endpoint directory and identity must use the same original store")
 	}
@@ -228,7 +233,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err != nil || net.ParseIP(ip) == nil {
 		ip = "unknown"
 	}
-	transfer := originalContentTransfer(r)
+	transfer := originalContentTransfer(r) || originalBlindChunkTransfer(r)
 	ipKey, ipLimit := "ip:"+ip, s.c.RequestsPerMinute
 	if transfer {
 		ipKey, ipLimit = "result-transfer-ip:"+ip, 4096

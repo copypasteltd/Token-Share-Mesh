@@ -103,7 +103,7 @@ func machineFixtureOfferBuyer(t *testing.T, offer testsupport.Offer, originalBuy
 	f.binding.ServiceID = "API_" + f.order.ID[len(f.order.ID)-20:]
 	f.binding.SigningKeyHash, _ = payments.PublicKeyHash(&keys.app.PublicKey)
 	f.binding.AlipayKeyHash, _ = payments.PublicKeyHash(&keys.provider.PublicKey)
-	f.policy = payments.SalePolicy{GoodsName: "合成个人卖家服务", SKU: offer.Terms.SKU, Mode: "PLAINTEXT", Privacy: "STANDARD", Collection: "SELLER_DIRECT_NO_FEE", MaximumWindowSeconds: 600, RefundEvidenceRef: ids.New("ev"), RefundEvidenceHash: strings.Repeat("c", 64), CommissionEvidenceRef: ids.New("ev"), CommissionEvidenceHash: strings.Repeat("d", 64)}
+	f.policy = payments.SalePolicy{GoodsName: "合成个人卖家服务", SKU: offer.Terms.SKU, Mode: offer.Terms.Policy.Mode, Privacy: offer.Terms.Policy.Privacy, Collection: "SELLER_DIRECT_NO_FEE", MaximumWindowSeconds: 600, RefundEvidenceRef: ids.New("ev"), RefundEvidenceHash: strings.Repeat("c", 64), CommissionEvidenceRef: ids.New("ev"), CommissionEvidenceHash: strings.Repeat("d", 64)}
 	reviewer := user(t)
 	exec(t, `INSERT INTO p11.role_grants(id,user_id,role_code,scope_ref,granted_by) VALUES($1,$2,'PAYMENT_REVIEWER','self',$2)`, ids.New("role"), reviewer.UserID)
 	scope, _ := json.Marshal(map[string]string{"payment_profile": payments.Profile, "seller_id": f.binding.Seller, "app_id": f.binding.AppID, "service_id": f.binding.ServiceID, "environment": f.binding.Environment, "revision": f.binding.Revision, "authority_subject": f.binding.AuthoritySubject, "signing_key_hash": f.binding.SigningKeyHash, "alipay_key_hash": f.binding.AlipayKeyHash, "sku_id": f.policy.SKU, "mode": f.policy.Mode, "privacy": f.policy.Privacy, "collection": f.policy.Collection})

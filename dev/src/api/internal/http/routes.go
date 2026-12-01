@@ -44,6 +44,24 @@ func (s *Server) loadRoutes() bool {
 }
 func (s *Server) handlerNamed(name string) handler {
 	switch name {
+	case "prepareOriginalBlindCall":
+		return s.prepareOriginalBlindCall
+	case "getOriginalBlindCall":
+		return s.getOriginalBlindCall
+	case "authorizeOriginalBlindObject":
+		return s.authorizeOriginalBlindObject
+	case "getOriginalBlindObject":
+		return s.getOriginalBlindObject
+	case "beginOriginalBlindObject":
+		return s.beginOriginalBlindObject
+	case "putOriginalBlindChunk":
+		return s.putOriginalBlindChunk
+	case "sealOriginalBlindObject":
+		return s.sealOriginalBlindObject
+	case "getOriginalBlindChunk":
+		return s.getOriginalBlindChunk
+	case "revokeOriginalBlindCall":
+		return s.revokeOriginalBlindCall
 	case "registerEndpointBundle":
 		return s.registerEndpointBundle
 	case "listOwnEndpointBundles":
@@ -202,6 +220,13 @@ func pathMatches(pattern, path string) bool {
 	}
 	for i, segment := range a {
 		if strings.HasPrefix(segment, "{") && strings.HasSuffix(segment, "}") {
+			if segment == "{cipher_chunk_index}" {
+				n, e := strconv.Atoi(b[i])
+				if e != nil || n < 0 || n > 2111 || strconv.Itoa(n) != b[i] {
+					return false
+				}
+				continue
+			}
 			if segment == "{chunk_index}" {
 				n, e := strconv.Atoi(b[i])
 				if e != nil || n < 0 || n > 1023 || strconv.Itoa(n) != b[i] {

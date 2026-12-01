@@ -3,90 +3,17 @@ package cipherstream
 import (
 	"crypto/sha256"
 	"encoding/base64"
-	"encoding/binary"
 	"encoding/hex"
 	"hash"
 	"io"
 	"p11.local/compute/client/crypto-gateway/sodium"
 	"p11.local/compute/shared/canonicaljson"
+	"p11.local/compute/shared/cipherwire"
 	"strconv"
 	"time"
 )
 
 func decimalBytes(n int64) string { return strconv.FormatInt(n, 10) }
-
-type wireReader struct {
-	in    io.Reader
-	wire  hash.Hash
-	bytes int64
-	limit int64
-}
-
-func (r *wireReader) read(raw []byte) error {
-	if int64(len(raw)) > r.limit-r.bytes {
-		return ErrLimit
-	}
-	n, e := io.ReadFull(r.in, raw)
-	if n > 0 {
-		_, _ = r.wire.Write(raw[:n])
-		r.bytes += int64(n)
-	}
-	if e != nil {
-		return ErrRecord
-	}
-	return nil
-}
-func (r *wireReader) header(expected Expected, now time.Time) (Header, []byte, error) {
-	var prefix [4]byte
-	if e := r.read(prefix[:]); e != nil {
-		return Header{}, nil, e
-	}
-	n := binary.BigEndian.Uint32(prefix[:])
-	if n < 2 || n > MaximumHeaderBytes || int64(n) > r.limit-r.bytes {
-		return Header{}, nil, ErrLimit
-	}
-	raw := make([]byte, int(n))
-	if e := r.read(raw); e != nil {
-		return Header{}, nil, e
-	}
-	h, e := ParseHeader(raw, expected, now)
-	if e != nil {
-		return Header{}, nil, e
-	}
-	unsigned, e := canonicaljson.Encode(h.unsigned(), MaximumHeaderBytes)
-	if e != nil {
-		return Header{}, nil, ErrEnvelope
-	}
-	hashHex := canonicaljson.Digest(domain+"HEADER_HASH\x00", unsigned)
-	digest, _ := hex.DecodeString(hashHex)
-	return h, digest, nil
-}
-func (r *wireReader) frame(sequence uint64) ([]byte, uint32, error) {
-	var prefix [4]byte
-	if e := r.read(prefix[:]); e != nil {
-		return nil, 0, e
-	}
-	n := binary.BigEndian.Uint32(prefix[:])
-	if n < MinimumRecordBody || n > MaximumRecordBody || int64(n) > r.limit-r.bytes {
-		return nil, 0, ErrLimit
-	}
-	raw := make([]byte, int(n))
-	if e := r.read(raw); e != nil {
-		return nil, 0, e
-	}
-	if binary.BigEndian.Uint64(raw[:8]) != sequence {
-		return nil, 0, ErrRecord
-	}
-	return raw, n, nil
-}
-func (r *wireReader) eof() error {
-	var one [1]byte
-	n, e := io.ReadFull(r.in, one[:])
-	if n != 0 || e != io.EOF {
-		return ErrRecord
-	}
-	return nil
-}
 
 type Record struct {
 	Type    byte
@@ -97,7 +24,7 @@ type Record struct {
 func (r *Record) Clear() { clear(r.Payload); r.Payload = nil; r.End = nil }
 
 type Reader struct {
-	wire              wireReader
+	wire              *cipherwire.WireReader
 	cipher            *sodium.State
 	header            Header
 	headerHash        [32]byte
@@ -110,16 +37,16 @@ type Reader struct {
 }
 
 func NewReader(in io.Reader, expected Expected, secret []byte, now time.Time) (_ *Reader, answer error) {
-	if in == nil || len(secret) != sodium.KeyBytes || expected.Limits.validate(expected.Context.Purpose) != nil {
+	if in == nil || len(secret) != sodium.KeyBytes || expected.Limits.Validate(expected.Context.Purpose) != nil {
 		return nil, ErrEnvelope
 	}
-	r := &Reader{wire: wireReader{in: in, wire: sha256.New(), limit: expected.Limits.WireBytes}, expected: expected, data: sha256.New()}
+	r := &Reader{wire: cipherwire.NewWireReader(in, expected.Limits.WireBytes), expected: expected, data: sha256.New()}
 	defer func() {
 		if answer != nil {
 			r.Close()
 		}
 	}()
-	h, digest, e := r.wire.header(expected, now)
+	h, digest, e := r.wire.ReadHeader(expected, now)
 	if e != nil {
 		return nil, e
 	}
@@ -161,7 +88,7 @@ func (r *Reader) Next() (_ Record, answer error) {
 	if r.next >= r.expected.Limits.Records || r.next == ^uint64(0) {
 		return Record{}, ErrLimit
 	}
-	body, length, e := r.wire.frame(r.next)
+	body, length, e := r.wire.ReadFrame(r.next)
 	if e != nil {
 		return Record{}, e
 	}
@@ -202,7 +129,7 @@ func (r *Reader) Finish(manifest Manifest, now time.Time) error {
 		return ErrRecord
 	}
 	defer r.Close()
-	if r.wire.eof() != nil || manifest.Verify(r.header.Context, hex.EncodeToString(r.headerHash[:]), hex.EncodeToString(r.wire.wire.Sum(nil)), r.wire.bytes, r.expected.SenderPublic, now) != nil {
+	if r.wire.RequireEOF() != nil || manifest.Verify(r.header.Context, hex.EncodeToString(r.headerHash[:]), r.wire.CipherHash(), r.wire.Bytes(), r.expected.SenderPublic, now) != nil {
 		return ErrRecord
 	}
 	r.complete = true

@@ -1,0 +1,282 @@
+{
+  "profile_id": "P11_ORIGINAL_BLIND_TRANSFER_SOURCE_1",
+  "authority": "docs/技术开发/附录-原订单密文授权与无钥转发源码.md",
+  "source_refs": [
+    "dev/planning/编号登记-v1.0.json",
+    "dev/src/api/cmd/p11-api/blind_transfer.go",
+    "dev/src/api/cmd/p11-api/main.go",
+    "dev/src/api/internal/http/blind_transfer.go",
+    "dev/src/api/internal/http/routes.go",
+    "dev/src/api/internal/http/routes.json",
+    "dev/src/api/internal/http/server.go",
+    "dev/src/api/tests/blind_transfer_http_test.go",
+    "dev/src/client/protocol/cipherstream/manifest.go",
+    "dev/src/client/protocol/cipherstream/native_test.go",
+    "dev/src/client/protocol/cipherstream/opaque.go",
+    "dev/src/client/protocol/cipherstream/public_wire_native_test.go",
+    "dev/src/client/protocol/cipherstream/reader.go",
+    "dev/src/client/protocol/cipherstream/records.go",
+    "dev/src/client/protocol/cipherstream/records_test.go",
+    "dev/src/client/protocol/cipherstream/types.go",
+    "dev/src/client/protocol/cipherstream/writer.go",
+    "dev/src/internal/blindtransfer/README.md",
+    "dev/src/internal/blindtransfer/authority.go",
+    "dev/src/internal/blindtransfer/objects.go",
+    "dev/src/internal/blindtransfer/prepare.go",
+    "dev/src/internal/blindtransfer/retire.go",
+    "dev/src/internal/blindtransfer/transfer.go",
+    "dev/src/internal/blindtransfer/types.go",
+    "dev/src/internal/blindtransfer/types_test.go",
+    "dev/src/internal/dispatch/device/auth.go",
+    "dev/src/internal/endpointregistry/binding.go",
+    "dev/src/internal/identity/sessions.go",
+    "dev/src/internal/persistence/migrations/023_original_blind_transfer.sql",
+    "dev/src/internal/persistence/migrations/source-v23.json",
+    "dev/src/internal/testsupport/cipher_object.go",
+    "dev/src/shared/blindwire/types.go",
+    "dev/src/shared/blindwire/types_test.go",
+    "dev/src/shared/cipherwire/README.md",
+    "dev/src/shared/cipherwire/frames.go",
+    "dev/src/shared/cipherwire/manifest.go",
+    "dev/src/shared/cipherwire/opaque.go",
+    "dev/src/shared/cipherwire/opaque_test.go",
+    "dev/src/shared/cipherwire/types.go",
+    "dev/src/tests/integration/blind_transfer_test.go",
+    "dev/src/tests/integration/core_test.go",
+    "dev/src/tests/integration/machine_payment_test.go",
+    "dev/tools/抽取R026公开密文格式.py",
+    "dev/tools/整理R026原订单盲转源码.py",
+    "dev/开发轮次执行规则.md",
+    "docs/技术开发/contracts/original-blind-transfer-source-v1.json",
+    "docs/技术开发/database/migrations/023_original_blind_transfer.sql",
+    "docs/技术开发/附录-原订单密文授权与无钥转发源码.md",
+    "docs/白皮书/contracts/openapi-control-v3.0.json",
+    "scripts/技术开发数据.py",
+    "scripts/白皮书契约数据.py"
+  ],
+  "source_migration": {
+    "source": "docs/技术开发/database/migrations/023_original_blind_transfer.sql",
+    "source_sha256": "90064d05d700fd31ee32afd2695587b129d1dc7f5a1c4f8a1e2a72a2253dbe0d",
+    "migration": "023_original_blind_transfer.sql",
+    "migration_sha256": "90064d05d700fd31ee32afd2695587b129d1dc7f5a1c4f8a1e2a72a2253dbe0d",
+    "policy": "023 original order blind cipher transport; SOURCE_ONLY, unapplied; native plaintext guards retained"
+  },
+  "development_policy": "dev/开发轮次执行规则.md",
+  "requirements": "BT001—050",
+  "tests": [
+    {
+      "id": "BT-T001",
+      "name": "TestOpaqueOriginalSignedObjectHasNoNativeCipherDependency",
+      "source": "dev/src/shared/cipherwire/opaque_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T002",
+      "name": "TestOpaqueCannotSwapOriginalPartiesObjectOrEnvironment",
+      "source": "dev/src/shared/cipherwire/opaque_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T003",
+      "name": "TestOpaqueRejectsMissingReorderedExtraAndOversizedCipherFrames",
+      "source": "dev/src/shared/cipherwire/opaque_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T004",
+      "name": "TestOpaqueRejectsBadSignatureAndExpiredManifest",
+      "source": "dev/src/shared/cipherwire/opaque_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T005",
+      "name": "TestCipherChunkRetainsCanonicalIndexBytesAndDigest",
+      "source": "dev/src/shared/blindwire/types_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T006",
+      "name": "TestCipherChunkBoundsRejectAllocationAndHashMismatch",
+      "source": "dev/src/shared/blindwire/types_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T007",
+      "name": "TestCipherChunksCoverExactFinalRangeWithoutEmptyTail",
+      "source": "dev/src/shared/blindwire/types_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T008",
+      "name": "TestBlindPreparationRejectsUnknownEndpointAndHashAliases",
+      "source": "dev/src/shared/blindwire/types_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T009",
+      "name": "TestBlindOriginalActorCannotUseSellerSessionOrAnotherDevice",
+      "source": "dev/src/internal/blindtransfer/types_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T010",
+      "name": "TestBlindSenderRolesCannotReverseOriginalTransfer",
+      "source": "dev/src/internal/blindtransfer/types_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T011",
+      "name": "TestBlindSignedManifestCannotChangeSizeSignerOrExpiry",
+      "source": "dev/src/internal/blindtransfer/types_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T012",
+      "name": "TestBlindPreparationOriginalBudgetAndNoExecutionLease",
+      "source": "dev/src/tests/integration/blind_transfer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T013",
+      "name": "TestBlindOriginalClientCallRecoversAfterDifferentHTTPKeyWithoutAnotherBudget",
+      "source": "dev/src/tests/integration/blind_transfer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T014",
+      "name": "TestBlindChunksResumeOriginalBytesAndRejectReplacement",
+      "source": "dev/src/tests/integration/blind_transfer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T015",
+      "name": "TestBlindCompleteOpaqueObjectBecomesReadyWithoutPrivateEndOrMeterAuthority",
+      "source": "dev/src/tests/integration/blind_transfer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T016",
+      "name": "TestBlindCurrentEndpointRevocationCutsTransferAndOriginalReplay",
+      "source": "dev/src/tests/integration/blind_transfer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T017",
+      "name": "TestBlindCurrentFundingRevocationCutsAccessButAllowsWithdrawal",
+      "source": "dev/src/tests/integration/blind_transfer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T018",
+      "name": "TestBlindOtherBuyerSellerSessionAndAPIKeyCannotReadOriginalCipher",
+      "source": "dev/src/tests/integration/blind_transfer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T019",
+      "name": "TestBlindDirectSQLCannotRetargetCallChunkOrRetrofitPlaintextJob",
+      "source": "dev/src/tests/integration/blind_transfer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T020",
+      "name": "TestBlindOriginalInputCannotBeUploadedByReceiverOrOtherBuyer",
+      "source": "dev/src/tests/integration/blind_transfer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T021",
+      "name": "TestBlindMissingChunksAndWrongManifestNeverQueueOriginalJob",
+      "source": "dev/src/tests/integration/blind_transfer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T022",
+      "name": "TestBlindTransportPreparationCannotAuthorizeOutputOrRotateOriginalContext",
+      "source": "dev/src/tests/integration/blind_transfer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T023",
+      "name": "TestHTTPBlindTransportRequiresRealSessionBeforeOriginalMetadata",
+      "source": "dev/src/api/tests/blind_transfer_http_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T024",
+      "name": "TestHTTPBlindMutationRequiresCSRFAndOriginalRequestKey",
+      "source": "dev/src/api/tests/blind_transfer_http_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T025",
+      "name": "TestHTTPBlindCipherChunkPathHasIndependentBoundAndNoQuery",
+      "source": "dev/src/api/tests/blind_transfer_http_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T026",
+      "name": "TestNativeOriginalCipherUsesIdenticalPublicWireSignaturesAndFrames",
+      "source": "dev/src/client/protocol/cipherstream/public_wire_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BT-T027",
+      "name": "TestNativePrivateDecoderRejectsStructurallyValidSyntheticOpaqueCipher",
+      "source": "dev/src/client/protocol/cipherstream/public_wire_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "status": "SOURCE_ONLY_UNVERIFIED",
+  "annex": "docs/技术开发/附录-原订单密文授权与无钥转发源码.md",
+  "source_contract": "docs/技术开发/contracts/original-blind-transfer-source-v1.json",
+  "original_funded_call_and_blind_cipher_transfer_source_wired": true,
+  "nine_same_store_native_http_registrations_source_wired": true,
+  "private_e2e_issuer_host_sdk_jni_complete": false,
+  "output_execution_authorization_enabled": false,
+  "opaque_readiness_proves_private_end_or_execution_or_usage": false,
+  "migration_executed": false,
+  "compiled_or_executed": false,
+  "new_media_captured": false,
+  "full_development_round_complete": false,
+  "test_definition_count": 27,
+  "planned_control_operations": 130,
+  "registered_control_schemas": 170,
+  "platform_tables": 89,
+  "control_http_operations": 90,
+  "native_sdk_data_plane_operations": 3,
+  "remaining": [
+    "实际E2E资源/执行租约与Host私有推理、原SDK受控入口、原OUTPUT和私有签收",
+    "独立信任/本机配对UI/Android JNI和媒体/LOCAL_SEGMENTED_1",
+    "全局4MiB背压与重排/独立计量/原业务接受与资金及真实资格",
+    "丢钥过期/未知文件残留显式恢复、实际固定库/物理机验证",
+    "全56任务222子项其余生产接线与测试源码完成后集中验证；DEV55延后/DEV32无证明关闭"
+  ]
+}

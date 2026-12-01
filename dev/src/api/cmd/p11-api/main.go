@@ -15,6 +15,7 @@ import (
 	"os/signal"
 	controlhttp "p11.local/compute/api/internal/http"
 	"p11.local/compute/gateway/platform/sdkhttp"
+	"p11.local/compute/internal/blindtransfer"
 	"p11.local/compute/internal/dispatch/device"
 	"p11.local/compute/internal/endpointregistry"
 	"p11.local/compute/internal/identity"
@@ -223,6 +224,7 @@ func run() error {
 		return err
 	}
 	defer closeSDK()
+	blindTransfer := &blindtransfer.Service{DB: db, PaymentEnvironment: os.Getenv("P11_PAYMENT_ENVIRONMENT")}
 	handler, err := controlhttp.New(controlhttp.Config{AllowedHosts: allowedHosts,
 		BrowserOrigin: os.Getenv("P11_BROWSER_ORIGIN"), InsecureLoopback: os.Getenv("P11_INSECURE_LOOPBACK") == "1", CursorKey: cursorKey,
 		Sessions: identity.Sessions{DB: db, Provider: provider, PepperVersion: "auth_v1", Peppers: map[string][]byte{"auth_v1": authPepper}, IdentityPepper: identityPepper, TTL: 12 * time.Hour},
@@ -238,6 +240,7 @@ func run() error {
 		Payments:          paymentService,
 		Refunds:           refundService,
 		EndpointDirectory: &endpointregistry.Service{DB: db},
+		BlindTransfer:     blindTransfer,
 		Routes:            routecontract.Service{DB: db, PaymentEnvironment: os.Getenv("P11_PAYMENT_ENVIRONMENT")}})
 	if err != nil {
 		return err
@@ -257,7 +260,9 @@ func run() error {
 	retireCtx, retireCancel := context.WithCancel(signalCtx)
 	retireDone := make(chan struct{})
 	go func() { defer close(retireDone); runResultRetirement(retireCtx, resultContent) }()
-	defer func() { retireCancel(); <-retireDone }()
+	blindRetireDone := make(chan struct{})
+	go func() { defer close(blindRetireDone); runBlindRetirement(retireCtx, blindTransfer) }()
+	defer func() { retireCancel(); <-retireDone; <-blindRetireDone }()
 	done := make(chan struct{})
 	shutdownDone := make(chan struct{})
 	go func() {

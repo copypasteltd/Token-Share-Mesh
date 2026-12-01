@@ -356,6 +356,7 @@ func rolesTx(ctx context.Context, tx pgx.Tx, p Principal) (Principal, error) {
 	for _, role := range p.Roles {
 		switch role {
 		case "BUYER":
+			p.Scopes = append(p.Scopes, "cipher:transfer")
 			p.Scopes = append(p.Scopes, "recipient:manage", "recipient:read")
 			p.Scopes = append(p.Scopes, "job:read", "job:decide", "job:cancel", "bill:read")
 			p.Scopes = append(p.Scopes, "refund:create", "refund:read")

@@ -180,6 +180,16 @@
     "platform_e2e_grant_blind_content_sdk_private_host_jni_complete": false,
     "compiled_or_executed": false
   },
+  "original_blind_transfer_source": {
+    "status": "SOURCE_ONLY_UNVERIFIED",
+    "annex": "docs/技术开发/附录-原订单密文授权与无钥转发源码.md",
+    "source_contract": "docs/技术开发/contracts/original-blind-transfer-source-v1.json",
+    "forward_source": "023_original_blind_transfer.sql",
+    "migration_executed": false,
+    "original_funded_call_and_blind_cipher_transport_source_wired": true,
+    "private_execution_sdk_host_jni_complete": false,
+    "compiled_or_executed": false
+  },
   "unproven_capabilities": [
     "PERSONAL_COMPUTE_SELLER_ADMISSION",
     "C2C_COMMISSION_SPLIT",

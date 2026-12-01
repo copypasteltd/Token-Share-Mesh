@@ -1782,7 +1782,10 @@
         "encryption_intents",
         "envelopes",
         "endpoint_public_bundles",
-        "endpoint_public_key_claims"
+        "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks"
       ],
       "technical_documents": [
         "docs/技术开发/16-身份授权与安全工程.md",
@@ -1831,7 +1834,12 @@
         "getOwnEndpointBundle",
         "rotateEndpointBundle",
         "revokeEndpointBundle",
-        "getOrderEndpointBundle"
+        "getOrderEndpointBundle",
+        "prepareOriginalBlindCall",
+        "getOriginalBlindCall",
+        "beginOriginalBlindObject",
+        "putOriginalBlindChunk",
+        "sealOriginalBlindObject"
       ],
       "tables": [
         "recipient_keys",
@@ -1839,6 +1847,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "devices",
         "device_request_nonces",
         "resources",
@@ -1895,7 +1906,16 @@
         "createJob",
         "listResults",
         "registerEnvelope",
-        "createCipherChannel"
+        "createCipherChannel",
+        "prepareOriginalBlindCall",
+        "getOriginalBlindCall",
+        "authorizeOriginalBlindObject",
+        "getOriginalBlindObject",
+        "beginOriginalBlindObject",
+        "putOriginalBlindChunk",
+        "getOriginalBlindChunk",
+        "sealOriginalBlindObject",
+        "revokeOriginalBlindCall"
       ],
       "tables": [
         "recipient_keys",
@@ -1903,6 +1923,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "devices",
         "device_request_nonces",
         "resources",
@@ -1969,7 +1992,16 @@
         "createOriginalResultReadGrant",
         "getOriginalResultContent",
         "getOriginalResultChunk",
-        "getOriginalResultUploadStatus"
+        "getOriginalResultUploadStatus",
+        "prepareOriginalBlindCall",
+        "getOriginalBlindCall",
+        "authorizeOriginalBlindObject",
+        "getOriginalBlindObject",
+        "beginOriginalBlindObject",
+        "putOriginalBlindChunk",
+        "getOriginalBlindChunk",
+        "sealOriginalBlindObject",
+        "revokeOriginalBlindCall"
       ],
       "tables": [
         "recipient_keys",
@@ -1977,6 +2009,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "devices",
         "device_request_nonces",
         "resources",
@@ -2054,6 +2089,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "devices",
         "device_request_nonces",
         "resources",
@@ -2112,6 +2150,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "audit_events",
         "feature_gates",
         "releases"
@@ -2161,6 +2202,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "audit_events",
         "feature_gates",
         "releases"
@@ -2215,7 +2259,11 @@
         "createOriginalResultReadGrant",
         "getOriginalResultContent",
         "getOriginalResultChunk",
-        "getOriginalResultUploadStatus"
+        "getOriginalResultUploadStatus",
+        "authorizeOriginalBlindObject",
+        "getOriginalBlindObject",
+        "getOriginalBlindChunk",
+        "revokeOriginalBlindCall"
       ],
       "tables": [
         "trade_qualifications",
@@ -2297,7 +2345,11 @@
         "createCapabilityRelease",
         "recordDisputeDecision",
         "updateFeatureGate",
-        "listAuditEvents"
+        "listAuditEvents",
+        "authorizeOriginalBlindObject",
+        "getOriginalBlindObject",
+        "getOriginalBlindChunk",
+        "revokeOriginalBlindCall"
       ],
       "tables": [
         "audit_events",
@@ -2316,6 +2368,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "reviews",
         "disputes",
         "appeals",
@@ -2807,6 +2862,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "audit_events",
         "feature_gates",
         "releases"
@@ -4136,14 +4194,22 @@
         "getOwnEndpointBundle",
         "rotateEndpointBundle",
         "revokeEndpointBundle",
-        "getOrderEndpointBundle"
+        "getOrderEndpointBundle",
+        "prepareOriginalBlindCall",
+        "getOriginalBlindCall",
+        "beginOriginalBlindObject",
+        "putOriginalBlindChunk",
+        "sealOriginalBlindObject"
       ],
       "tables": [
         "recipient_keys",
         "encryption_intents",
         "envelopes",
         "endpoint_public_bundles",
-        "endpoint_public_key_claims"
+        "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks"
       ],
       "technical_documents": [
         "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
@@ -4180,14 +4246,22 @@
         "DEV-44"
       ],
       "operation_ids": [
-        "registerEnvelope"
+        "registerEnvelope",
+        "prepareOriginalBlindCall",
+        "getOriginalBlindCall",
+        "beginOriginalBlindObject",
+        "putOriginalBlindChunk",
+        "sealOriginalBlindObject"
       ],
       "tables": [
         "recipient_keys",
         "encryption_intents",
         "envelopes",
         "endpoint_public_bundles",
-        "endpoint_public_key_claims"
+        "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks"
       ],
       "technical_documents": [
         "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
@@ -4224,7 +4298,11 @@
         "DEV-54"
       ],
       "operation_ids": [
-        "createCipherChannel"
+        "createCipherChannel",
+        "authorizeOriginalBlindObject",
+        "getOriginalBlindObject",
+        "getOriginalBlindChunk",
+        "revokeOriginalBlindCall"
       ],
       "tables": [
         "cipher_channels"
@@ -4295,6 +4373,9 @@
         "envelopes",
         "endpoint_public_bundles",
         "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks",
         "users",
         "role_grants",
         "api_keys",
@@ -4345,7 +4426,11 @@
         "completeAsset",
         "createAssetTransferGrant",
         "listResults",
-        "createCipherChannel"
+        "createCipherChannel",
+        "authorizeOriginalBlindObject",
+        "getOriginalBlindObject",
+        "getOriginalBlindChunk",
+        "revokeOriginalBlindCall"
       ],
       "tables": [
         "assets",
@@ -4535,14 +4620,22 @@
         "DEV-56"
       ],
       "operation_ids": [
-        "registerEnvelope"
+        "registerEnvelope",
+        "prepareOriginalBlindCall",
+        "getOriginalBlindCall",
+        "beginOriginalBlindObject",
+        "putOriginalBlindChunk",
+        "sealOriginalBlindObject"
       ],
       "tables": [
         "recipient_keys",
         "encryption_intents",
         "envelopes",
         "endpoint_public_bundles",
-        "endpoint_public_key_claims"
+        "endpoint_public_key_claims",
+        "blind_calls",
+        "blind_objects",
+        "blind_chunks"
       ],
       "technical_documents": [
         "docs/技术开发/07-统一协议网关与Sub2API改造.md",

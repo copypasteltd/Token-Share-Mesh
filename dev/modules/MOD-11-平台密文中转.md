@@ -27,6 +27,10 @@ P11｜开发细则 v1.0｜MOD-11｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | 索引 | operationId | 方法/路径 | 任务 | scope | 事务/幂等 |
 | --- | --- | --- | --- | --- | --- |
 | INT-011 | createCipherChannel | POST /cipher/channels | [DEV-31](../开发细则总表.md#DEV-31) | cipher:connect | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-124 | authorizeOriginalBlindObject | POST /blind-calls/{call_id}/objects | [DEV-31](../开发细则总表.md#DEV-31) | cipher:transfer | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-125 | getOriginalBlindObject | GET /blind-calls/{call_id}/objects/{object_id} | [DEV-31](../开发细则总表.md#DEV-31) | cipher:transfer | READ_PROJECTION / 见权威契约 |
+| INT-128 | getOriginalBlindChunk | GET /blind-calls/{call_id}/objects/{object_id}/chunks/{cipher_chunk_index} | [DEV-31](../开发细则总表.md#DEV-31) | cipher:transfer | READ_PROJECTION / 见权威契约 |
+| INT-130 | revokeOriginalBlindCall | POST /blind-calls/{call_id}/revoke | [DEV-31](../开发细则总表.md#DEV-31) | cipher:transfer | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
 
 [完整控制面、数据表与需求追踪](../docs/04-接口数据与需求追踪.md)；请求/响应 Schema 和响应码沿用既有 OpenAPI。
 
@@ -46,7 +50,7 @@ P11｜开发细则 v1.0｜MOD-11｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | 实施目标 | 实现平台opaque frame/channel、配额/有界重排、已认证本地媒体缓存/Range和签名收据。实现二进制盲转、4MiB共享配额/8ms聚合、原密文补传、完整认证后Range及签名回执唯一终态。 |
 | 原完成证据 | 平台不解密/猜token；无回执不自动成交；乱序/断流/缓存清理/重传有证据。E2E-07—13/15；原合法交付不因释放GPU失效，交付scope无计算权，无回执不自动成功。 |
 | 门槛 | POC-04、POC-09、E08 |
-| 控制操作 | createCipherChannel |
+| 控制操作 | createCipherChannel、authorizeOriginalBlindObject、getOriginalBlindObject、getOriginalBlindChunk、revokeOriginalBlindCall |
 | 需求约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-002](../docs/02-表格化需求约束.md#CON-002)、[CON-003](../docs/02-表格化需求约束.md#CON-003)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-012](../docs/02-表格化需求约束.md#CON-012)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-018](../docs/02-表格化需求约束.md#CON-018)、[CON-020](../docs/02-表格化需求约束.md#CON-020)、[CON-021](../docs/02-表格化需求约束.md#CON-021)、[CON-022](../docs/02-表格化需求约束.md#CON-022)、[CON-023](../docs/02-表格化需求约束.md#CON-023)、[CON-024](../docs/02-表格化需求约束.md#CON-024)、[CON-025](../docs/02-表格化需求约束.md#CON-025)、[CON-026](../docs/02-表格化需求约束.md#CON-026)、[CON-027](../docs/02-表格化需求约束.md#CON-027)、[CON-033](../docs/02-表格化需求约束.md#CON-033)、[CON-034](../docs/02-表格化需求约束.md#CON-034)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-044](../docs/02-表格化需求约束.md#CON-044)、[CON-046](../docs/02-表格化需求约束.md#CON-046) |
 | 统一交付 | 适用 CHK-01—08；不适用项注明理由；证据规则见 DOC-06 |
 
