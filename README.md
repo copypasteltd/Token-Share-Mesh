@@ -1,10 +1,14 @@
 # Token Share Mesh
 
+<!-- Generated from dev/repository/README.en.md.in; run dev/tools/构建仓库文档.py. -->
+
+<!-- PENDING-INVENTORY-20261202 -->
+**2026-12-02 · Documentation-only pending-work inventory:** [numbered report](dev/progress/未完成内容与代码缺口总表-2026-12-02.md) · [filterable Excel tracker](dev/progress/未完成内容与代码缺口总表-2026-12-02.xlsx) · [machine-readable snapshot](dev/progress/未完成内容与代码缺口总表-2026-12-02.json). Covers all 56 original tasks/222 steps, 50 consolidated known gap groups, 34 integration groups/177 registered remainders, suggested dependencies and closure criteria. Original implementation/code-plan statuses remain separate, including DEV-04/05/32 drift. This is not an exhaustive latent-defect audit, development resumption or new product verification; PAUSED and CODE_FIRST gates remain unchanged.
+<!-- /PENDING-INVENTORY-20261202 -->
+
 <!-- USER-PAUSE-20261202 -->
 **Development paused at the user’s request on 2026-12-02.** The [dated progress report](20261202进度说明文档.md) records the architecture, current source, all 56 tasks/222 unaccepted steps, final constraints and unfinished Android drafts. LS remains the latest formally registered source increment. This pause snapshot is not a completed development/acceptance round; no new build, test, runtime or media was produced.
 <!-- /USER-PAUSE-20261202 -->
-
-<!-- Generated from dev/repository/README.en.md.in; run dev/tools/构建仓库文档.py. -->
 
 <!-- R026-LS-CURRENT -->
 R026 adds [LS-001–060](docs/技术开发/附录-本地分段加密缓存与SDK重放源码.md): an explicit opt-in native buyer text cache under the same OS-locked node root. LOCAL_SEGMENTED_1 / AES256GCM_64K_1 uses independently authenticated 64 KiB segments, a unique random object ID and separately derived key, original command/request/receipt/endpoint scope, full durable reservation and an encrypted journal. Only two plaintext LRU slots exist across the entire cache Store. Original network secretstream stays sequential and byte-identical. After complete private verification and the recorded original read receipt, the ordinary SDK return pass also writes this cache. Verified SSE prefixes retain their behavior; successful JSON/SSE tails wait for file sync, exact length, actual close and the READY commit. Same-request retries recheck current original authority and read the cache without another original-cipher pass, inference or receipt signature. Explicit exact-generation retirement cancels/joins actual local uses before registered-file removal; interrupted writes never rerun automatically, retirement timeouts retain the original gate and new local copies require new IDs/key domains. One listener-owned idle-only expiry worker is joined on close. Native parent cancellation precedes every join/key/root release; four metadata-only CLI actions expose init/status/retire/clean. Missing or bad anchored journals and unknown staging/orphan files fail closed without a reset or plaintext fallback. 39 new test definitions are uncompiled/unexecuted. The unpublished 1 MiB storage draft is superseded for this suite. No SQL/control API/table was added: 166 planned controls / 226 schemas / 120 tables / 137 control handler sources, plus three platform and three local SDK paths. Android/JNI, media Range/ComfyUI, cross-language vectors/review, global 4 MiB and all-copy disk budgets, unknown-root/staging/orphan/lost-key recovery, physical-device/performance evidence and the rest of all 56 tasks/222 steps remain open. No compiler, test, validator, migration, runtime or new media ran. The same CODE_FIRST round remains incomplete; DEV32 stays off without real proof and DEV55 is deferred.
@@ -39,7 +43,7 @@ The [NB-R1 requirements](docs/需求推进/NB-1.0/README.md) connect the [five f
 | Latest source round | R025 · PASSED_FOR_CONTROL_AND_RELAY_SUBSET_ONLY |
 | Native test evidence | 300 passed · control/native/relay source subsets only |
 | Full product acceptance | 80 NOT_EXECUTED |
-| Source goal | ACTIVE |
+| Source goal | PAUSED |
 
 R017 connects internal native-text input and initial lease admission: the actual body is strictly validated and stored with AES-256-GCM. The original order, current scoped key/qualification, same-order funding and existing full per-call hold are rechecked before an explicitly FREE native-device resource, dual fences, metadata manifest, signed first lease (at most 45 seconds within the original hard deadline), safe event and durable delivery intent commit atomically. Original-key recovery never replaces input/owner or renews authority; expiry, revocation and unknown outcomes retain budget and ownership. This protects PLAINTEXT storage only, not customer E2E or provider blindness. Model listeners, actual claim/content delivery, production secrets/independent trust, real engines/usage/payments and LP/PE remain pending. Forward009 adds seven columns/one FK; 001–008 and native SQLite DDL retain their bytes. The scope remains 34/93 operations and 65 tables. Platform generations stop at the persisted signed-bigint limit. [EI-001–030](docs/技术开发/附录-原生输入加密与首租约原子准入.md) · [R017](dev/tests/evidence/R017-验证报告.md) · [56/222](dev/progress/R017-本轮实现与完整待办.md)。
 

@@ -1,0 +1,1258 @@
+{
+  "schema": "p11.gap-catalog/1",
+  "baseline": "c59641a",
+  "report_date": "2026-12-02",
+  "goal_status": "PAUSED",
+  "coverage": "All known registered unfinished scope consolidated into 50 actionable groups; not a claim that all latent defects were discovered",
+  "typeLegend": {
+    "C": "生产代码尚需补齐或完整性待核",
+    "J": "跨模块/实际依赖/入口接线未闭环",
+    "R": "故障恢复/原状态处理未完",
+    "V": "验证/真机/性能/安全证据未取得，非纯代码不存在",
+    "E": "外部授权/许可/真实渠道依赖",
+    "D": "文档/编号/状态/交付材料",
+    "F": "用户明确延后"
+  },
+  "gaps": [
+    {
+      "id": "G-001",
+      "title": "Android小时会话门闩补丁未闭合",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "恢复后首批",
+      "task_ids": [
+        "DEV-41",
+        "DEV-42"
+      ],
+      "current": "原租赁Owner调用mesh_rental，但固定ExecutionGate替换清单仍只加入mesh_media/mesh_recovery",
+      "next_action": "补齐固定上游补丁、原准备工具和同槽调用；保留普通聊天/API/共享互斥",
+      "closure": "固定补丁、调用与源材料一致；准备/运行/清理均归同原session和代数",
+      "source_refs": [
+        "dev/src/client/android/integration-patches.json#L7-L12",
+        "dev/src/client/android/overlay/app/src/main/java/com/lma/app/MeshRentalOwner.java#L43"
+      ],
+      "evidence_kind": "源码与暂停快照直接可见",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-002",
+      "title": "AR草稿未完成正式编号及机器合同登记",
+      "types": [
+        "D",
+        "J"
+      ],
+      "recommended_order": "恢复后首批",
+      "task_ids": [
+        "DEV-41",
+        "DEV-42",
+        "DEV-43",
+        "DEV-44",
+        "DEV-56"
+      ],
+      "current": "AR001—050/IMP228—235仅预留草稿；正式进度仍停LS",
+      "next_action": "逐条补50条约束、机器合同、编号/全局进度/生成源与阅读材料；不重跑旧整理器覆盖LS",
+      "closure": "草稿与正式登记、实际代码和未验证状态一一对应，不伪造完成",
+      "source_refs": [
+        "20261202进度说明文档.md#L101-L116",
+        "docs/技术开发/附录-Android原租赁准备与签名控制源码.md#L1-L15"
+      ],
+      "evidence_kind": "暂停快照明确登记",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-003",
+      "title": "Android原session invocation执行链尚缺",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "首批之后",
+      "task_ids": [
+        "DEV-42"
+      ],
+      "current": "现有小时草稿仅准备/控制，没有原会话invocation inbox与串行实际调用闭环",
+      "next_action": "实现原session原键一次提交、串行调用、后端ID与原结果归属；不伪造T1 attempt",
+      "closure": "同会话不重复提交，子调用不释放父占位；prepare不能冒充执行",
+      "source_refs": [
+        "20261202进度说明文档.md#L105-L116",
+        "docs/技术开发/附录-Android原租赁准备与签名控制源码.md#L11-L23"
+      ],
+      "evidence_kind": "暂停快照明确登记",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-004",
+      "title": "Android媒体输入/实际生成/结果/导出未闭环",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "依赖G-003",
+      "task_ids": [
+        "DEV-42",
+        "DEV-37"
+      ],
+      "current": "早期单任务MeshMediaRunner与小时会话草稿分离",
+      "next_action": "接原会话素材、真实image/video调用、结果缓存、取回/导出/撤权；保持CPU/Vulkan实际身份",
+      "closure": "完整输入→原引擎→结果→取回→清理源码连通；不得按件加收",
+      "source_refs": [
+        "docs/技术开发/附录-Android原租赁准备与签名控制源码.md#L13-L21",
+        "20261202进度说明文档.md#L111-L116"
+      ],
+      "evidence_kind": "暂停快照明确登记",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-005",
+      "title": "Android小时产品资格、双ready与计量未接齐",
+      "types": [
+        "J",
+        "E"
+      ],
+      "recommended_order": "与租赁并行设计",
+      "task_ids": [
+        "DEV-33",
+        "DEV-34",
+        "DEV-42"
+      ],
+      "current": "JWS/控制ALLOW不授市场资格或计费权",
+      "next_action": "接独立双方ready、真实资源范围APP_EXECUTION_SLOT与可用区间、资金及最终清理ACK",
+      "closure": "准备零费、双ready单次起表、确认区间才计费；手机不标独占GPU",
+      "source_refs": [
+        "docs/技术开发/附录-Android原租赁准备与签名控制源码.md#L13-L23",
+        "20261202进度说明文档.md#L116"
+      ],
+      "evidence_kind": "源码关闭标记与登记一致",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-006",
+      "title": "Android本机SDK/凭据与完整LLM调用仍待",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "依赖G-003及路由",
+      "task_ids": [
+        "DEV-42",
+        "DEV-47"
+      ],
+      "current": "小时准备草稿未接本机SDK、凭据交接和完整LLM/更多模态",
+      "next_action": "为批准的本地入口接原合同凭据、字段profile和执行槽；未支持字段明确拒绝",
+      "closure": "本人确认、scope分离、未知不新购；不能PC代理冒手机执行",
+      "source_refs": [
+        "20261202进度说明文档.md#L116",
+        "dev/src/client/android/README.md#L59-L63"
+      ],
+      "evidence_kind": "登记剩余范围",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-007",
+      "title": "Android运行后强杀/重启恢复范围不足",
+      "types": [
+        "C",
+        "R"
+      ],
+      "recommended_order": "依赖实际调用",
+      "task_ids": [
+        "DEV-43",
+        "DEV-20"
+      ],
+      "current": "现草稿只恢复NO_INVOCATION_STARTED准备所有者",
+      "next_action": "补实际运行后的原backend/owner/journal恢复、先停止/核对/清理，再决定可复用；不按重启自动续算",
+      "closure": "明确准备恢复和运行恢复边界，旧控制不可重开已撤执行",
+      "source_refs": [
+        "20261202进度说明文档.md#L107-L116",
+        "dev/src/client/android/README.md#L28-L30"
+      ],
+      "evidence_kind": "暂停快照明确登记",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-008",
+      "title": "Android升级排空与两模式生命周期仍待收口",
+      "types": [
+        "C",
+        "J",
+        "R"
+      ],
+      "recommended_order": "恢复后全量范围",
+      "task_ids": [
+        "DEV-41",
+        "DEV-43"
+      ],
+      "current": "单任务与小时持久日志、服务父关闭已有草稿；完整升级/失败路径未齐",
+      "next_action": "补受签APK升级drain、模型引用和门闩互斥、前台条件变化/取消/真实join与原owner归档",
+      "closure": "升级不恢复旧ACTIVE，不覆盖原LMA安装/模型；失败保留占用",
+      "source_refs": [
+        "20261202进度说明文档.md#L105-L116",
+        "dev/src/client/android/README.md#L22-L34"
+      ],
+      "evidence_kind": "登记与测试源尚未执行",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-009",
+      "title": "Android/JNI端到端加密尚未接入",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "加密全链阶段",
+      "task_ids": [
+        "DEV-30",
+        "DEV-41",
+        "DEV-44"
+      ],
+      "current": "Go原生文本加密与手机私有目录不能代JNI内容链",
+      "next_action": "同批准库接内部JNI、独立用途密钥、原输入输出/回执、撤权和重装；不新增Go/Node/Python第二栈",
+      "closure": "手机内容不进WebView/logcat/个人历史；基础E2E与增强标签分开",
+      "source_refs": [
+        "dev/src/client/android/README.md#L9-L19",
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md#L246-L266"
+      ],
+      "evidence_kind": "最新LS剩余范围明确",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-010",
+      "title": "Android分段缓存与媒体Range未接入",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "依赖G-009",
+      "task_ids": [
+        "DEV-30",
+        "DEV-37",
+        "DEV-44"
+      ],
+      "current": "LS只接原生买方三文本；手机和媒体不在已接范围",
+      "next_action": "接JNI本地分段认证、全实例LRU/范围读取和媒体sink；完整顺序认证后才Range",
+      "closure": "不把网络secretstream当随机读；多副本纳入真实资源预算",
+      "source_refs": [
+        "dev/src/client/segmentedcache/README.md#L3-L13",
+        "docs/技术开发/附录-本地分段加密缓存与SDK重放源码.md#L7-L26"
+      ],
+      "evidence_kind": "模块说明直接限制",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-011",
+      "title": "Comfy完整实际运行包/节点模型组合不齐",
+      "types": [
+        "C",
+        "E"
+      ],
+      "recommended_order": "桌面媒体",
+      "task_ids": [
+        "DEV-21",
+        "DEV-22",
+        "DEV-07"
+      ],
+      "current": "已有目录/有限节点安装/私有Worker源码，完整实际包与合格配方材料未齐",
+      "next_action": "形成固定Python/Comfy/依赖/媒体工具包、模型与节点许可、独立签名及可替换环境；不直接运行上游脚本",
+      "closure": "逐文件可追溯包与模型/节点组合，未审节点不加载",
+      "source_refs": [
+        "20261202进度说明文档.md#L84-L99",
+        "dev/progress/code-first-plan.json#L45383"
+      ],
+      "evidence_kind": "集成登记尚未完成；非所有Comfy源码缺失",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-012",
+      "title": "Windows/Linux独立低权限与全部内核生命周期未收口",
+      "types": [
+        "C",
+        "J",
+        "E"
+      ],
+      "recommended_order": "桌面执行",
+      "task_ids": [
+        "DEV-21",
+        "DEV-22",
+        "DEV-23",
+        "DEV-07"
+      ],
+      "current": "历史Windows CUDA子集不是两OS/所有引擎的真实隔离证明",
+      "next_action": "补各OS受限账号/ACL/管道/子进程归属和内核替换排空回滚；Linux交叉编译不能替物理运行",
+      "closure": "各端实际停止/目录边界/版本漂移和回滚保持最高围栏",
+      "source_refs": [
+        "20261202进度说明文档.md#L33-L38",
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md#L246-L266"
+      ],
+      "evidence_kind": "产品目标与最新登记剩余",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-013",
+      "title": "公开媒体SDK与原结果传输/最终ACK未闭环",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "媒体协议",
+      "task_ids": [
+        "DEV-22",
+        "DEV-27",
+        "DEV-36",
+        "DEV-37"
+      ],
+      "current": "本机STANDARD媒体Handler/会话/结果源已写，公开远端SDK全链仍待",
+      "next_action": "接原路由、批准Images/Videos/Audio/Responses资产、原结果传输/最终ACK和独立留存",
+      "closure": "保留原session/owner/scope；认证尾/成功尾不伪造；媒体取回非自动接受",
+      "source_refs": [
+        "dev/progress/code-first-plan.json#L45603",
+        "20261202进度说明文档.md#L72-L99"
+      ],
+      "evidence_kind": "最新集成remaining登记",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-014",
+      "title": "媒体实际网络、全格式和取消/恢复组合仍待",
+      "types": [
+        "C",
+        "J",
+        "R"
+      ],
+      "recommended_order": "依赖G-013",
+      "task_ids": [
+        "DEV-24",
+        "DEV-27",
+        "DEV-36",
+        "DEV-37"
+      ],
+      "current": "PNG/fMP4/WAV/GLB私有编码和缓存源不是全部公开能力",
+      "next_action": "补批准格式/大小/时长/引用、网络监听、Range、独立取消/导出/清理和未知恢复；无任意URL或外部GLB脚本",
+      "closure": "实际原文件/摘要/完整终态与当前授权绑定；不静默截断或降档",
+      "source_refs": [
+        "dev/progress/code-first-plan.json#L45308",
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md#L236-L252"
+      ],
+      "evidence_kind": "登记剩余及完整规格",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-015",
+      "title": "LM Studio三层兼容封装完整度不足",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "桌面LLM",
+      "task_ids": [
+        "DEV-23"
+      ],
+      "current": "llama.cpp私有Worker与LM Studio兼容是独立分支",
+      "next_action": "补lms/llmster/runtime三层版本、独立配置、模型管理/取消/usage与重开恢复；最后一跳明文/日志资格单列",
+      "closure": "不能把新原生Worker冒称LM Studio；兼容分支不继承隐私资格",
+      "source_refs": [
+        "docs/技术开发/01-总体技术架构与技术选型.md#L39-L50",
+        "20261202进度说明文档.md#L33-L38"
+      ],
+      "evidence_kind": "明确保留的全量任务",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-016",
+      "title": "可信本人批准UI与本机管理/调用分权未齐",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "设备可信入口",
+      "task_ids": [
+        "DEV-06",
+        "DEV-24",
+        "DEV-33",
+        "DEV-47"
+      ],
+      "current": "已有批准库和元数据CLI，完整可信UI/批准更新与LAN仍待",
+      "next_action": "补本人核对端点/内核/模型/资源/政策的可信操作、管理与模型凭据隔离、撤销更新和有限LAN配对",
+      "closure": "网络任务或token不能自造本人批准；缺批准不执行",
+      "source_refs": [
+        "dev/progress/code-first-plan.json#L45317",
+        "20261202进度说明文档.md#L151-L166"
+      ],
+      "evidence_kind": "最新剩余范围",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-017",
+      "title": "常驻提供方旧进程/空claim/崩溃恢复未收口",
+      "types": [
+        "C",
+        "R"
+      ],
+      "recommended_order": "原生恢复",
+      "task_ids": [
+        "DEV-20",
+        "DEV-21",
+        "DEV-23",
+        "DEV-51"
+      ],
+      "current": "PD/BH常驻接线已有，原空claim版本/旧进程托管/容量轮换等仍开放",
+      "next_action": "补原命令恢复、过期未RECEIVE、孤进程真实停工、warmup未知owner与崩溃密文退役；不凭PID消失释放",
+      "closure": "原owner和原结果寿命分离，关停实际join后再释根钥/锁",
+      "source_refs": [
+        "dev/src/client/node/README.md#L37-L41",
+        "dev/progress/code-first-plan.json#L46187"
+      ],
+      "evidence_kind": "最新PD/BH/BR登记剩余",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-018",
+      "title": "丢钥/未知根/暂存/孤儿文件精确恢复工具未完",
+      "types": [
+        "C",
+        "R"
+      ],
+      "recommended_order": "加密恢复",
+      "task_ids": [
+        "DEV-20",
+        "DEV-29",
+        "DEV-30",
+        "DEV-31",
+        "DEV-37"
+      ],
+      "current": "损坏锚定状态当前拒绝，不提供通用reset；入站原字节续传已部分实现",
+      "next_action": "补明确版本化恢复决定、原文件归属/替换残留核验、丢钥终态和受控归档；不自动重建身份或盲重推理",
+      "closure": "未知状态保守关闭；保留原密文/回执/账证和最高代数",
+      "source_refs": [
+        "dev/src/client/segmentedcache/README.md#L9-L13",
+        "dev/src/client/blindbuyer/README.md#L9-L19"
+      ],
+      "evidence_kind": "源码模块说明直接限制",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-019",
+      "title": "OUTBOUND加密中断与历史上限归档仍待",
+      "types": [
+        "C",
+        "R"
+      ],
+      "recommended_order": "依赖G-018",
+      "task_ids": [
+        "DEV-29",
+        "DEV-30",
+        "DEV-31",
+        "DEV-37"
+      ],
+      "current": "BR恢复原INBOUND/READING，出站加密重开仍关闭；LS历史达到上限未有完整归档",
+      "next_action": "设计原epoch/key/状态丢失边界、显式失败/重授权和历史精确归档；不能用原序号再加密",
+      "closure": "只重传原密文；新封装须新授权/域且无新推理权",
+      "source_refs": [
+        "dev/src/client/blindbuyer/README.md#L9-L19",
+        "dev/progress/code-first-plan.json#L46584"
+      ],
+      "evidence_kind": "最新BR/LS剩余范围",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-020",
+      "title": "整个Node的4MiB流控与重排未证明/未齐",
+      "types": [
+        "C",
+        "J",
+        "V"
+      ],
+      "recommended_order": "资源闭环",
+      "task_ids": [
+        "DEV-30",
+        "DEV-31",
+        "DEV-37"
+      ],
+      "current": "LS全Store两槽只是局部界限，不是全Node流/协议/producer内存总额",
+      "next_action": "实现跨owner共享容量预留、32块/2MiB重排及4MiB统一背压，控制通道独立；统一并发取消/join",
+      "closure": "跨路径缓冲不重复放大；源码预算与实际峰值分别留证",
+      "source_refs": [
+        "dev/src/client/segmentedcache/README.md#L13",
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md#L148-L165"
+      ],
+      "evidence_kind": "模块限制与规范预算",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-021",
+      "title": "多副本磁盘预算/媒体缓存统一计量仍待",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "存储资源",
+      "task_ids": [
+        "DEV-17",
+        "DEV-30",
+        "DEV-31",
+        "DEV-37"
+      ],
+      "current": "网络密文、原结果仓、本地分段/媒体缓存分别有局部配额",
+      "next_action": "统一多副本最坏磁盘预留、暂存/历史/退役占用及取消后的释放事实；覆盖Android/Comfy受控文件",
+      "closure": "先完整预留后写；UNKNOWN删除或未join不释放容量",
+      "source_refs": [
+        "docs/技术开发/附录-本地分段加密缓存与SDK重放源码.md#L7-L26",
+        "dev/progress/code-first-plan.json#L46584"
+      ],
+      "evidence_kind": "最新LS剩余范围",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-022",
+      "title": "E2E读取回执→正式业务接受链仍待",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "资金与隐私交汇",
+      "task_ids": [
+        "DEV-19",
+        "DEV-31",
+        "DEV-39"
+      ],
+      "current": "BO/BC/BR已有READ_COMPLETE原回执，不等于质量接受或SDK进程收妥",
+      "next_action": "补本人批准验收政策/明确接受、取消/超时/争议唯一终态和原签名到成交账证",
+      "closure": "读完/解密/HTTP200不能自动产生佣金或释放预算",
+      "source_refs": [
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md#L208-L216",
+        "20261202进度说明文档.md#L157-L160"
+      ],
+      "evidence_kind": "规范明确与最新登记开放",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-023",
+      "title": "三协议SDK端到端实时链与付款前授权未齐",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "标准入口",
+      "task_ids": [
+        "DEV-11",
+        "DEV-25",
+        "DEV-26"
+      ],
+      "current": "已有SI平台非流式、BC本机三协议、PD/BH常驻源码；非完全缺SDK",
+      "next_action": "补全部profile的实时SSE、原路由/当前资格/付款前授权/原凭据恢复与客户端版本契约",
+      "closure": "标准请求不丢字段，不自动代购或换卖家；成功尾依完整终态",
+      "source_refs": [
+        "dev/progress/code-first-plan.json#L46187",
+        "20261202进度说明文档.md#L84-L99"
+      ],
+      "evidence_kind": "登记跨组收口，避免沿旧remaining重复判缺",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-024",
+      "title": "Sub2API增量/工具/缓存/媒体完整语义未完",
+      "types": [
+        "C",
+        "J",
+        "E"
+      ],
+      "recommended_order": "协议桥",
+      "task_ids": [
+        "DEV-25",
+        "DEV-26",
+        "DEV-27",
+        "DEV-28"
+      ],
+      "current": "SB已有固定快照、六对BUFFERED文本转换，但新档位未发布",
+      "next_action": "补真正增量跨方言、工具往返/缓存/推理/媒体字段、profile资格化路由；完成独立构建和许可交付",
+      "closure": "BUFFERED不能标实时SSE；未知/无法保真字段明确拒绝",
+      "source_refs": [
+        "dev/src/gateway/sub2compat/README.md#L13-L23",
+        "dev/progress/code-first-plan.json#L46551"
+      ],
+      "evidence_kind": "源码说明直接限制",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-025",
+      "title": "获准PayLauncher与Machine Proof获取缺口",
+      "types": [
+        "C",
+        "J",
+        "E"
+      ],
+      "recommended_order": "付款硬门槛",
+      "task_ids": [
+        "DEV-13",
+        "DEV-45"
+      ],
+      "current": "Web AppModel未注入获准launcher；付款组件按launchAvailable保持关闭",
+      "next_action": "落实官方适用客户端能力与小程序原付款/Proof适配，真实回前台查原单；不得普通tradePay伪造Proof",
+      "closure": "原买方/卖家/app/service/金额/原号一致，客户端成功不记PAID",
+      "source_refs": [
+        "dev/src/web/src/main.tsx#L19-L21",
+        "dev/src/web/src/payment.tsx#L22-L26"
+      ],
+      "evidence_kind": "源码直接可见；外部能力尚无证据",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-026",
+      "title": "可信配对/批准更新/LAN与开发者key工作台未齐",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "可信入口",
+      "task_ids": [
+        "DEV-03",
+        "DEV-06",
+        "DEV-11",
+        "DEV-24",
+        "DEV-29",
+        "DEV-44",
+        "DEV-47"
+      ],
+      "current": "库/CLI、公钥目录存在，不等于真实账户与本机独立信任已完成",
+      "next_action": "补一次配对、独立指纹、批准变更、key创建/撤销与RouteContract映射、LAN有限授权/Origin",
+      "closure": "不借平台同页指纹自证；私钥/Proof不入URL或普通浏览器持久层",
+      "source_refs": [
+        "20261202进度说明文档.md#L33-L38",
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md#L83-L97"
+      ],
+      "evidence_kind": "当前快照与规格未关闭范围",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-027",
+      "title": "真实个人C2C收款/退款/分账/转供授权未获证",
+      "types": [
+        "E",
+        "J"
+      ],
+      "recommended_order": "正式收费前",
+      "task_ids": [
+        "DEV-05",
+        "DEV-13",
+        "DEV-25",
+        "DEV-40"
+      ],
+      "current": "代码适配不证明seller/app/service/代调用/佣金/退款/订阅转供资格",
+      "next_action": "按主体/地区/商品/用途取得正式证据并实现匹配的渠道capabilities与撤销；不自建钱包或平台归集私下转账",
+      "closure": "真实渠道与订阅许可分别准入；证据未齐保持禁售",
+      "source_refs": [
+        "docs/技术开发/13-支付退款账务与渠道结算.md#L68-L86",
+        "20261202进度说明文档.md#L84-L99"
+      ],
+      "evidence_kind": "外部依赖，不能列为纯代码不存在",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-028",
+      "title": "正式带费/分账新售与退款合同未完成",
+      "types": [
+        "C",
+        "J",
+        "E"
+      ],
+      "recommended_order": "金融闭环",
+      "task_ids": [
+        "DEV-09",
+        "DEV-15",
+        "DEV-40"
+      ],
+      "current": "SF当前新售/批次只限直收无费；条件royalty适配不是启售权",
+      "next_action": "补平台费/佣金/渠道费承担、原新售价版/授权、分账/退款合同与资格消费；旧合同不暗改",
+      "closure": "四类金额分开且可原号追溯；不因适配器存在开放带费",
+      "source_refs": [
+        "dev/src/internal/payments/README.md#L66-L70",
+        "dev/progress/code-first-plan.json#L46522"
+      ],
+      "evidence_kind": "最新SF登记剩余",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-029",
+      "title": "已赚取服务退款/佣金差额冲正未收口",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "金融闭环",
+      "task_ids": [
+        "DEV-14",
+        "DEV-39",
+        "DEV-40"
+      ],
+      "current": "已有未消费价款退款和部分平衡镜像，不覆盖所有已赚取费用",
+      "next_action": "补已接受服务/部分退款/渠道费/平台佣金的累计目标重算、独立审核与追加冲正；不覆旧分录",
+      "closure": "退款累计不超实付，UNKNOWN占额度，已到账售后按获准协议",
+      "source_refs": [
+        "dev/progress/code-first-plan.json#L46522",
+        "docs/技术开发/13-支付退款账务与渠道结算.md#L104-L110"
+      ],
+      "evidence_kind": "最新SF剩余，早期RT/RA细节结合后续阅读",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-030",
+      "title": "原号失败复核、历史金融导入与争议交叉恢复仍待",
+      "types": [
+        "C",
+        "R",
+        "J"
+      ],
+      "recommended_order": "金融恢复",
+      "task_ids": [
+        "DEV-10",
+        "DEV-14",
+        "DEV-16",
+        "DEV-39",
+        "DEV-40",
+        "DEV-49"
+      ],
+      "current": "原付款/退款/收益查询和争议hold子集已有",
+      "next_action": "补权威失败同号复核重试、历史原金融材料重验签导入、超时/撤销/并发恢复与争议释放规则",
+      "closure": "客服建议不授资金权；旧签名/UNKNOWN不改为零或自动新退",
+      "source_refs": [
+        "dev/progress/code-first-plan.json#L46522",
+        "docs/技术开发/13-支付退款账务与渠道结算.md#L96-L110"
+      ],
+      "evidence_kind": "最新SF与既有原号不变量",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-031",
+      "title": "付费续租不是短执行权续签，持久财务链仍缺",
+      "types": [
+        "C",
+        "J",
+        "E"
+      ],
+      "recommended_order": "租赁金融",
+      "task_ids": [
+        "DEV-10",
+        "DEV-12",
+        "DEV-15",
+        "DEV-35"
+      ],
+      "current": "已写45秒执行权续签/控制，不等于追加付费租期",
+      "next_action": "接续租报价→原独立支付→唯一RENTAL_RENEWAL用途→不可变附约→预算容量/期限原子落库",
+      "closure": "原付款UNKNOWN不延时；不在运行SSE中插402；不得重置原费率/额度",
+      "source_refs": [
+        "dev/progress/code-first-plan.json#L45317",
+        "docs/技术开发/13-支付退款账务与渠道结算.md#L80-L86"
+      ],
+      "evidence_kind": "租赁登记明确未接齐",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-032",
+      "title": "独立双方ready与可用区间生产未齐",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "租赁计量",
+      "task_ids": [
+        "DEV-33",
+        "DEV-34",
+        "DEV-35"
+      ],
+      "current": "区间并集/故障扣除算法已有，但独立就绪/可用证据和最终确认未闭环",
+      "next_action": "实现两端实际准备、单次起表、序号/单调时/故障水位及不可变修订/账单",
+      "closure": "准备不收费，无法确认尾段不计；控制200和在线心跳不是可用小时",
+      "source_refs": [
+        "dev/progress/code-first-plan.json#L45317",
+        "20261202进度说明文档.md#L231-L234"
+      ],
+      "evidence_kind": "登记与全量任务",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-033",
+      "title": "可信token/小时用量证据生产端与资格未齐",
+      "types": [
+        "C",
+        "J",
+        "E"
+      ],
+      "recommended_order": "计费硬门槛",
+      "task_ids": [
+        "DEV-12",
+        "DEV-23",
+        "DEV-34",
+        "DEV-38"
+      ],
+      "current": "DA已有计量验签/价格消费者，实际独立生产与资格未齐",
+      "next_action": "接真实引擎/tokenizer/模板/输入输出缓存语义与受批准计数配方；小时独立水位同合同",
+      "closure": "未知不当0、不以协议usage自报直接扣款；真实证据和计算函数分开",
+      "source_refs": [
+        "dev/progress/code-first-plan.json#L46069",
+        "20261202进度说明文档.md#L430-L437"
+      ],
+      "evidence_kind": "登记明确生产端缺口",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-034",
+      "title": "平台独立清理确认、原owner与预算释放未闭环",
+      "types": [
+        "C",
+        "J",
+        "R"
+      ],
+      "recommended_order": "资源硬门槛",
+      "task_ids": [
+        "DEV-12",
+        "DEV-17",
+        "DEV-18",
+        "DEV-20",
+        "DEV-35",
+        "DEV-36",
+        "DEV-51"
+      ],
+      "current": "本机STOP/清理门槛已有，不等于平台独立回执/财务释放完成",
+      "next_action": "接原会话独立停工对账、签名清理回执、同owner/generation CAS和预算资格消费/释放",
+      "closure": "子调用不释放父session；超时/kill/断线不造清理证明",
+      "source_refs": [
+        "dev/progress/code-first-plan.json#L45317",
+        "docs/技术开发/06-调度资源锁与执行租约.md#L25-L47"
+      ],
+      "evidence_kind": "最新租赁remaining明确",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-035",
+      "title": "同卖家一次重派、唯一接受与最终账单组合未完",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "交易闭环",
+      "task_ids": [
+        "DEV-10",
+        "DEV-12",
+        "DEV-19",
+        "DEV-38",
+        "DEV-39"
+      ],
+      "current": "接受取消子集、镜像账已有；跨attempt/端点/模式与计量全链未齐",
+      "next_action": "补同卖家合格设备一次重派、E2E换端重封、持久签收超时、当前尝试唯一接受与最终计量入账",
+      "closure": "跨卖家须新单；不得拼接不同模型SSE或双记收益",
+      "source_refs": [
+        "docs/技术开发/06-调度资源锁与执行租约.md#L37-L47",
+        "dev/progress/code-first-plan.json#L46069"
+      ],
+      "evidence_kind": "保留全量DEV19/DA未收口",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-036",
+      "title": "全量渠道对账/差异队列/双人修复未完成",
+      "types": [
+        "C",
+        "J",
+        "R",
+        "E"
+      ],
+      "recommended_order": "财务闭环",
+      "task_ids": [
+        "DEV-14",
+        "DEV-16",
+        "DEV-40",
+        "DEV-48",
+        "DEV-49",
+        "DEV-51"
+      ],
+      "current": "已有原号局部查询与SF财务台，不是完整账单对账",
+      "next_action": "补支付/退款/佣金/卖家到账全量导入、差异归类、分权审查与追加补偿、原号恢复及历史重验",
+      "closure": "已受理不当到账；直收不二付，GMV不当平台收入",
+      "source_refs": [
+        "dev/progress/code-first-plan.json#L46522",
+        "docs/技术开发/13-支付退款账务与渠道结算.md#L104-L114"
+      ],
+      "evidence_kind": "最新SF开放范围",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-037",
+      "title": "秘密ACL/轮换/独占宿主与跨进程恢复待收口",
+      "types": [
+        "C",
+        "J",
+        "R",
+        "V"
+      ],
+      "recommended_order": "金融安全",
+      "task_ids": [
+        "DEV-03",
+        "DEV-13",
+        "DEV-16",
+        "DEV-48"
+      ],
+      "current": "PH/RT/SF等有受控根/独立钥环与join源码，真实ACL/崩溃组合未验证",
+      "next_action": "补齐各宿主secret轮换保留/撤销、原回执存储/关闭及跨进程恢复的全部生产接线和测试源",
+      "closure": "各用途钥不混用，原签名材料可核，不以本地配置自授审核权",
+      "source_refs": [
+        "dev/progress/code-first-plan.json#L45893",
+        "dev/src/internal/payments/README.md#L15-L28"
+      ],
+      "evidence_kind": "代码/验证混合项须分别验",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-038",
+      "title": "同意/删除/最小披露全生命周期尚不完整",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "隐私基础",
+      "task_ids": [
+        "DEV-04"
+      ],
+      "current": "DS有限披露已存在，不代表平台全部处理目的/删除/审计闭环",
+      "next_action": "补实际政策版本发布、按用途消费同意、任务/账号/证据删除和必要账证分离、完整限时访问审计",
+      "closure": "不索完整私钥，撤销即时关闭新访问；清理失败留真实待办",
+      "source_refs": [
+        "20261202进度说明文档.md#L201-L204",
+        "dev/progress/implementation-status.json#L1434"
+      ],
+      "evidence_kind": "任务仍进行中，非全无实现",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-039",
+      "title": "卖家审核/尾单退出/挂牌编辑和信誉链未齐",
+      "types": [
+        "C",
+        "J",
+        "E"
+      ],
+      "recommended_order": "市场闭环",
+      "task_ids": [
+        "DEV-05",
+        "DEV-08",
+        "DEV-46",
+        "DEV-50"
+      ],
+      "current": "卖家申请/退出/市场及RP评价子集已有",
+      "next_action": "补正式主体/渠道/设备许可审核、未来挂牌时段价格编辑、退出尾单、退款争议与生产信誉资格联动",
+      "closure": "申请不自授seller；评价不授设备隐私或资金资格",
+      "source_refs": [
+        "20261202进度说明文档.md#L199-L209",
+        "dev/src/internal/reputation/README.md#L3-L7"
+      ],
+      "evidence_kind": "最新模块源与任务登记",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-040",
+      "title": "组合证据审核、发布撤销与在途影响未齐",
+      "types": [
+        "C",
+        "J",
+        "E"
+      ],
+      "recommended_order": "准入基础",
+      "task_ids": [
+        "DEV-07",
+        "DEV-08",
+        "DEV-46",
+        "DEV-48",
+        "DEV-52"
+      ],
+      "current": "已有当前资格/撤销复核和默认关闭，完整证据运营未闭环",
+      "next_action": "补seller/device/SKU/mode/privacy/profile/region真实材料、独立审核、过期广播与受影响旧单善后",
+      "closure": "不同组合不共用PASS；mock永不解锁，APP源码量不是资格",
+      "source_refs": [
+        "20261202进度说明文档.md#L486-L489",
+        "docs/技术开发/00-技术文档导航与实施基线.md#L61-L68"
+      ],
+      "evidence_kind": "全量任务与不变量",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-041",
+      "title": "小程序/卖家双端完整页面与交易控制未收口",
+      "types": [
+        "C",
+        "J",
+        "V"
+      ],
+      "recommended_order": "前端整合",
+      "task_ids": [
+        "DEV-45",
+        "DEV-46"
+      ],
+      "current": "市场/订单/设备/付款售后/争议信誉财务子集已有",
+      "next_action": "补所有五主/十辅助界面实际API动作、执行/停止/退款/账单/权益和前后台弱网原号恢复",
+      "closure": "H5不是原生支付宝；页面不绕后端资金与资格；NB04一致",
+      "source_refs": [
+        "20261202进度说明文档.md#L458-L465",
+        "dev/src/web/src/main.tsx#L11-L24"
+      ],
+      "evidence_kind": "当前源码+全量要求",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-042",
+      "title": "开发者key/RouteContract/可信程序工作台未收口",
+      "types": [
+        "C",
+        "J"
+      ],
+      "recommended_order": "开发者体验",
+      "task_ids": [
+        "DEV-11",
+        "DEV-24",
+        "DEV-47"
+      ],
+      "current": "Web开发者说明和本机买方CLI已存在",
+      "next_action": "完成key创建/只显一次/撤销、原合同路由、可信程序pair/批准/撤销、LAN指引和租赁参数联核",
+      "closure": "本地凭据/平台路由/内容钥分域，设置变动重新确认，不自动代购",
+      "source_refs": [
+        "20261202进度说明文档.md#L466-L469",
+        "dev/src/web/src/main.tsx#L19-L24"
+      ],
+      "evidence_kind": "快照登记，不称整块未实现",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-043",
+      "title": "运营财务售后全链、权限与真实政策未收口",
+      "types": [
+        "C",
+        "J",
+        "E",
+        "V"
+      ],
+      "recommended_order": "治理前端",
+      "task_ids": [
+        "DEV-45",
+        "DEV-48",
+        "DEV-49",
+        "DEV-50"
+      ],
+      "current": "RA/RP/DS/SF工作台与有限披露源已有",
+      "next_action": "接正式政策/不同人审核、原退款/争议/收益/对账交叉状态、敏感导出与完整审计；补真实界面联调证据",
+      "closure": "申请、建议、审核、渠道事实分开；不得把客服决定当金融权",
+      "source_refs": [
+        "dev/src/internal/disputes/README.md#L3-L7",
+        "20261202进度说明文档.md#L470-L481"
+      ],
+      "evidence_kind": "已有模块部分接线，整体未通过",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-044",
+      "title": "新迁移/接口/编号与消费者映射及升级恢复未核齐",
+      "types": [
+        "D",
+        "J",
+        "V"
+      ],
+      "recommended_order": "源码收口后统一验证",
+      "task_ids": [
+        "DEV-02",
+        "DEV-56"
+      ],
+      "current": "166规划/137HTTP只是登记口径，不能相减认定缺29接口；001—029冻结",
+      "next_action": "逐操作明确设计/已写/未接/条件/延后、别名与调用方；核新增迁移/端侧DDL/合同/生成源；计划升级恢复测试",
+      "closure": "正式源不手改生成物；未经CF-03不执行迁移或核验器",
+      "source_refs": [
+        "20261202进度说明文档.md#L82",
+        "dev/src/api/internal/http/routes.json#L1-L5"
+      ],
+      "evidence_kind": "源口径与暂停要求",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-045",
+      "title": "R026统一编译/测试/真机/真实交易尚未执行",
+      "types": [
+        "V",
+        "C"
+      ],
+      "recommended_order": "仅CF-02全部完成后",
+      "task_ids": [
+        "DEV-52",
+        "DEV-53",
+        "DEV-54",
+        "DEV-56"
+      ],
+      "current": "测试定义已写但新增R026未编译/迁移/执行；R025只验局部",
+      "next_action": "先补齐所有正反/恢复测试源码，再集中构建/静态/数据库/SDK/物理端/渠道组合；保留失败来源",
+      "closure": "80主验收/96场景/222子项证据逐项，不将历史PASS套新版本",
+      "source_refs": [
+        "dev/开发轮次执行规则.md#L3-L17",
+        "20261202进度说明文档.md#L256-L274"
+      ],
+      "evidence_kind": "验证缺口，不可当代码全不存在",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-046",
+      "title": "依赖、模型节点许可与可复现原生分发未完成",
+      "types": [
+        "C",
+        "D",
+        "E",
+        "V"
+      ],
+      "recommended_order": "工程/发布材料",
+      "task_ids": [
+        "DEV-01",
+        "DEV-07",
+        "DEV-28"
+      ],
+      "current": "固定版本/源码/notice已有；完整native构建/分发义务仍待",
+      "next_action": "补准确版本/摘要/构建说明/SBOM/完整许可与模型节点商用范围；保留Sub2API/JCS原字节",
+      "closure": "不隐式latest、不调用容器上游测试；源码许可不代表API转供授权",
+      "source_refs": [
+        "dev/src/gateway/sub2compat/README.md#L3-L19",
+        "20261202进度说明文档.md#L31-L40"
+      ],
+      "evidence_kind": "工程交付与外部许可分开",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-047",
+      "title": "状态口径漂移与草稿/正式登记关系待澄清",
+      "types": [
+        "D"
+      ],
+      "recommended_order": "文档维护",
+      "task_ids": [
+        "DEV-04",
+        "DEV-05",
+        "DEV-56"
+      ],
+      "current": "实施状态54进行中+条件+延后；code计划52进行中/3OPEN/1延后，且部分remaining是旧增量",
+      "next_action": "保留原标记并建立新旧覆盖关系、实际路径和准确完成/测试定义；不为整齐直接改PASS",
+      "closure": "本报告标出差异；源码保存≠完成率，current文件名≠最新事实",
+      "source_refs": [
+        "dev/progress/code-first-plan.json#L4974",
+        "dev/progress/implementation-status.json#L1434"
+      ],
+      "evidence_kind": "本次只读提取直接发现",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-048",
+      "title": "历史失败根因/性能与真实隐私证据仍开放",
+      "types": [
+        "V",
+        "C"
+      ],
+      "recommended_order": "统一故障验证",
+      "task_ids": [
+        "DEV-53",
+        "DEV-54"
+      ],
+      "current": "ErrShutdown短时限、历史死锁及媒体缺失有记录；局部复跑不证明根因",
+      "next_action": "补故障注入、性能A/B、E2E/LP/PE负向与本机日志/抓包/供应链检查源；集中验证时逐证据解释",
+      "closure": "不放宽租约/阈值/断言、不用绕隐私路径测性能；缺原媒体不重造历史",
+      "source_refs": [
+        "AGENTS.md#L182-L218",
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md#L268-L295"
+      ],
+      "evidence_kind": "历史限制保留；非新增已确认漏洞",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-049",
+      "title": "增强档证明能力条件关闭",
+      "types": [
+        "C",
+        "E",
+        "V"
+      ],
+      "recommended_order": "条件项，不得阻塞基础档设计",
+      "task_ids": [
+        "DEV-32"
+      ],
+      "current": "普通进程/DPAPI/Keystore/独占GPU不授ATTESTED_CONFIDENTIAL",
+      "next_action": "保留证明验证/放钥撤销/升级重验和拒绝路径；只有真实全CPU/GPU处理链证据才可启用",
+      "closure": "无真实证明始终OFF；不得为完成清单伪造TEE",
+      "source_refs": [
+        "20261202进度说明文档.md#L230",
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md#L264-L266"
+      ],
+      "evidence_kind": "条件能力，非当前启用授权",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    },
+    {
+      "id": "G-050",
+      "title": "部署/HTTPS/备份运维/可观测性明确延后",
+      "types": [
+        "F"
+      ],
+      "recommended_order": "不在当前执行范围",
+      "task_ids": [
+        "DEV-55"
+      ],
+      "current": "DEV55 DEFERRED，两个子项仍保留",
+      "next_action": "仅记录边界与未来恢复条件；用户明确恢复范围后另行规划，当前不启动服务或配置部署",
+      "closure": "不因时间流逝自动恢复，也不拿部署延后来清空交易/恢复业务责任",
+      "source_refs": [
+        "20261202进度说明文档.md#L498-L499",
+        "dev/开发轮次执行规则.md#L13-L17"
+      ],
+      "evidence_kind": "明确延后，不是偷偷裁范围",
+      "status": "OPEN_DOCUMENTED_NOT_EXECUTED",
+      "owner": "按所关联DEV任务的责任角色落实；实际负责人待指定"
+    }
+  ]
+}
