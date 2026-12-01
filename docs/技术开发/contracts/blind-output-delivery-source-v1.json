@@ -1,0 +1,266 @@
+{
+  "profile_id": "P11_BLIND_OUTPUT_DELIVERY_SOURCE_1",
+  "authority": "docs/技术开发/附录-原密文输出交付与本地读取回执源码.md",
+  "source_refs": [
+    "dev/planning/编号登记-v1.0.json",
+    "dev/src/api/internal/http/blind_output.go",
+    "dev/src/api/internal/http/routes.go",
+    "dev/src/api/internal/http/routes.json",
+    "dev/src/api/tests/blind_output_http_test.go",
+    "dev/src/client/crypto-gateway/blind_output.go",
+    "dev/src/client/crypto-gateway/blind_output_native_test.go",
+    "dev/src/client/protocol/devicecontrol/blind_output.go",
+    "dev/src/client/protocol/devicecontrol/blind_output_test.go",
+    "dev/src/internal/blindtransfer/README.md",
+    "dev/src/internal/blindtransfer/execution_reports.go",
+    "dev/src/internal/blindtransfer/objects.go",
+    "dev/src/internal/blindtransfer/output.go",
+    "dev/src/internal/blindtransfer/output_authority.go",
+    "dev/src/internal/blindtransfer/output_seal.go",
+    "dev/src/internal/blindtransfer/retire.go",
+    "dev/src/internal/blindtransfer/transfer.go",
+    "dev/src/internal/persistence/migrations/025_blind_output_delivery.sql",
+    "dev/src/internal/persistence/migrations/source-v25.json",
+    "dev/src/internal/testsupport/endpoint_directory.go",
+    "dev/src/shared/blinddelivery/README.md",
+    "dev/src/shared/blinddelivery/types.go",
+    "dev/src/shared/blinddelivery/types_test.go",
+    "dev/src/shared/cipherwire/opaque.go",
+    "dev/src/tests/integration/blind_output_test.go",
+    "dev/src/tests/integration/blind_transfer_test.go",
+    "dev/src/tests/integration/core_test.go",
+    "dev/tools/整理R026密文输出交付源码.py",
+    "dev/开发轮次执行规则.md",
+    "docs/技术开发/contracts/blind-output-delivery-source-v1.json",
+    "docs/技术开发/database/migrations/025_blind_output_delivery.sql",
+    "docs/技术开发/附录-原密文输出交付与本地读取回执源码.md",
+    "docs/白皮书/contracts/openapi-control-v3.0.json",
+    "scripts/技术开发数据.py",
+    "scripts/构建技术开发文档.py",
+    "scripts/白皮书契约数据.py"
+  ],
+  "source_migration": {
+    "source": "docs/技术开发/database/migrations/025_blind_output_delivery.sql",
+    "source_sha256": "ad91056200376eb2629d051ebe20bb7f03219a46e9e28a60da5aa3d393e020f1",
+    "migration": "025_blind_output_delivery.sql",
+    "migration_sha256": "ad91056200376eb2629d051ebe20bb7f03219a46e9e28a60da5aa3d393e020f1",
+    "policy": "025 original blind output intent/delivery/private-read receipt SOURCE_ONLY/unapplied; native T1 and independent business acceptance remain separate"
+  },
+  "development_policy": "dev/开发轮次执行规则.md",
+  "requirements": "BO001—050",
+  "tests": [
+    {
+      "id": "BO-T001",
+      "name": "TestBlindReceiptUsesOriginalSeparateBuyerReceiptKeyAndCipherDigests",
+      "source": "dev/src/shared/blinddelivery/types_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T002",
+      "name": "TestBlindReceiptCannotRetargetOriginalPartiesDeliveryKeyOrOutcome",
+      "source": "dev/src/shared/blinddelivery/types_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T003",
+      "name": "TestBlindReceiptNeverAcceptsTransportReadyAsPrivateSuccessWithoutSignature",
+      "source": "dev/src/shared/blinddelivery/types_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T004",
+      "name": "TestBlindReceiptOutputGraceNeverExtendsItsOriginalTransportDeadline",
+      "source": "dev/src/shared/blinddelivery/types_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T005",
+      "name": "TestBlindReceiptCanonicalDecoderRejectsPrivateFields",
+      "source": "dev/src/shared/blinddelivery/types_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T006",
+      "name": "TestBlindOutputReservesBeforeEncryptionWithoutPlaceholderDelivery",
+      "source": "dev/src/tests/integration/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T007",
+      "name": "TestBlindOutputSealAtomicallyRegistersRealCipherAssetEnvelopeAndDelivery",
+      "source": "dev/src/tests/integration/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T008",
+      "name": "TestBlindOutputCannotPublishMissingTailOrWrongOriginalManifest",
+      "source": "dev/src/tests/integration/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T009",
+      "name": "TestBlindOutputSurvivesOriginalComputeCleanupAndNaturalCallExpiry",
+      "source": "dev/src/tests/integration/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T010",
+      "name": "TestBlindReservedOutputMayFinishAfterCleanupWithoutReacquiringGPU",
+      "source": "dev/src/tests/integration/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T011",
+      "name": "TestBlindReadReceiptIsOriginalFinalAndNeverBusinessAcceptance",
+      "source": "dev/src/tests/integration/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T012",
+      "name": "TestBlindOutputRevocationCutsProducedCipherWithoutReleasingFunds",
+      "source": "dev/src/tests/integration/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T013",
+      "name": "TestBlindOutputDirectSQLCannotRetargetOrPromotePrivateReadIntoTrade",
+      "source": "dev/src/tests/integration/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T014",
+      "name": "TestBlindOutputOtherBuyerAndSellerSessionCannotRetrieveOriginalResult",
+      "source": "dev/src/tests/integration/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T015",
+      "name": "TestBlindProducedOutputRemainsRetrievableAfterFundingQualificationCloses",
+      "source": "dev/src/tests/integration/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T016",
+      "name": "TestBlindUnclaimedOrUnstartedExecutionCannotReserveOutput",
+      "source": "dev/src/tests/integration/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T017",
+      "name": "TestBlindPrivateOutputSignsOnlyAfterFinalAndSuccessfulConsumer",
+      "source": "dev/src/client/crypto-gateway/blind_output_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T018",
+      "name": "TestBlindPrivateOutputCannotSignAuthenticatedPrefixWithoutCompleteTail",
+      "source": "dev/src/client/crypto-gateway/blind_output_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T019",
+      "name": "TestBlindPrivateOutputProtocolFailureNeverBecomesReadComplete",
+      "source": "dev/src/client/crypto-gateway/blind_output_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T020",
+      "name": "TestBlindPrivateOutputRevocationCutsOriginalReceiptKeyLifetime",
+      "source": "dev/src/client/crypto-gateway/blind_output_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T021",
+      "name": "TestBlindPrivateOutputCannotUseReturnedCompanionAsIndependentLocalTrust",
+      "source": "dev/src/client/crypto-gateway/blind_output_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T022",
+      "name": "TestBlindPrivateOutputExplicitRejectionNeverClaimsPrivateRead",
+      "source": "dev/src/client/crypto-gateway/blind_output_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T023",
+      "name": "TestHTTPBlindOutputCannotReserveWithoutExplicitExecutionIssuer",
+      "source": "dev/src/api/tests/blind_output_http_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T024",
+      "name": "TestHTTPBlindOutputReadAndReceiptRequireCurrentOriginalCredentials",
+      "source": "dev/src/api/tests/blind_output_http_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T025",
+      "name": "TestHTTPBlindReadReceiptRequiresOriginalCSRFAndRejectsQueryChannels",
+      "source": "dev/src/api/tests/blind_output_http_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T026",
+      "name": "TestDeviceBlindOutputReservationKeepsOriginalKeyAndSeparateRoute",
+      "source": "dev/src/client/protocol/devicecontrol/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BO-T027",
+      "name": "TestDeviceBlindOutputParserCannotRetargetOriginalPublicDelivery",
+      "source": "dev/src/client/protocol/devicecontrol/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "status": "SOURCE_ONLY_UNVERIFIED",
+  "annex": "docs/技术开发/附录-原密文输出交付与本地读取回执源码.md",
+  "source_contract": "docs/技术开发/contracts/blind-output-delivery-source-v1.json",
+  "original_output_intent_opaque_delivery_transport_source_wired": true,
+  "private_read_and_original_signed_receipt_source_wired": true,
+  "resident_host_output_codec_sdk_receipt_journal_independent_acceptance_complete": false,
+  "private_physical_execution_or_usage_verified": false,
+  "migration_executed": false,
+  "compiled_or_executed": false,
+  "new_media_captured": false,
+  "full_development_round_complete": false,
+  "test_definition_count": 27,
+  "planned_control_operations": 137,
+  "registered_control_schemas": 179,
+  "platform_tables": 94,
+  "control_http_operations": 97,
+  "native_sdk_data_plane_operations": 3,
+  "remaining": [
+    "常驻E2E Host命令日志/恢复/CLI与原输出排空/三协议编码",
+    "SDK本机入口/买方回执持久命令日志、JNI/媒体",
+    "LOCAL_SEGMENTED_1/全局4MiB流控、独立计量/正式业务接受",
+    "显式原密钥/未知文件恢复及全56/222其余生产接线",
+    "全部生产及测试源码齐备后集中验证，DEV55延后/DEV32无证关闭"
+  ]
+}

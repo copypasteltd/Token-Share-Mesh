@@ -1,7 +1,7 @@
 {
   "version": "P11_CONTROL_HTTP_R026",
   "base_path": "/v1/p11",
-  "scope": "94 explicit original control/content/public-directory/blind-transfer/E2E-admission source registrations. Conditional E2E admission is not complete resident Host/output/SDK/JNI integration. SOURCE_ONLY.",
+  "scope": "97 explicit original control/content/public-directory/blind-transfer/E2E-admission/output source registrations. Private read claims are not E2E business acceptance, trusted usage or complete Host/SDK integration. SOURCE_ONLY.",
   "operations": [
     {
       "operation_id": "createPaymentIntent",
@@ -659,6 +659,27 @@
       "method": "POST",
       "path": "/runner/blind-leases/{lease_id}/reports",
       "handler": "reportOriginalBlindExecution",
+      "anonymous": false
+    },
+    {
+      "operation_id": "reserveOriginalBlindDelivery",
+      "method": "POST",
+      "path": "/blind-calls/{call_id}/delivery",
+      "handler": "reserveOriginalBlindDelivery",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getOriginalBlindDelivery",
+      "method": "GET",
+      "path": "/blind-calls/{call_id}/delivery",
+      "handler": "getOriginalBlindDelivery",
+      "anonymous": false
+    },
+    {
+      "operation_id": "recordOriginalBlindReadReceipt",
+      "method": "POST",
+      "path": "/blind-calls/{call_id}/delivery/receipt",
+      "handler": "recordOriginalBlindReadReceipt",
       "anonymous": false
     }
   ]

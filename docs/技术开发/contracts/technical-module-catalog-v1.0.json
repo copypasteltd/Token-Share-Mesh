@@ -182,7 +182,9 @@
         "native_result_deliveries",
         "blind_execution_leases",
         "blind_execution_reports",
-        "blind_lease_revisions"
+        "blind_lease_revisions",
+        "blind_delivery_intents",
+        "blind_delivery_receipts"
       ],
       "application_services": [
         "Admission",

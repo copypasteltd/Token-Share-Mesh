@@ -12382,6 +12382,253 @@
         },
         "x-browser-csrf": "Exact Origin/session-bound CSRF for Cookie writes"
       }
+    },
+    "/blind-calls/{call_id}/delivery": {
+      "post": {
+        "operationId": "reserveOriginalBlindDelivery",
+        "tags": [
+          "OriginalBlindOutput"
+        ],
+        "summary": "reserveOriginalBlindDelivery",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BE源码未编译运行/024未迁移。独立子档位与既有JOB/attempt/resource_locks共门闩；原密文、公钥与本机批准仍必需。初始/续期最多45秒，不因到期自动释放物理资源或预算；原设备完整清理后才可复用。提供端常驻Host/私有输出/SDK/JNI等仍未完成。",
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "201": {
+            "description": "原订单密文交付或原买方读取主张，不能替代业务验收与独立计量",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlindOutputDelivery"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlindOutputReservation"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF for Cookie writes"
+      },
+      "get": {
+        "operationId": "getOriginalBlindDelivery",
+        "tags": [
+          "OriginalBlindOutput"
+        ],
+        "summary": "getOriginalBlindDelivery",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BE源码未编译运行/024未迁移。独立子档位与既有JOB/attempt/resource_locks共门闩；原密文、公钥与本机批准仍必需。初始/续期最多45秒，不因到期自动释放物理资源或预算；原设备完整清理后才可复用。提供端常驻Host/私有输出/SDK/JNI等仍未完成。",
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          },
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "200": {
+            "description": "原订单密文交付或原买方读取主张，不能替代业务验收与独立计量",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlindOutputDelivery"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/blind-calls/{call_id}/delivery/receipt": {
+      "post": {
+        "operationId": "recordOriginalBlindReadReceipt",
+        "tags": [
+          "OriginalBlindOutput"
+        ],
+        "summary": "recordOriginalBlindReadReceipt",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BE源码未编译运行/024未迁移。独立子档位与既有JOB/attempt/resource_locks共门闩；原密文、公钥与本机批准仍必需。初始/续期最多45秒，不因到期自动释放物理资源或预算；原设备完整清理后才可复用。提供端常驻Host/私有输出/SDK/JNI等仍未完成。",
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "200": {
+            "description": "原订单密文交付或原买方读取主张，不能替代业务验收与独立计量",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlindOutputDelivery"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlindPrivateReadReceipt"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF for Cookie writes"
+      }
     }
   },
   "components": {
@@ -22409,6 +22656,200 @@
         ]
       },
       "BlindTextExecutionIssue": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      },
+      "BlindPrivateReadReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "receipt_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "call_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "order_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "buyer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "seller_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "buyer_endpoint_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "receipt_key_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "delivery_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "attempt_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "object_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "contract_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "buyer_bundle_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "cipher_context_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "cipher_manifest_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "profile_id": {
+            "const": "P11_PRIVATE_READ_RECEIPT_1"
+          },
+          "delivery_revision": {
+            "const": "1"
+          },
+          "fencing_token": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "maxLength": 19
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "READ_COMPLETE",
+              "REJECTED"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "signature_profile_id": {
+            "const": "ED25519_JCS_1"
+          },
+          "signature": {
+            "type": "string",
+            "minLength": 86,
+            "maxLength": 86
+          }
+        },
+        "required": [
+          "receipt_id",
+          "call_id",
+          "order_id",
+          "buyer_id",
+          "seller_id",
+          "buyer_endpoint_id",
+          "receipt_key_id",
+          "delivery_id",
+          "attempt_id",
+          "object_id",
+          "contract_hash",
+          "buyer_bundle_hash",
+          "cipher_context_hash",
+          "cipher_manifest_hash",
+          "profile_id",
+          "delivery_revision",
+          "fencing_token",
+          "outcome",
+          "created_at",
+          "signature_profile_id",
+          "signature"
+        ],
+        "description": "原买方独立receipt密钥的读取主张；无明文摘要，不是业务验收、可信usage或结算授权。"
+      },
+      "BlindOutputDelivery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_BLIND_DELIVERY_1"
+          },
+          "delivery_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "call_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "lease_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "RESERVED",
+              "READY",
+              "READ_COMPLETE",
+              "REJECTED"
+            ]
+          },
+          "original_output": {
+            "$ref": "#/components/schemas/OriginalBlindObject"
+          },
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "envelope_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "private_read_receipt": {
+            "$ref": "#/components/schemas/BlindPrivateReadReceipt"
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "profile_id",
+          "delivery_id",
+          "call_id",
+          "lease_id",
+          "state",
+          "original_output",
+          "replayed"
+        ],
+        "description": "先预留原delivery/context，再完整封存真实密文登记；计算结束与结果输送各有独立有界期限。"
+      },
+      "BlindOutputReservation": {
         "type": "object",
         "additionalProperties": false,
         "properties": {},

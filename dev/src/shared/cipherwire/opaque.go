@@ -11,6 +11,7 @@ import (
 // trusted usage, execution readiness or buyer acceptance.
 type OpaqueSummary struct {
 	Context      Context
+	Header       Header
 	ManifestHash string
 	CipherBytes  int64
 	Records      uint64
@@ -42,5 +43,5 @@ func InspectOpaque(in io.Reader, expected Expected, manifest Manifest, now time.
 	if count < 2 || r.RequireEOF() != nil || manifest.Verify(h.Context, hex.EncodeToString(digest), r.CipherHash(), r.Bytes(), expected.SenderPublic, now) != nil {
 		return OpaqueSummary{}, ErrEnvelope
 	}
-	return OpaqueSummary{Context: h.Context, ManifestHash: manifest.Hash(), CipherBytes: r.Bytes(), Records: count}, nil
+	return OpaqueSummary{Context: h.Context, Header: h, ManifestHash: manifest.Hash(), CipherBytes: r.Bytes(), Records: count}, nil
 }

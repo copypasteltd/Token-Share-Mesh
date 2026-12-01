@@ -52,7 +52,7 @@ func (s *Service) Begin(ctx context.Context, p identity.Principal, call, id stri
 		return out, invalid()
 	}
 	e := s.DB.Transaction(ctx, pgx.ReadCommitted, func(tx pgx.Tx) error {
-		c, e := s.callTx(ctx, tx, p, call, false)
+		c, e := s.objectCallTx(ctx, tx, p, call, id)
 		if e != nil {
 			return e
 		}
@@ -111,7 +111,7 @@ func (s *Service) Put(ctx context.Context, p identity.Principal, call, id string
 		return out, invalid()
 	}
 	e = s.DB.Transaction(ctx, pgx.ReadCommitted, func(tx pgx.Tx) error {
-		c, e := s.callTx(ctx, tx, p, call, false)
+		c, e := s.objectCallTx(ctx, tx, p, call, id)
 		if e != nil {
 			return e
 		}
@@ -215,7 +215,7 @@ func (s *Service) Seal(ctx context.Context, p identity.Principal, call, id strin
 		return out, invalid()
 	}
 	e := s.DB.Transaction(ctx, pgx.ReadCommitted, func(tx pgx.Tx) error {
-		c, e := s.callTx(ctx, tx, p, call, false)
+		c, e := s.objectCallTx(ctx, tx, p, call, id)
 		if e != nil {
 			return e
 		}
@@ -281,6 +281,11 @@ func (s *Service) Seal(ctx context.Context, p identity.Principal, call, id strin
 				return e
 			}
 		}
+		if o.Context.Purpose == "OUTPUT" {
+			if e = s.completeOutputTx(ctx, tx, c, o, summary); e != nil {
+				return e
+			}
+		}
 		payload, _ := canonicaljson.Encode(map[string]string{"call_id": c.id, "object_id": id, "manifest_hash": in.ManifestHash}, 4096)
 		_, e = tx.Exec(ctx, `INSERT INTO p11.outbox_events(id,aggregate_type,aggregate_id,aggregate_version,event_type,schema_version,safe_payload,state)
 VALUES($1,'BLIND_OBJECT',$2,1,'OriginalBlindObjectReady','3.0',$3,'PENDING')`, ids.New("evt"), id, payload)
@@ -305,7 +310,7 @@ func (s *Service) ReadChunk(ctx context.Context, p identity.Principal, call, id,
 		return out, e
 	}
 	e = s.DB.Transaction(ctx, pgx.ReadCommitted, func(tx pgx.Tx) error {
-		c, e := s.callTx(ctx, tx, p, call, false)
+		c, e := s.objectCallTx(ctx, tx, p, call, id)
 		if e != nil {
 			return e
 		}

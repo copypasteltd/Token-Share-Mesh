@@ -200,6 +200,16 @@
     "resident_host_output_sdk_jni_complete": false,
     "compiled_or_executed": false
   },
+  "blind_output_delivery_source": {
+    "status": "SOURCE_ONLY_UNVERIFIED",
+    "annex": "docs/技术开发/附录-原密文输出交付与本地读取回执源码.md",
+    "source_contract": "docs/技术开发/contracts/blind-output-delivery-source-v1.json",
+    "forward_source": "025_blind_output_delivery.sql",
+    "migration_executed": false,
+    "original_output_reservation_cipher_delivery_private_read_claim_source_wired": true,
+    "resident_host_sdk_journal_independent_acceptance_complete": false,
+    "compiled_or_executed": false
+  },
   "unproven_capabilities": [
     "PERSONAL_COMPUTE_SELLER_ADMISSION",
     "C2C_COMMISSION_SPLIT",

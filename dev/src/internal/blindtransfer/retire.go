@@ -60,7 +60,10 @@ func (s *Service) Revoke(ctx context.Context, p identity.Principal, id string, i
 			return e
 		}
 		_, e = tx.Exec(ctx, `DELETE FROM p11.blind_chunks ch USING p11.blind_objects ob WHERE ch.object_id=ob.id AND ob.call_id=$1 AND ob.state IN ('REVOKED','EXPIRED')`, id)
-		return e
+		if e != nil {
+			return e
+		}
+		return retireOutputAssetsTx(ctx, tx, id)
 	})
 	if e != nil {
 		return nil, e
@@ -79,7 +82,7 @@ func (s *Service) RetireExpired(ctx context.Context, limit int) (int, error) {
 		return 0, invalid()
 	}
 	rows, e := s.DB.Pool.Query(ctx, `SELECT ob.id,ob.call_id,bc.order_id FROM p11.blind_objects ob JOIN p11.blind_calls bc ON bc.id=ob.call_id
-WHERE ob.state NOT IN ('REVOKED','EXPIRED') AND (ob.expires_at<=clock_timestamp() OR bc.deadline<=clock_timestamp() OR bc.state<>'ACTIVE')
+WHERE ob.state NOT IN ('REVOKED','EXPIRED') AND (ob.expires_at<=clock_timestamp() OR bc.state='REVOKED' OR (ob.purpose<>'OUTPUT' AND (bc.deadline<=clock_timestamp() OR bc.state<>'ACTIVE')))
 ORDER BY ob.expires_at,ob.id LIMIT $1`, limit)
 	if e != nil {
 		return 0, e
@@ -119,13 +122,16 @@ ORDER BY ob.expires_at,ob.id LIMIT $1`, limit)
 				}
 			}
 			tag, e := tx.Exec(ctx, `UPDATE p11.blind_objects SET state='EXPIRED' WHERE id=$1 AND call_id=$2 AND state NOT IN ('REVOKED','EXPIRED')
-AND (expires_at<=clock_timestamp() OR $3 OR $4<>'ACTIVE')`, it.id, it.call, expired, state)
+AND (expires_at<=clock_timestamp() OR $4='REVOKED' OR (purpose<>'OUTPUT' AND ($3 OR $4<>'ACTIVE')))`, it.id, it.call, expired, state)
 			if e != nil {
 				return e
 			}
 			changed = tag.RowsAffected() == 1
 			_, e = tx.Exec(ctx, `DELETE FROM p11.blind_chunks ch USING p11.blind_objects ob WHERE ob.id=$1 AND ob.id=ch.object_id AND ob.state IN ('REVOKED','EXPIRED')`, it.id)
-			return e
+			if e != nil {
+				return e
+			}
+			return retireOutputAssetsTx(ctx, tx, it.call)
 		})
 		if e != nil {
 			return count, e

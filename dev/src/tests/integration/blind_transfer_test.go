@@ -20,12 +20,13 @@ import (
 )
 
 type blindFixture struct {
-	s               *blindtransfer.Service
-	payment         *machinePaymentFixture
-	buyer, provider identity.Principal
-	request         blindwire.Prepare
-	key             ed25519.PrivateKey
-	call            blindwire.Call
+	s                     *blindtransfer.Service
+	payment               *machinePaymentFixture
+	buyer, provider       identity.Principal
+	request               blindwire.Prepare
+	key                   ed25519.PrivateKey
+	sellerKey, receiptKey ed25519.PrivateKey
+	call                  blindwire.Call
 }
 
 func newBlindFixture(t *testing.T) *blindFixture {
@@ -45,7 +46,7 @@ func newBlindFixture(t *testing.T) *blindFixture {
 	directoryRegister(t, registry, p, buyerKey)
 	directoryRegister(t, registry, dp, sellerKey)
 	in := blindwire.Prepare{ClientCall: ids.New("original_call"), BuyerRecipient: buyerKey.Bundle.Content.ID, BuyerBundle: buyerKey.Bundle.Hash(), SellerRecipient: sellerKey.Bundle.Content.ID, SellerBundle: sellerKey.Bundle.Hash(), LocalPolicy: ids.New("policy")}
-	return &blindFixture{s: &blindtransfer.Service{DB: db, PaymentEnvironment: "SANDBOX"}, payment: payment, buyer: p, provider: dp, request: in, key: buyerKey.Identity}
+	return &blindFixture{s: &blindtransfer.Service{DB: db, PaymentEnvironment: "SANDBOX"}, payment: payment, buyer: p, provider: dp, request: in, key: buyerKey.Identity, sellerKey: sellerKey.Identity, receiptKey: buyerKey.Receipt}
 }
 func (f *blindFixture) prepare(t *testing.T) blindwire.Call {
 	t.Helper()

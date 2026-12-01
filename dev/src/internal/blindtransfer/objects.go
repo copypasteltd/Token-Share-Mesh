@@ -134,7 +134,7 @@ func (s *Service) GetObject(ctx context.Context, p identity.Principal, call, id 
 		return out, invalid()
 	}
 	e := s.DB.Transaction(ctx, pgx.ReadCommitted, func(tx pgx.Tx) error {
-		c, e := s.callTx(ctx, tx, p, call, false)
+		c, e := s.objectCallTx(ctx, tx, p, call, id)
 		if e != nil {
 			return e
 		}
@@ -146,7 +146,7 @@ func (s *Service) GetObject(ctx context.Context, p identity.Principal, call, id 
 
 // AuthorizeObject creates at most one original OUTPUT and one CONTROL in each
 // direction. An OUTPUT additionally needs the real original private execution
-// lease and delivery. A transport preparation alone can never mint one.
+// lease and pre-encryption intent. A transport preparation alone cannot mint one.
 func (s *Service) AuthorizeObject(ctx context.Context, p identity.Principal, call string, in blindwire.ObjectRequest, key string) (blindwire.Object, error) {
 	var empty blindwire.Object
 	if e := s.configured(); e != nil {
@@ -160,6 +160,24 @@ func (s *Service) AuthorizeObject(ctx context.Context, p identity.Principal, cal
 		return empty, invalid()
 	}
 	r, e := (outbox.Idempotency{DB: s.DB}).DoAuthorized(ctx, outbox.Command{Principal: p.UserID, PrincipalVersion: p.Version, Operation: "authorizeOriginalBlindObject", Resource: call, Key: key, Request: raw}, func(tx pgx.Tx) error { return authorize(ctx, tx, p) }, func(tx pgx.Tx) (outbox.StoredResult, error) {
+		if in.Purpose == "OUTPUT" {
+			c, err := s.outputCallTx(ctx, tx, p, call)
+			if err != nil {
+				return outbox.StoredResult{}, err
+			}
+			if !c.sender(p, "SELLER_TO_BUYER") {
+				return outbox.StoredResult{}, unavailable()
+			}
+			var object string
+			err = tx.QueryRow(ctx, `SELECT output_object_id FROM p11.blind_delivery_intents WHERE call_id=$1 AND id=$2`, call, in.Delivery).Scan(&object)
+			if err == pgx.ErrNoRows {
+				return outbox.StoredResult{}, unavailable()
+			}
+			if err != nil {
+				return outbox.StoredResult{}, err
+			}
+			return reference(object)
+		}
 		c, e := s.callTx(ctx, tx, p, call, false)
 		if e != nil {
 			return outbox.StoredResult{}, e
@@ -172,22 +190,6 @@ func (s *Service) AuthorizeObject(ctx context.Context, p identity.Principal, cal
 			return outbox.StoredResult{}, unavailable()
 		}
 		revision := ""
-		if in.Purpose == "OUTPUT" {
-			if direction != "SELLER_TO_BUYER" || c.jobState != "RUNNING" && c.jobState != "VALIDATING" && c.jobState != "WAITING_BUYER" || c.attemptState != "RUNNING" && c.attemptState != "DELIVERED" {
-				return outbox.StoredResult{}, unavailable()
-			}
-			// This separately versioned lease remains fail-closed until its private
-			// issuer/Host path is implemented; never substitute native plaintext T1.
-			e = tx.QueryRow(ctx, `SELECT d.revision::text FROM p11.deliveries d JOIN p11.execution_leases l ON l.attempt_id=d.attempt_id AND l.job_id=d.job_id AND l.fencing_token=d.fencing_token
-WHERE d.id=$1 AND d.job_id=$2 AND d.attempt_id=$3 AND d.fencing_token=$4::bigint AND d.state IN ('REGISTERED','VALIDATING','WAITING_BUYER')
-AND l.admission_profile='P11_E2E_TEXT_ADMISSION_1' AND l.state IN ('ISSUED','ACKED') AND l.expires_at>clock_timestamp() FOR SHARE OF d,l`, in.Delivery, c.id, c.attempt, c.fence).Scan(&revision)
-			if e == pgx.ErrNoRows {
-				return outbox.StoredResult{}, unavailable()
-			}
-			if e != nil {
-				return outbox.StoredResult{}, e
-			}
-		}
 		var id string
 		e = tx.QueryRow(ctx, `SELECT id FROM p11.blind_objects WHERE call_id=$1 AND direction=$2 AND purpose=$3`, call, direction, in.Purpose).Scan(&id)
 		if e == nil {

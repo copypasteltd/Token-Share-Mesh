@@ -44,6 +44,12 @@ func (s *Server) loadRoutes() bool {
 }
 func (s *Server) handlerNamed(name string) handler {
 	switch name {
+	case "reserveOriginalBlindDelivery":
+		return s.reserveOriginalBlindDelivery
+	case "getOriginalBlindDelivery":
+		return s.getOriginalBlindDelivery
+	case "recordOriginalBlindReadReceipt":
+		return s.recordOriginalBlindReadReceipt
 	case "issueOriginalBlindExecution":
 		return s.issueOriginalBlindExecution
 	case "getOriginalBlindExecution":

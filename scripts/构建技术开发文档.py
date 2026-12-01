@@ -97,6 +97,33 @@ def database_catalog() -> dict:
                         'type':RawStream()(entry.typeName),'constraints':cs,'source':relative(source)})
                     table.setdefault('alter_sources',[])
                     if relative(source) not in table['alter_sources']:table['alter_sources'].append(relative(source))
+                elif cmd.subtype.name=='AT_DropConstraint':
+                    table=next(t for t in tables if t['name']==s.relation.relname)
+                    # Render a forward constraint replacement without changing
+                    # any published DDL. Infer an unnamed column CHECK only
+                    # when its unambiguous standard PostgreSQL name matches.
+                    matches=[(None,c) for c in table['constraints'] if c['name']==cmd.name]
+                    for column in table['columns']:
+                        for c in column['constraints']:
+                            implicit=c['name'] is None and c['kind']=='CONSTR_CHECK' and cmd.name==f"{table['name']}_{column['name']}_check"
+                            if c['name']==cmd.name or implicit:matches.append((column,c))
+                    if len(matches)!=1:raise ValueError('前向删除约束须唯一原命名或无歧义的列CHECK')
+                    column,removed=matches[0]
+                    if column is None:table['constraints'].remove(removed)
+                    else:
+                        column['constraints'].remove(removed)
+                        definition=next(entry for _,items in sources for raw_source in items
+                            if isinstance(raw_source.stmt,ast.CreateStmt) and raw_source.stmt.relation.relname==table['name']
+                            for entry in raw_source.stmt.tableElts or ()
+                            if isinstance(entry,ast.ColumnDef) and entry.colname==column['name'])
+                        kept=tuple(c for c in definition.constraints or () if not
+                            (c.conname==cmd.name or c.conname is None and c.contype.name=='CONSTR_CHECK' and removed['name'] is None))
+                        effective=ast.ColumnDef(colname=definition.colname,typeName=definition.typeName,constraints=kept)
+                        column['sql']=RawStream()(effective)
+                        column.setdefault('alter_sources',[]).append(relative(source))
+                    table.setdefault('dropped_constraints',[]).append({'name':cmd.name,'original_constraint':removed,'source':relative(source),'parser_only':True})
+                    table.setdefault('alter_sources',[])
+                    if relative(source) not in table['alter_sources']:table['alter_sources'].append(relative(source))
                 elif cmd.subtype.name=='AT_DropNotNull':
                     table=next(t for t in tables if t['name']==s.relation.relname)
                     column=next(c for c in table['columns'] if c['name']==cmd.name)

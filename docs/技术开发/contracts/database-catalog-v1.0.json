@@ -7,7 +7,7 @@
   "source": "docs/技术开发/database/schema-draft.sql",
   "source_sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1",
   "ddl_statements": 106,
-  "catalog_statements": 364,
+  "catalog_statements": 389,
   "base_table_count": 60,
   "tables": [
     {
@@ -7420,7 +7420,7 @@
         },
         {
           "name": "bytes",
-          "sql": "bytes bigint NOT NULL CHECK (bytes BETWEEN 0 AND 67108864)",
+          "sql": "bytes bigint NOT NULL",
           "type": "bigint",
           "constraints": [
             {
@@ -7432,17 +7432,10 @@
               ],
               "deferrable": false,
               "initially_deferred": false
-            },
-            {
-              "kind": "CONSTR_CHECK",
-              "name": null,
-              "sql": "CHECK (bytes BETWEEN 0 AND 67108864)",
-              "columns": [
-                "bytes"
-              ],
-              "deferrable": false,
-              "initially_deferred": false
             }
+          ],
+          "alter_sources": [
+            "docs/技术开发/database/migrations/025_blind_output_delivery.sql"
           ]
         },
         {
@@ -7611,10 +7604,36 @@
           "columns": [],
           "deferrable": false,
           "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": "assets_bytes_check",
+          "sql": "CONSTRAINT assets_bytes_check CHECK (bytes BETWEEN 0 AND 69206016 AND (visibility = 'CIPHERTEXT' OR bytes <= 67108864))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
         }
       ],
       "alter_sources": [
-        "docs/技术开发/database/migrations/009_native_input_execution_admission.sql"
+        "docs/技术开发/database/migrations/009_native_input_execution_admission.sql",
+        "docs/技术开发/database/migrations/025_blind_output_delivery.sql"
+      ],
+      "dropped_constraints": [
+        {
+          "name": "assets_bytes_check",
+          "original_constraint": {
+            "kind": "CONSTR_CHECK",
+            "name": null,
+            "sql": "CHECK (bytes BETWEEN 0 AND 67108864)",
+            "columns": [
+              "bytes"
+            ],
+            "deferrable": false,
+            "initially_deferred": false
+          },
+          "source": "docs/技术开发/database/migrations/025_blind_output_delivery.sql",
+          "parser_only": true
+        }
       ]
     },
     {
@@ -26816,6 +26835,562 @@
           "initially_deferred": false
         }
       ]
+    },
+    {
+      "name": "blind_delivery_intents",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/025_blind_output_delivery.sql",
+      "columns": [
+        {
+          "name": "id",
+          "sql": "id p11.entity_id PRIMARY KEY",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "profile",
+          "sql": "profile text NOT NULL CHECK (profile = 'P11_BLIND_DELIVERY_1')",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "profile"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (profile = 'P11_BLIND_DELIVERY_1')",
+              "columns": [
+                "profile"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "call_id",
+          "sql": "call_id p11.entity_id NOT NULL UNIQUE REFERENCES p11.blind_calls (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "call_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_UNIQUE",
+              "name": null,
+              "sql": "UNIQUE",
+              "columns": [
+                "call_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.blind_calls (id)",
+              "columns": [
+                "call_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "blind_calls",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "lease_id",
+          "sql": "lease_id p11.entity_id NOT NULL UNIQUE REFERENCES p11.blind_execution_leases (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "lease_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_UNIQUE",
+              "name": null,
+              "sql": "UNIQUE",
+              "columns": [
+                "lease_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.blind_execution_leases (id)",
+              "columns": [
+                "lease_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "blind_execution_leases",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "output_object_id",
+          "sql": "output_object_id p11.entity_id NOT NULL UNIQUE REFERENCES p11.blind_objects (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "output_object_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_UNIQUE",
+              "name": null,
+              "sql": "UNIQUE",
+              "columns": [
+                "output_object_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.blind_objects (id)",
+              "columns": [
+                "output_object_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "blind_objects",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "asset_id",
+          "sql": "asset_id p11.entity_id UNIQUE REFERENCES p11.assets (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_UNIQUE",
+              "name": null,
+              "sql": "UNIQUE",
+              "columns": [
+                "asset_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.assets (id)",
+              "columns": [
+                "asset_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "assets",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "envelope_id",
+          "sql": "envelope_id p11.entity_id UNIQUE REFERENCES p11.envelopes (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_UNIQUE",
+              "name": null,
+              "sql": "UNIQUE",
+              "columns": [
+                "envelope_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.envelopes (id)",
+              "columns": [
+                "envelope_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "envelopes",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "state",
+          "sql": "state text NOT NULL CHECK (state IN ('RESERVED', 'READY', 'READ_COMPLETE', 'REJECTED'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "state"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (state IN ('RESERVED', 'READY', 'READ_COMPLETE', 'REJECTED'))",
+              "columns": [
+                "state"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "sql": "created_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "expires_at",
+          "sql": "expires_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "expires_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "ready_at",
+          "sql": "ready_at timestamptz",
+          "type": "timestamptz",
+          "constraints": []
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (expires_at > created_at AND expires_at <= created_at + CAST('30 minutes' AS interval))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK ((state = 'RESERVED' AND asset_id IS NULL AND envelope_id IS NULL AND ready_at IS NULL) OR (state <> 'RESERVED' AND asset_id IS NOT NULL AND envelope_id IS NOT NULL AND ready_at IS NOT NULL AND ready_at >= created_at AND ready_at < expires_at))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
+    },
+    {
+      "name": "blind_delivery_receipts",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/025_blind_output_delivery.sql",
+      "columns": [
+        {
+          "name": "id",
+          "sql": "id p11.entity_id PRIMARY KEY",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "delivery_id",
+          "sql": "delivery_id p11.entity_id NOT NULL UNIQUE REFERENCES p11.blind_delivery_intents (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "delivery_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_UNIQUE",
+              "name": null,
+              "sql": "UNIQUE",
+              "columns": [
+                "delivery_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.blind_delivery_intents (id)",
+              "columns": [
+                "delivery_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "blind_delivery_intents",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "profile",
+          "sql": "profile text NOT NULL CHECK (profile = 'P11_PRIVATE_READ_RECEIPT_1')",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "profile"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (profile = 'P11_PRIVATE_READ_RECEIPT_1')",
+              "columns": [
+                "profile"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "receipt_key_id",
+          "sql": "receipt_key_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "receipt_key_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "receipt_hash",
+          "sql": "receipt_hash p11.sha256_hex NOT NULL CHECK (receipt_hash = encode(sha256(receipt_raw), 'hex'))",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "receipt_hash"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (receipt_hash = encode(sha256(receipt_raw), 'hex'))",
+              "columns": [
+                "receipt_hash"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "receipt_raw",
+          "sql": "receipt_raw bytea NOT NULL CHECK (octet_length(receipt_raw) BETWEEN 512 AND 8192)",
+          "type": "bytea",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "receipt_raw"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (octet_length(receipt_raw) BETWEEN 512 AND 8192)",
+              "columns": [
+                "receipt_raw"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "outcome",
+          "sql": "outcome text NOT NULL CHECK (outcome IN ('READ_COMPLETE', 'REJECTED'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "outcome"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (outcome IN ('READ_COMPLETE', 'REJECTED'))",
+              "columns": [
+                "outcome"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "sql": "created_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "recorded_at",
+          "sql": "recorded_at timestamptz NOT NULL CHECK (recorded_at >= created_at)",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "recorded_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (recorded_at >= created_at)",
+              "columns": [
+                "recorded_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": []
     }
   ],
   "foreign_keys": [
@@ -30484,6 +31059,96 @@
       "target_columns": [
         "id"
       ]
+    },
+    {
+      "table": "blind_delivery_intents",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.blind_calls (id)",
+      "columns": [
+        "call_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "blind_calls",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_delivery_intents",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.blind_execution_leases (id)",
+      "columns": [
+        "lease_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "blind_execution_leases",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_delivery_intents",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.blind_objects (id)",
+      "columns": [
+        "output_object_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "blind_objects",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_delivery_intents",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.assets (id)",
+      "columns": [
+        "asset_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "assets",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_delivery_intents",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.envelopes (id)",
+      "columns": [
+        "envelope_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "envelopes",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_delivery_receipts",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.blind_delivery_intents (id)",
+      "columns": [
+        "delivery_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "blind_delivery_intents",
+      "target_columns": [
+        "id"
+      ]
     }
   ],
   "indexes": [
@@ -31108,6 +31773,39 @@
         "CreateTrigStmt",
         "CreateFunctionStmt",
         "CreateTrigStmt"
+      ],
+      "runtime_validation_in_this_build": "NOT_EXECUTED"
+    },
+    {
+      "source": "docs/技术开发/database/migrations/025_blind_output_delivery.sql",
+      "source_sha256": "ad91056200376eb2629d051ebe20bb7f03219a46e9e28a60da5aa3d393e020f1",
+      "statement_count": 25,
+      "statement_types": [
+        "VariableSetStmt",
+        "CreateStmt",
+        "CreateStmt",
+        "AlterTableStmt",
+        "AlterTableStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt"
       ],
       "runtime_validation_in_this_build": "NOT_EXECUTED"
     }

@@ -16,6 +16,7 @@ import (
 type PublicEndpointFixture struct {
 	Bundle   endpointwire.Bundle
 	Identity ed25519.PrivateKey
+	Receipt  ed25519.PrivateKey
 }
 
 func FixturePublicKey(prefix, algorithm string, raw []byte) endpointwire.PublicKey {
@@ -41,12 +42,13 @@ func PublicEndpoint(t testing.TB, owner, endpoint, role string, version int, now
 	}
 	f := PublicEndpointFixture{Identity: priv, Bundle: endpointwire.Bundle{Profile: endpointwire.BundleProfile, Owner: owner, Endpoint: endpoint, Role: role, Version: strconv.Itoa(version), Identity: FixturePublicKey("identity", "Ed25519", pub), Content: FixturePublicKey("recipient", "X25519_SEALED_BOX", content), NotBefore: now.UTC().Format(time.RFC3339Nano), Expires: expires.UTC().Format(time.RFC3339Nano), SignatureProfile: endpointwire.SignatureProfile}}
 	if role == "BUYER" {
-		p, _, e := ed25519.GenerateKey(rand.Reader)
+		p, receipt, e := ed25519.GenerateKey(rand.Reader)
 		if e != nil {
 			t.Fatal(e)
 		}
 		k := FixturePublicKey("receipt", "Ed25519", p)
 		f.Bundle.Receipt = &k
+		f.Receipt = receipt
 	}
 	SignPublicEndpoint(t, &f)
 	return f

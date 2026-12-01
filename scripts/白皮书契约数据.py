@@ -936,7 +936,7 @@ def extend_endpoint_directory_contracts(api: dict) -> dict:
 
 
 def make_openapi() -> dict:
-    return extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer()))
+    return extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer())))
 
 
 def extend_blind_transfer_contracts(api: dict) -> dict:
@@ -1159,3 +1159,35 @@ def make_configs() -> dict:
                   for key, value, status, evidence in gated],
         "candidate_source": {"sub2api_repo": "https://github.com/Wei-Shaw/sub2api", "frozen_commit": None},
         "external_evidence_ids": [f"E{i:02d}" for i in range(1, 16)]}
+
+
+def extend_blind_output_contracts(api: dict) -> dict:
+    """BO original output metadata and signed private-read claim source only."""
+    from copy import deepcopy
+    s, paths = api['components']['schemas'], api['paths']
+    counter = {'type':'string','pattern':'^[1-9][0-9]{0,18}$','maxLength':19}
+    fields = {k: ID for k in ['receipt_id','call_id','order_id','buyer_id','seller_id','buyer_endpoint_id',
+        'receipt_key_id','delivery_id','attempt_id','object_id']}
+    fields.update({k: HASH for k in ['contract_hash','buyer_bundle_hash','cipher_context_hash','cipher_manifest_hash']})
+    fields.update({'profile_id':{'const':'P11_PRIVATE_READ_RECEIPT_1'},'delivery_revision':{'const':'1'},
+        'fencing_token':counter,'outcome':enum('READ_COMPLETE','REJECTED'),'created_at':TIME,
+        'signature_profile_id':{'const':'ED25519_JCS_1'},'signature':{'type':'string','minLength':86,'maxLength':86}})
+    s['BlindPrivateReadReceipt'] = obj(fields, description='原买方独立receipt密钥的读取主张；无明文摘要，不是业务验收、可信usage或结算授权。')
+    fields = {'profile_id':{'const':'P11_BLIND_DELIVERY_1'},'delivery_id':ID,'call_id':ID,'lease_id':ID,
+        'state':enum('RESERVED','READY','READ_COMPLETE','REJECTED'),'original_output':ref('OriginalBlindObject'),
+        'asset_id':ID,'envelope_id':ID,'private_read_receipt':ref('BlindPrivateReadReceipt'),'replayed':{'type':'boolean'}}
+    s['BlindOutputDelivery'] = obj(fields,[k for k in fields if k not in ('asset_id','envelope_id','private_read_receipt')],
+        description='先预留原delivery/context，再完整封存真实密文登记；计算结束与结果输送各有独立有界期限。')
+    s['BlindOutputReservation'] = obj({})
+    rows = [('/blind-calls/{call_id}/delivery','post','reserveOriginalBlindDelivery','BlindOutputReservation','201'),
+        ('/blind-calls/{call_id}/delivery','get','getOriginalBlindDelivery',None,'200'),
+        ('/blind-calls/{call_id}/delivery/receipt','post','recordOriginalBlindReadReceipt','BlindPrivateReadReceipt','200')]
+    for path,method,operation,request,status in rows:
+        item = deepcopy(paths['/blind-calls/{call_id}/execution'][method])
+        item['operationId']=operation;item['summary']=operation;item['tags']=['OriginalBlindOutput']
+        if request:item['requestBody']={'required':True,'content':{'application/json':{'schema':ref(request)}}}
+        item['responses'].pop('201',None);item['responses'].pop('200',None)
+        item['responses'][status]={'description':'原订单密文交付或原买方读取主张，不能替代业务验收与独立计量',
+            'content':{'application/json':{'schema':ref('BlindOutputDelivery')}}}
+        paths.setdefault(path,{})[method]=item
+    return api

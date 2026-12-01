@@ -213,8 +213,9 @@ func (e *Execution) cleanupTx(ctx context.Context, tx pgx.Tx, c callRow, r execu
 	if err != nil {
 		return err
 	}
-	// A cleanup acknowledgement carries no private result/independent usage or
-	// buyer receipt. Retain the original hold and unresolved execution outcome.
+	// Cleanup carries no independent usage or business acceptance. An already
+	// registered ciphertext delivery remains retrievable under its own deadline;
+	// neither state releases the original budget hold.
 	_, err = tx.Exec(ctx, `UPDATE p11.jobs SET state='UNVERIFIED',version=version+1 WHERE id=$1 AND state IN ('RUNNING','QUEUED')`, c.id)
 	return err
 }

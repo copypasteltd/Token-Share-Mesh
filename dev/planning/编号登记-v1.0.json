@@ -135,7 +135,10 @@
     "issueOriginalBlindExecution": "INT-131",
     "getOriginalBlindExecution": "INT-132",
     "claimOriginalBlindExecution": "INT-133",
-    "reportOriginalBlindExecution": "INT-134"
+    "reportOriginalBlindExecution": "INT-134",
+    "reserveOriginalBlindDelivery": "INT-135",
+    "getOriginalBlindDelivery": "INT-136",
+    "recordOriginalBlindReadReceipt": "INT-137"
   },
   "tables": {
     "acceptances": "DATA-001",
@@ -229,6 +232,8 @@
     "blind_chunks": "DATA-089",
     "blind_execution_leases": "DATA-090",
     "blind_execution_reports": "DATA-091",
-    "blind_lease_revisions": "DATA-092"
+    "blind_lease_revisions": "DATA-092",
+    "blind_delivery_intents": "DATA-093",
+    "blind_delivery_receipts": "DATA-094"
   }
 }
