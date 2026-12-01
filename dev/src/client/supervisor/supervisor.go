@@ -63,6 +63,7 @@ type inputSubmission struct {
 	binding       devicecontrol.PlaintextBinding
 	blind         *cryptogateway.BlindInput
 	blindAccepted blindexecution.Accepted
+	received      *executionlease.Verified
 }
 
 type Registration struct {
@@ -294,12 +295,16 @@ func (s *Supervisor) submit(ctx context.Context, command string, v executionleas
 	meta, done := s.metadataContext()
 	defer func() { done() }()
 	refresh := func() { done(); meta, done = s.metadataContext() }
-	h, disposition, e := s.store.Receive(meta, command, v)
+	receive := v
+	if input != nil && input.received != nil {
+		receive = *input.received
+	}
+	h, disposition, e := s.store.Receive(meta, command, receive)
 	if e != nil {
 		s.storageFailure(e)
 		return h, e
 	}
-	if disposition != "RECEIVED" {
+	if disposition != "RECEIVED" && !(input != nil && input.received != nil && disposition == "QUERY_ONLY") {
 		return h, ErrUnknown
 	}
 	refresh()

@@ -1,0 +1,7 @@
+{
+  "source": "docs/技术开发/database/migrations/026_blind_claim_receipts.sql",
+  "source_sha256": "348f13c89f9f3c507026d427a841d9bfb2055f4b2ecaddc240c14a4bc3ffbe40",
+  "migration": "026_blind_claim_receipts.sql",
+  "migration_sha256": "348f13c89f9f3c507026d427a841d9bfb2055f4b2ecaddc240c14a4bc3ffbe40",
+  "policy": "026 permanent original claims and bounded empty-poll cursors SOURCE_ONLY/unapplied; no native DDL change or execution/payment qualification"
+}

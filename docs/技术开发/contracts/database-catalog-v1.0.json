@@ -7,7 +7,7 @@
   "source": "docs/技术开发/database/schema-draft.sql",
   "source_sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1",
   "ddl_statements": 106,
-  "catalog_statements": 389,
+  "catalog_statements": 397,
   "base_table_count": 60,
   "tables": [
     {
@@ -27391,6 +27391,502 @@
         }
       ],
       "constraints": []
+    },
+    {
+      "name": "blind_claim_receipts",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/026_blind_claim_receipts.sql",
+      "columns": [
+        {
+          "name": "device_id",
+          "sql": "device_id p11.entity_id NOT NULL REFERENCES p11.devices (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "device_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.devices (id)",
+              "columns": [
+                "device_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "devices",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "claim_key_hash",
+          "sql": "claim_key_hash p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "claim_key_hash"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "claim_body_hash",
+          "sql": "claim_body_hash p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "claim_body_hash"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "profile",
+          "sql": "profile text NOT NULL CHECK (profile = 'P11_BLIND_CLAIM_RECEIPT_1')",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "profile"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (profile = 'P11_BLIND_CLAIM_RECEIPT_1')",
+              "columns": [
+                "profile"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "capability_id",
+          "sql": "capability_id p11.entity_id NOT NULL REFERENCES p11.capabilities (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "capability_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.capabilities (id)",
+              "columns": [
+                "capability_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "capabilities",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "expected_device_version",
+          "sql": "expected_device_version bigint NOT NULL CHECK (expected_device_version BETWEEN 1 AND 2147483646)",
+          "type": "bigint",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "expected_device_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (expected_device_version BETWEEN 1 AND 2147483646)",
+              "columns": [
+                "expected_device_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "state",
+          "sql": "state text NOT NULL CHECK (state IN ('NO_OFFER', 'BOUND'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "state"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (state IN ('NO_OFFER', 'BOUND'))",
+              "columns": [
+                "state"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "lease_id",
+          "sql": "lease_id p11.entity_id UNIQUE REFERENCES p11.blind_execution_leases (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_UNIQUE",
+              "name": null,
+              "sql": "UNIQUE",
+              "columns": [
+                "lease_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.blind_execution_leases (id)",
+              "columns": [
+                "lease_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "blind_execution_leases",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "created_at",
+          "sql": "created_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_PRIMARY",
+          "name": null,
+          "sql": "PRIMARY KEY (device_id, claim_key_hash)",
+          "columns": [
+            "device_id",
+            "claim_key_hash"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK ((state = 'NO_OFFER' AND lease_id IS NULL) OR (state = 'BOUND' AND lease_id IS NOT NULL))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
+    },
+    {
+      "name": "blind_claim_cursors",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/026_blind_claim_receipts.sql",
+      "columns": [
+        {
+          "name": "device_id",
+          "sql": "device_id p11.entity_id NOT NULL REFERENCES p11.devices (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "device_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.devices (id)",
+              "columns": [
+                "device_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "devices",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "capability_id",
+          "sql": "capability_id p11.entity_id NOT NULL REFERENCES p11.capabilities (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "capability_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.capabilities (id)",
+              "columns": [
+                "capability_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "capabilities",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "last_sequence",
+          "sql": "last_sequence bigint NOT NULL CHECK (last_sequence > 0)",
+          "type": "bigint",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "last_sequence"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (last_sequence > 0)",
+              "columns": [
+                "last_sequence"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "last_key_hash",
+          "sql": "last_key_hash p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "last_key_hash"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "last_body_hash",
+          "sql": "last_body_hash p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "last_body_hash"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "expected_device_version",
+          "sql": "expected_device_version bigint NOT NULL CHECK (expected_device_version BETWEEN 1 AND 2147483646)",
+          "type": "bigint",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "expected_device_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (expected_device_version BETWEEN 1 AND 2147483646)",
+              "columns": [
+                "expected_device_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "state",
+          "sql": "state text NOT NULL CHECK (state IN ('NO_OFFER', 'BOUND'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "state"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (state IN ('NO_OFFER', 'BOUND'))",
+              "columns": [
+                "state"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "lease_id",
+          "sql": "lease_id p11.entity_id REFERENCES p11.blind_execution_leases (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.blind_execution_leases (id)",
+              "columns": [
+                "lease_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "blind_execution_leases",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "updated_at",
+          "sql": "updated_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "updated_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_PRIMARY",
+          "name": null,
+          "sql": "PRIMARY KEY (device_id, capability_id)",
+          "columns": [
+            "device_id",
+            "capability_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK ((state = 'NO_OFFER' AND lease_id IS NULL) OR (state = 'BOUND' AND lease_id IS NOT NULL))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
     }
   ],
   "foreign_keys": [
@@ -31149,6 +31645,96 @@
       "target_columns": [
         "id"
       ]
+    },
+    {
+      "table": "blind_claim_receipts",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.devices (id)",
+      "columns": [
+        "device_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "devices",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_claim_receipts",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.capabilities (id)",
+      "columns": [
+        "capability_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "capabilities",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_claim_receipts",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.blind_execution_leases (id)",
+      "columns": [
+        "lease_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "blind_execution_leases",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_claim_cursors",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.devices (id)",
+      "columns": [
+        "device_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "devices",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_claim_cursors",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.capabilities (id)",
+      "columns": [
+        "capability_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "capabilities",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_claim_cursors",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.blind_execution_leases (id)",
+      "columns": [
+        "lease_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "blind_execution_leases",
+      "target_columns": [
+        "id"
+      ]
     }
   ],
   "indexes": [
@@ -31806,6 +32392,22 @@
         "CreateTrigStmt",
         "CreateTrigStmt",
         "CreateFunctionStmt"
+      ],
+      "runtime_validation_in_this_build": "NOT_EXECUTED"
+    },
+    {
+      "source": "docs/技术开发/database/migrations/026_blind_claim_receipts.sql",
+      "source_sha256": "348f13c89f9f3c507026d427a841d9bfb2055f4b2ecaddc240c14a4bc3ffbe40",
+      "statement_count": 8,
+      "statement_types": [
+        "VariableSetStmt",
+        "CreateStmt",
+        "InsertStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt"
       ],
       "runtime_validation_in_this_build": "NOT_EXECUTED"
     }

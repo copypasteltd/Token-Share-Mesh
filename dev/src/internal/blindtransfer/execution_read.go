@@ -14,6 +14,7 @@ import (
 	"p11.local/compute/shared/canonicaljson"
 	"p11.local/compute/shared/fault"
 	"p11.local/compute/shared/strictjson"
+	"strings"
 	"time"
 )
 
@@ -176,6 +177,9 @@ func (e *Execution) Claim(ctx context.Context, p identity.Principal, in deviceco
 	if p.Kind != identity.Device || p.DeviceID != in.Device || in.Validate(key) != nil {
 		return out, invalid()
 	}
+	if _, compact := devicecontrol.BlindPollSequence(in.Capability, in.ClaimKey); strings.HasPrefix(in.ClaimKey, "bseq_") && !compact {
+		return out, invalid()
+	}
 	raw, _ := json.Marshal(in)
 	command, body := outbox.Digest([]byte(in.ClaimKey)), outbox.Digest(raw)
 	err := e.transfer.DB.Transaction(ctx, pgx.ReadCommitted, func(tx pgx.Tx) error {
@@ -184,6 +188,80 @@ func (e *Execution) Claim(ctx context.Context, p identity.Principal, in deviceco
 		}
 		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, blindexecution.Profile+":"+p.DeviceID+":"+command); err != nil {
 			return err
+		}
+		// Device-wide admission serializes bounded terminal poll receipts. The
+		// original key can never change from NO_OFFER into a later execution.
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, "P11_BLIND_CLAIM_DEVICE_1:"+p.DeviceID); err != nil {
+			return err
+		}
+		var receiptState, receiptBody string
+		receiptErr := tx.QueryRow(ctx, `SELECT state,claim_body_hash FROM p11.blind_claim_receipts WHERE device_id=$1 AND claim_key_hash=$2`, p.DeviceID, command).Scan(&receiptState, &receiptBody)
+		known := receiptErr == nil
+		if known {
+			if receiptBody != body {
+				return fault.New(fault.Conflict, "Original claim body cannot change after its permanent outcome")
+			}
+			if receiptState == "NO_OFFER" {
+				out = noBlindOffer(true)
+				return nil
+			}
+		} else {
+			if receiptErr != pgx.ErrNoRows {
+				return receiptErr
+			}
+			if sequence, compact := devicecontrol.BlindPollSequence(in.Capability, in.ClaimKey); compact {
+				var last int64
+				var priorKey, priorBody, priorState string
+				var previousLease *string
+				err := tx.QueryRow(ctx, `SELECT last_sequence,last_key_hash,last_body_hash,state,lease_id FROM p11.blind_claim_cursors WHERE device_id=$1 AND capability_id=$2 FOR UPDATE`, in.Device, in.Capability).Scan(&last, &priorKey, &priorBody, &priorState, &previousLease)
+				if err != nil && err != pgx.ErrNoRows {
+					return err
+				}
+				if int64(sequence) == last {
+					if priorKey != command || priorBody != body || priorState != "NO_OFFER" {
+						return unavailable()
+					}
+					out = noBlindOffer(true)
+					return nil
+				}
+				if int64(sequence) != last+1 {
+					return fault.New(fault.Conflict, "Original empty-poll cursor does not advance or revive retired keys")
+				}
+				if previousLease != nil {
+					var closed bool
+					if err = tx.QueryRow(ctx, `SELECT state='CLOSED' FROM p11.execution_leases WHERE id=$1`, *previousLease).Scan(&closed); err != nil {
+						return err
+					}
+					if !closed {
+						return unavailable()
+					}
+				}
+			}
+			var ownsCapability bool
+			if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM p11.capabilities c JOIN p11.resources r ON r.id=c.resource_id WHERE c.id=$1 AND r.device_id=$2)`, in.Capability, in.Device).Scan(&ownsCapability); err != nil {
+				return err
+			}
+			if !ownsCapability {
+				return unavailable()
+			}
+			var count int
+			if err := tx.QueryRow(ctx, `SELECT count(*) FROM p11.blind_claim_receipts WHERE device_id=$1`, p.DeviceID).Scan(&count); err != nil {
+				return err
+			}
+			if count >= 16384 {
+				return fault.New(fault.Conflict, "Original device claim receipt capacity exhausted")
+			}
+			var version int64
+			if err := tx.QueryRow(ctx, `SELECT version FROM p11.devices WHERE id=$1`, p.DeviceID).Scan(&version); err != nil {
+				return err
+			}
+			if version != in.Version {
+				if err := saveBlindClaim(ctx, tx, in, command, body, "NO_OFFER", nil); err != nil {
+					return err
+				}
+				out = noBlindOffer(false)
+				return nil
+			}
 		}
 		var call string
 		err := tx.QueryRow(ctx, `SELECT call_id FROM p11.blind_execution_leases WHERE claim_device_id=$1 AND claim_key_hash=$2`, p.DeviceID, command).Scan(&call)
@@ -209,7 +287,14 @@ WHERE c.device_id=$1 AND c.seller_id=$2 AND c.capability_id=$3 AND b.claimed_at 
 				return queryErr
 			}
 			if len(calls) == 0 {
-				return fault.New(fault.NotFound, "No current original E2E offer")
+				if known {
+					return unavailable()
+				}
+				if err := saveBlindClaim(ctx, tx, in, command, body, "NO_OFFER", nil); err != nil {
+					return err
+				}
+				out = noBlindOffer(false)
+				return nil
 			}
 			if len(calls) != 1 {
 				return fault.New(fault.Conflict, "Ambiguous original E2E capability offer")
@@ -255,6 +340,11 @@ WHERE c.device_id=$1 AND c.seller_id=$2 AND c.capability_id=$3 AND b.claimed_at 
 			}
 		}
 		out = delivery(r, true)
+		if !known {
+			if err := saveBlindClaim(ctx, tx, in, command, body, "BOUND", &r.lease.ID); err != nil {
+				return err
+			}
+		}
 		out.Replayed = replay
 		return nil
 	})

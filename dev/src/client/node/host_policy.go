@@ -34,15 +34,22 @@ type HostRule struct {
 	PhysicalDigest string                 `json:"physical_resource_digest"`
 }
 type HostConfig struct {
-	Profile   string     `json:"profile_id"`
-	IssuerPin string     `json:"issuer_ed25519_public_key"`
-	Rules     []HostRule `json:"approved_orders"`
+	Profile    string          `json:"profile_id"`
+	IssuerPin  string          `json:"issuer_ed25519_public_key"`
+	Rules      []HostRule      `json:"approved_orders"`
+	BlindRules []BlindHostRule `json:"approved_blind_orders,omitempty"`
 }
 
 func ruleKey(a devicecontrol.Approval) string {
 	return a.Order + "\n" + a.Route + "\n" + string(a.Spec.Protocol) + "\n" + a.Spec.Model + "\n" + strconv.FormatBool(a.Spec.Stream)
 }
 func (c HostConfig) validate(device, seller string) error {
+	if c.Profile == BlindHostProfile {
+		return c.validateBlind(device, seller)
+	}
+	if len(c.BlindRules) != 0 {
+		return ErrHostPolicy
+	}
 	pin, e := base64.RawURLEncoding.Strict().DecodeString(c.IssuerPin)
 	if c.Profile != HostProfile || e != nil || len(pin) != ed25519.PublicKeySize || base64.RawURLEncoding.EncodeToString(pin) != c.IssuerPin || len(c.Rules) < 1 || len(c.Rules) > MaximumHostRules || len(canonicalHostJSON(c)) > hostConfigLimit-28 {
 		return ErrHostPolicy
@@ -113,6 +120,7 @@ func (c HostConfig) approve(raw devicecontrol.Reply) (devicecontrol.Approval, er
 }
 func cloneHostConfig(c HostConfig) HostConfig {
 	c.Rules = append([]HostRule(nil), c.Rules...)
+	c.BlindRules = append([]BlindHostRule(nil), c.BlindRules...)
 	return c
 }
 func canonicalHostJSON(v any) []byte { b, _ := json.Marshal(v); return b }

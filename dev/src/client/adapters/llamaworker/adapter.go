@@ -44,6 +44,9 @@ type entry struct {
 	startNotify                chan struct{}
 	stopCount                  uint32
 	cancelContext              func() bool
+	blind                      *supervisor.BlindTextSpec
+	blindStops                 [][]byte
+	blindReader, blindReleased bool
 }
 
 // Result is local kernel measurement, NOT trusted platform usage, a billable
@@ -226,10 +229,18 @@ func (a *Adapter) SubmitInput(ctx context.Context, w supervisor.Work, m executio
 }
 
 func (a *Adapter) submitNormalized(ctx context.Context, w supervisor.Work, manifestHash string, inputLimit, outputLimit uint32, normal []byte, deadline time.Time, watchContext bool) (supervisor.Observation, error) {
+	return a.submitPrepared(ctx, w, manifestHash, inputLimit, outputLimit, normal, deadline, watchContext, nil, nil)
+}
+func (a *Adapter) submitPrepared(ctx context.Context, w supervisor.Work, manifestHash string, inputLimit, outputLimit uint32, normal []byte, deadline time.Time, watchContext bool, blind *supervisor.BlindTextSpec, stops [][]byte) (supervisor.Observation, error) {
 	a.mu.Lock()
-	if a.closed || a.failed || a.active != nil || len(a.jobs) >= maxJobs || a.jobs[w.RequestID] != nil || ctx.Err() != nil || !time.Now().Before(deadline) {
+	old := a.jobs[w.RequestID]
+	expected := old != nil && old.state == "ABSENT" && !old.revoked && !old.cleaned && old.work == w && old.manifest == manifestHash && blind != nil
+	if a.closed || a.failed || a.active != nil || len(a.jobs) >= maxJobs && old == nil || old != nil && !expected || ctx.Err() != nil || !time.Now().Before(deadline) {
 		a.mu.Unlock()
 		clear(normal)
+		for _, stop := range stops {
+			clear(stop)
+		}
 		return supervisor.Observation{}, ErrCapacity
 	}
 	a.sequence++
@@ -240,8 +251,11 @@ func (a *Adapter) submitNormalized(ctx context.Context, w supervisor.Work, manif
 	// prefix. Encoding alone begins with the binary string-length field (zero)
 	// and would leave actual entered work unrecordable and safely quarantined.
 	e := &entry{work: w, id: "native_" + hex.EncodeToString(id.Bytes()), manifest: manifestHash, state: "RUNNING", inputLimit: inputLimit, outputLimit: outputLimit, outputNotify: make(chan struct{}, 1), done: make(chan struct{}), startNotify: make(chan struct{})}
-	// normalize validated this bounded binary request. Remember only the stop
-	// count, never an additional copy of request text or stop strings.
+	e.blind = blind
+	e.blindStops = stops
+	// normalize validated this bounded binary request. Ordinary T1 remembers
+	// only the stop count. The separate E2E output capability retains bounded
+	// private stop bytes in memory until exact original cleanup.
 	e.stopCount = uint32(normal[24])<<24 | uint32(normal[25])<<16 | uint32(normal[26])<<8 | uint32(normal[27])
 	a.jobs[w.RequestID] = e
 	a.active = e
@@ -255,6 +269,12 @@ func (a *Adapter) submitNormalized(ctx context.Context, w supervisor.Work, manif
 	return o, nil
 }
 func (a *Adapter) observation(e *entry) supervisor.Observation {
+	if e.state == "ABSENT" && !e.revoked {
+		return supervisor.Observation{RequestID: e.work.RequestID, State: "UNKNOWN"}
+	}
+	if e.blind != nil && e.terminal && !e.blindReleased && !e.revoked && e.outputErr == nil {
+		return supervisor.Observation{RequestID: e.work.RequestID, BackendID: e.id, State: "RUNNING"}
+	}
 	return supervisor.Observation{RequestID: e.work.RequestID, BackendID: e.id, State: e.state}
 }
 func (a *Adapter) Query(ctx context.Context, w supervisor.Work) (supervisor.Observation, error) {
@@ -294,6 +314,11 @@ func (a *Adapter) Cancel(ctx context.Context, w supervisor.Work) error {
 		a.mu.Unlock()
 		return ErrWork
 	}
+	if e.state == "ABSENT" {
+		e.revoked = true
+		a.mu.Unlock()
+		return nil
+	}
 	ok := a.cancelLocked(e)
 	a.mu.Unlock()
 	if !ok {
@@ -309,7 +334,7 @@ func (a *Adapter) Cleanup(ctx context.Context, w supervisor.Work, o supervisor.O
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	e := a.jobs[w.RequestID]
-	if e == nil || e.work != w || e.state != "STOPPED" || o != a.observation(e) {
+	if e == nil || e.work != w || e.state != "STOPPED" && e.state != "ABSENT" || e.state == "ABSENT" && !e.revoked || o != a.observation(e) {
 		return supervisor.Cleaned{}, ErrWork
 	}
 	// Only native synchronization/clear receipt authorizes STOPPED. Erase the
@@ -326,6 +351,11 @@ func (a *Adapter) Cleanup(ctx context.Context, w supervisor.Work, o supervisor.O
 	}
 	e.cleaned = true
 	e.revoked = true
+	for _, stop := range e.blindStops {
+		clear(stop)
+	}
+	e.blindStops = nil
+	e.blind = nil
 	if a.active == e {
 		a.active = nil
 	}

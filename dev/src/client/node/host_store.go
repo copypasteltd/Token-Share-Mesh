@@ -49,6 +49,7 @@ type Host struct {
 	closed         bool
 	done           chan struct{}
 	tickets        map[string]*PreparedExecution
+	blindTickets   map[string]*PreparedBlindExecution
 	poisoned       atomic.Bool
 	busy           map[string]context.CancelFunc
 	workers        sync.WaitGroup
@@ -71,6 +72,7 @@ type hostCommand struct {
 	UsageStatement    *resultwire.Statement       `json:"usage_statement,omitempty"`
 	UsageAck          json.RawMessage             `json:"usage_ack,omitempty"`
 	ResultContent     *resultUploadCheckpoint     `json:"result_content,omitempty"`
+	Blind             *blindHostState             `json:"blind,omitempty"`
 }
 type HostCommandStatus struct {
 	ID    string `json:"command_id"`
@@ -181,6 +183,13 @@ func (s *Store) openHost(ctx context.Context, create *HostConfig) (*Host, error)
 		return nil, ErrHost
 	}
 	for _, r := range h.config.Rules {
+		if ledger.RegisterResource(ctx, r.Approval.Resource, r.PhysicalDigest) != nil {
+			db.Close()
+			clear(h.key)
+			return nil, ErrHost
+		}
+	}
+	for _, r := range h.config.BlindRules {
 		if ledger.RegisterResource(ctx, r.Approval.Resource, r.PhysicalDigest) != nil {
 			db.Close()
 			clear(h.key)
@@ -358,8 +367,12 @@ func (h *Host) Close() {
 	}
 	h.closed = true
 	var tickets []*PreparedExecution
+	var blindTickets []*PreparedBlindExecution
 	for _, p := range h.tickets {
 		tickets = append(tickets, p)
+	}
+	for _, p := range h.blindTickets {
+		blindTickets = append(blindTickets, p)
 	}
 	for _, cancel := range h.busy {
 		cancel()
@@ -370,6 +383,9 @@ func (h *Host) Close() {
 	h.mu.Unlock()
 	for _, p := range tickets {
 		p.Close()
+	}
+	for _, p := range blindTickets {
+		_ = p.Close(context.Background())
 	}
 	h.workers.Wait()
 	h.mu.Lock()

@@ -64,6 +64,9 @@ func (h *Host) beginWork(ctx context.Context, id string) (context.Context, func(
 	return owned, func() { cancel(); h.mu.Lock(); delete(h.busy, id); h.mu.Unlock(); h.workers.Done() }, nil
 }
 func (h *Host) accept(c hostCommand, claim, manifest devicecontrol.Reply, now time.Time) (devicecontrol.AcceptedDelivery, error) {
+	if h.config.Profile != HostProfile || c.Blind != nil {
+		return devicecontrol.AcceptedDelivery{}, ErrHostPolicy
+	}
 	a, e := h.config.approve(manifest)
 	if e != nil {
 		return devicecontrol.AcceptedDelivery{}, e

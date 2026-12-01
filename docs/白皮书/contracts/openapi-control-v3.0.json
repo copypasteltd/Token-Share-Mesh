@@ -22496,9 +22496,16 @@
             "const": "P11_E2E_TEXT_ADMISSION_1"
           },
           "call_id": {
-            "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-            "maxLength": 128
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                "maxLength": 128
+              },
+              {
+                "const": ""
+              }
+            ]
           },
           "state": {
             "type": "string",
@@ -22507,14 +22514,16 @@
               "ACKED",
               "REVOKED",
               "EXPIRED",
-              "CLOSED"
+              "CLOSED",
+              "NO_OFFER"
             ]
           },
           "action": {
             "type": "string",
             "enum": [
               "STOP_REQUIRED",
-              "EXECUTION_REQUIRES_PRIVATE_INPUT_AND_LOCAL_POLICY"
+              "EXECUTION_REQUIRES_PRIVATE_INPUT_AND_LOCAL_POLICY",
+              "NO_ORIGINAL_LEASE"
             ]
           },
           "lease": {
@@ -22538,6 +22547,56 @@
           "state",
           "action",
           "replayed"
+        ],
+        "oneOf": [
+          {
+            "properties": {
+              "action": {
+                "const": "NO_ORIGINAL_LEASE"
+              },
+              "call_id": {
+                "const": ""
+              },
+              "state": {
+                "const": "NO_OFFER"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "lease"
+                  ]
+                },
+                {
+                  "required": [
+                    "original_manifest"
+                  ]
+                },
+                {
+                  "required": [
+                    "issuer_key_id"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "STOP_REQUIRED",
+                  "EXECUTION_REQUIRES_PRIVATE_INPUT_AND_LOCAL_POLICY"
+                ]
+              },
+              "call_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                "maxLength": 128
+              }
+            }
+          }
         ]
       },
       "BlindTextExecutionCleanup": {

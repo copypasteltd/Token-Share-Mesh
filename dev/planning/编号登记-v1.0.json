@@ -234,6 +234,8 @@
     "blind_execution_reports": "DATA-091",
     "blind_lease_revisions": "DATA-092",
     "blind_delivery_intents": "DATA-093",
-    "blind_delivery_receipts": "DATA-094"
+    "blind_delivery_receipts": "DATA-094",
+    "blind_claim_receipts": "DATA-095",
+    "blind_claim_cursors": "DATA-096"
   }
 }

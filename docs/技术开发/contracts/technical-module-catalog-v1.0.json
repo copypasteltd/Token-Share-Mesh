@@ -184,7 +184,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "application_services": [
         "Admission",

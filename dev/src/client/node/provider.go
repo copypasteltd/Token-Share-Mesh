@@ -98,6 +98,15 @@ func (s *NativeSession) heartbeatState(ctx context.Context) (string, error) {
 	if !found {
 		return "UNKNOWN", ErrHost
 	}
+	if s.blind {
+		available, err := s.host.blindCipherCapacity()
+		if err != nil {
+			return "UNKNOWN", err
+		}
+		if !available {
+			return "BUSY", nil
+		}
+	}
 	return "IDLE", nil
 }
 

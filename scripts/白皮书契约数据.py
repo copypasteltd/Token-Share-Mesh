@@ -1029,11 +1029,14 @@ def extend_blind_execution_contracts(api: dict) -> dict:
         'original_input': ref('OriginalBlindObject'), 'created_at': TIME, 'original_hard_deadline': TIME})
     s['BlindTextExecutionManifest'] = obj(fields,
         description='原公开输入和物理generation的独立E2E执行清单；真实prompt/实际max_tokens/stream留密文；需独立本机批准、私有END/原请求检查和实际资源门闩。')
-    fields = {'profile_id': {'const':'P11_E2E_TEXT_ADMISSION_1'},'call_id':ID,
-        'state':enum('ISSUED','ACKED','REVOKED','EXPIRED','CLOSED'),
-        'action':enum('STOP_REQUIRED','EXECUTION_REQUIRES_PRIVATE_INPUT_AND_LOCAL_POLICY'),
+    fields = {'profile_id': {'const':'P11_E2E_TEXT_ADMISSION_1'},'call_id':{'anyOf':[ID,{'const':''}]},
+        'state':enum('ISSUED','ACKED','REVOKED','EXPIRED','CLOSED','NO_OFFER'),
+        'action':enum('STOP_REQUIRED','EXECUTION_REQUIRES_PRIVATE_INPUT_AND_LOCAL_POLICY','NO_ORIGINAL_LEASE'),
         'lease':ref('Lease'),'original_manifest':ref('BlindTextExecutionManifest'),'issuer_key_id':ID,'replayed':{'type':'boolean'}}
     s['BlindTextExecutionDelivery'] = obj(fields,[k for k in fields if k not in ('lease','original_manifest','issuer_key_id')])
+    s['BlindTextExecutionDelivery']['oneOf']=[
+        {'properties':{'action':{'const':'NO_ORIGINAL_LEASE'},'call_id':{'const':''},'state':{'const':'NO_OFFER'}},'not':{'anyOf':[{'required':[k]} for k in ['lease','original_manifest','issuer_key_id']]}},
+        {'properties':{'action':enum('STOP_REQUIRED','EXECUTION_REQUIRES_PRIVATE_INPUT_AND_LOCAL_POLICY'),'call_id':ID}}]
     s['BlindTextExecutionCleanup'] = obj({'request_id':ID,'manifest_hash':HASH,
         'work_stopped':{'const':True},'tokens_revoked':{'const':True},'workspace_cleared':{'const':True}})
     s['BlindTextExecutionReport'] = obj({'lease_id':ID,'lease_revision':{**VERSION,'maximum':2147483647},

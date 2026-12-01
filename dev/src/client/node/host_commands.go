@@ -34,13 +34,19 @@ func (h *Host) loadCommand(ctx context.Context, tx *sql.Tx, id string) (hostComm
 		return c, e
 	}
 	defer clear(plain)
+	if h.config.Profile == BlindHostProfile {
+		if strictjson.Decode(plain, &c, hostCommandLimit) != nil || c.ID != id || c.Claim.Capability != cap || c.Claim.Version != version || c.Phase != phase || !h.validBlindCommand(c) {
+			return hostCommand{}, ErrHost
+		}
+		return c, nil
+	}
 	if strictjson.Decode(plain, &c, hostCommandLimit) != nil || c.ID != id || c.Claim.Device != h.device || c.Claim.Capability != cap || c.Claim.Version != version || c.Claim.Validate(id) != nil || c.Phase != phase || !validHostPhase(c.Phase) || len(c.Lease) > 16384 || len(c.Manifest) > 16384 || c.Phase != "CLAIM_PENDING" && len(c.Lease) == 0 || c.Phase != "CLAIM_PENDING" && c.Phase != "CLAIMED" && len(c.Manifest) == 0 {
 		return hostCommand{}, ErrHost
 	}
 	if c.Phase == "CLAIM_PENDING" && (len(c.Lease) != 0 || len(c.Manifest) != 0) || c.Phase == "CLAIMED" && len(c.Manifest) != 0 {
 		return hostCommand{}, ErrHost
 	}
-	if !h.validateCleanupReport(c) || !h.validateResultReport(c) || !h.validateContentCheckpoint(c) || !h.validateProgress(c) {
+	if c.Blind != nil || !h.validateCleanupReport(c) || !h.validateResultReport(c) || !h.validateContentCheckpoint(c) || !h.validateProgress(c) {
 		return hostCommand{}, ErrHost
 	}
 	if c.ResultRetired && (c.Phase != "CLEANED" || c.CleanupAck == nil || c.ResultContent == nil || !c.ResultContent.Ready) {
@@ -120,6 +126,13 @@ func (h *Host) Begin(ctx context.Context, id, capability string, version int64) 
 			approved = true
 		}
 	}
+	if h.config.Profile == BlindHostProfile {
+		for _, r := range h.config.BlindRules {
+			if r.Approval.Capability == capability {
+				approved = true
+			}
+		}
+	}
 	if !approved {
 		return ErrHostPolicy
 	}
@@ -134,10 +147,15 @@ func (h *Host) Begin(ctx context.Context, id, capability string, version int64) 
 		if !errors.Is(e, ErrHostPending) {
 			return e
 		}
+		if h.config.Profile == BlindHostProfile {
+			if _, reserved := devicecontrol.BlindPollSequence(capability, id); reserved {
+				return ErrHostPolicy
+			}
+		}
 		var total, pending int
 		if e = h.visitCommands(ctx, tx, func(c hostCommand) error {
 			total++
-			if c.Claim.Capability == capability && c.Phase != "CLEANED" {
+			if c.Claim.Capability == capability && c.Phase != "CLEANED" && !(c.Blind != nil && c.Blind.NoOffer) {
 				pending++
 			}
 			return nil
@@ -147,7 +165,11 @@ func (h *Host) Begin(ctx context.Context, id, capability string, version int64) 
 		if total >= MaximumHostCommands || pending != 0 {
 			return ErrHostPending
 		}
-		return h.saveCommand(ctx, tx, hostCommand{ID: id, Claim: in, Phase: "CLAIM_PENDING"}, true)
+		c := hostCommand{ID: id, Claim: in, Phase: "CLAIM_PENDING"}
+		if h.config.Profile == BlindHostProfile {
+			c.Blind = &blindHostState{Profile: BlindHostProfile, Sequence: "0"}
+		}
+		return h.saveCommand(ctx, tx, c, true)
 	})
 }
 func (h *Host) command(ctx context.Context, id string) (hostCommand, error) {
@@ -171,7 +193,7 @@ func (h *Host) update(ctx context.Context, id string, fn func(*hostCommand) erro
 	})
 }
 func (h *Host) Snapshot(ctx context.Context) (HostStatus, error) {
-	s := HostStatus{Profile: HostProfile, Commands: []HostCommandStatus{}, ApprovedOrders: len(h.config.Rules)}
+	s := HostStatus{Profile: h.config.Profile, Commands: []HostCommandStatus{}, ApprovedOrders: len(h.config.Rules) + len(h.config.BlindRules)}
 	e := h.transaction(ctx, func(tx *sql.Tx) error {
 		return h.visitCommands(ctx, tx, func(c hostCommand) error {
 			s.Commands = append(s.Commands, HostCommandStatus{c.ID, c.Phase})

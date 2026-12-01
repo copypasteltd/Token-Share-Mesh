@@ -35,6 +35,7 @@ type NativeSession struct {
 	native                         *llamaworker.Adapter
 	spool                          *results.Store
 	backend                        *results.Adapter
+	blind                          bool
 	outputs                        map[*nativeOutput]bool
 	runCancel                      context.CancelFunc
 	watch                          *supervisor.Supervisor
@@ -93,6 +94,9 @@ func nativeIdentityMatches(c llamaworker.Config, physical string, i llamaworker.
 // before the first claim; no task or manifest can install those rules.
 // No public listener, device qualification, lease or payment is created here.
 func (h *Host) OpenNative(ctx context.Context, install NativeInstallation, options supervisor.Options) (_ *NativeSession, answer error) {
+	if h.config.Profile != HostProfile {
+		return nil, ErrHostPolicy
+	}
 	var nonce [16]byte
 	if _, err := rand.Read(nonce[:]); err != nil {
 		return nil, ErrHost
@@ -339,7 +343,10 @@ func (s *NativeSession) Close(ctx context.Context) error {
 	if s.native.Close(ctx) != nil {
 		err = ErrHost
 	}
-	resultErr := s.spool.Close(ctx) // revoke readers before closing their handles
+	var resultErr error
+	if s.spool != nil {
+		resultErr = s.spool.Close(ctx)
+	} // revoke readers before closing their handles
 	if s.closeOutputs(ctx) != nil {
 		err = ErrHost
 	} else if resultErr == results.ErrPending {

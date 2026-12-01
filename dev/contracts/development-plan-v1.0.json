@@ -483,7 +483,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "application_services": [
         "Admission",
@@ -18327,6 +18329,26 @@
       "runtime_validation": "NOT_EXECUTED"
     },
     {
+      "id": "DATA-096",
+      "name": "blind_claim_cursors",
+      "schema": "p11",
+      "module_id": "MOD-06",
+      "column_count": 9,
+      "foreign_key_count": 3,
+      "source_document": "docs/技术开发/database/migrations/026_blind_claim_receipts.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-095",
+      "name": "blind_claim_receipts",
+      "schema": "p11",
+      "module_id": "MOD-06",
+      "column_count": 9,
+      "foreign_key_count": 3,
+      "source_document": "docs/技术开发/database/migrations/026_blind_claim_receipts.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
       "id": "DATA-093",
       "name": "blind_delivery_intents",
       "schema": "p11",
@@ -19276,7 +19298,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "technical_documents": [
         "docs/技术开发/09-Windows与Linux原生客户端设计.md",
@@ -19397,6 +19421,8 @@
         "blind_lease_revisions",
         "blind_delivery_intents",
         "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors",
         "seller_profiles",
         "seller_applications",
         "listings",
@@ -19683,7 +19709,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "technical_documents": [
         "docs/技术开发/06-调度资源锁与执行租约.md",
@@ -19750,6 +19778,8 @@
         "blind_lease_revisions",
         "blind_delivery_intents",
         "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -19891,6 +19921,8 @@
         "blind_lease_revisions",
         "blind_delivery_intents",
         "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors",
         "trade_qualifications",
         "ledger_accounts",
         "journal_transactions",
@@ -20022,6 +20054,8 @@
         "blind_lease_revisions",
         "blind_delivery_intents",
         "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors",
         "quotes",
         "orders",
         "route_contracts",
@@ -20116,6 +20150,8 @@
         "blind_lease_revisions",
         "blind_delivery_intents",
         "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -20457,6 +20493,8 @@
         "blind_lease_revisions",
         "blind_delivery_intents",
         "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors",
         "rental_sessions",
         "rental_renewals",
         "rental_access_grants",
@@ -20662,7 +20700,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "technical_documents": [
         "docs/技术开发/06-调度资源锁与执行租约.md",
@@ -21067,7 +21107,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "technical_documents": [
         "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
@@ -21154,6 +21196,8 @@
         "blind_lease_revisions",
         "blind_delivery_intents",
         "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors",
         "cipher_channels",
         "assets",
         "transfer_grants",
@@ -21245,6 +21289,8 @@
         "blind_lease_revisions",
         "blind_delivery_intents",
         "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors",
         "cipher_channels"
       ],
       "technical_documents": [
@@ -21334,7 +21380,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "technical_documents": [
         "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
@@ -21523,6 +21571,8 @@
         "blind_lease_revisions",
         "blind_delivery_intents",
         "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors",
         "cipher_channels",
         "reviews",
         "disputes",
@@ -21679,7 +21729,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "technical_documents": [
         "docs/技术开发/12-显卡租赁与可用时间计量.md",
@@ -22040,7 +22092,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "technical_documents": [
         "docs/技术开发/12-显卡租赁与可用时间计量.md",
@@ -22340,6 +22394,8 @@
         "blind_lease_revisions",
         "blind_delivery_intents",
         "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors",
         "rental_sessions",
         "rental_renewals",
         "rental_access_grants",
@@ -22503,7 +22559,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "technical_documents": [
         "docs/技术开发/07-统一协议网关与Sub2API改造.md",
@@ -22734,7 +22792,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "technical_documents": [
         "docs/技术开发/11-引擎与授权上游适配器设计.md",
@@ -22827,7 +22887,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "technical_documents": [
         "docs/技术开发/09-Windows与Linux原生客户端设计.md",
@@ -23054,7 +23116,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "technical_documents": [
         "docs/技术开发/06-调度资源锁与执行租约.md",
@@ -23120,7 +23184,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "technical_documents": [
         "docs/技术开发/09-Windows与Linux原生客户端设计.md",
@@ -23195,7 +23261,9 @@
         "blind_execution_reports",
         "blind_lease_revisions",
         "blind_delivery_intents",
-        "blind_delivery_receipts"
+        "blind_delivery_receipts",
+        "blind_claim_receipts",
+        "blind_claim_cursors"
       ],
       "technical_documents": [
         "docs/技术开发/10-Android与LMA工程设计.md",
@@ -24239,11 +24307,11 @@
   "source_manifest": [
     {
       "path": "AGENTS.md",
-      "sha256": "ca342db41d5a8805b61e1429be90998996f5ec35cae9f30a8d64e13d0e933377"
+      "sha256": "c27f883dad11d155c0a9a6055326910d4687c469cc6685432c2bad146c0fc966"
     },
     {
       "path": "dev/AGENTS.md",
-      "sha256": "8f1427f46b2d0d4beda735f4ee8ebd35d7c5764c457b1bc1530903a3471fdfc2"
+      "sha256": "b20f70dd311c14309aa06f400e43308294e94c065f5b43007326422c61edd8bd"
     },
     {
       "path": "dev/planning/开发细则源数据.py",
@@ -24251,11 +24319,11 @@
     },
     {
       "path": "dev/planning/编号登记-v1.0.json",
-      "sha256": "72b78b3ed083bdb8575192a85cfef3c3bd76ca2cbfc5f7fdafa2b8443b540da0"
+      "sha256": "a76893e35cb5aba95b4cb28cf6e6912dbbbf77acec61707386effdf22162a537"
     },
     {
       "path": "dev/src/api/internal/http/routes.json",
-      "sha256": "a47c90109915381901a4c13e44ae186fbbb596266f59c9631491882abfbf3fc6"
+      "sha256": "ccdbf6681d81a4ffa431128dcac9c1ebd8ed6667e5fbfca7f6e8e0e6dc324e21"
     },
     {
       "path": "dev/tools/构建开发细则.py",
@@ -24291,7 +24359,7 @@
     },
     {
       "path": "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
-      "sha256": "d864f7f712e6a2c0ad6d16cb8272f95265b4dc27f75d4f53b84f1d0b6ab36291"
+      "sha256": "08be2f7ecd2d2bcb60891e5e4370fc146189f300e43669a999cb7be1b1c873e3"
     },
     {
       "path": "docs/技术开发/09-Windows与Linux原生客户端设计.md",
@@ -24347,11 +24415,11 @@
     },
     {
       "path": "docs/技术开发/contracts/api-implementation-map-v1.0.json",
-      "sha256": "8b44a4dbf319cb87da5d085bd86252add591bcc872783769887e3bc1588c7d9a"
+      "sha256": "454a4579d181ae46719e3991631f9a4e0b15f411f86b3ddba6afef782b4a9d7f"
     },
     {
       "path": "docs/技术开发/contracts/database-catalog-v1.0.json",
-      "sha256": "ca6276a2ffa1680f0c51f1f52304a8747bb8b737535c89a845022a3e7111c1ce"
+      "sha256": "54a7cd1e2e46c7f11b8d2b9b0562684eaf819b299ee710288cbe1fad4afa5625"
     },
     {
       "path": "docs/技术开发/contracts/development-backlog-v1.0.json",
@@ -24359,11 +24427,11 @@
     },
     {
       "path": "docs/技术开发/contracts/requirement-technical-map-v1.0.json",
-      "sha256": "57dd2b53e4f054804da0dbb39ed9b64644e847018843b2dc7efc85f3dcccaffd"
+      "sha256": "680a4049745d9fcaa9c963e6981b7d508aed262c562897bf7613c637d2382002"
     },
     {
       "path": "docs/技术开发/contracts/technical-module-catalog-v1.0.json",
-      "sha256": "24c293fd656d8ca6e3c7d8ce057177d3ea717b1cb1f1ca91afe0340615f5e2dc"
+      "sha256": "0114d04cd12b8ba03b2b855da937f461072d3c41787caa6b6443cae1bae76483"
     },
     {
       "path": "docs/技术开发/database/migrations/002_nb_contract_guards.sql",
@@ -24462,6 +24530,10 @@
       "sha256": "ad91056200376eb2629d051ebe20bb7f03219a46e9e28a60da5aa3d393e020f1"
     },
     {
+      "path": "docs/技术开发/database/migrations/026_blind_claim_receipts.sql",
+      "sha256": "348f13c89f9f3c507026d427a841d9bfb2055f4b2ecaddc240c14a4bc3ffbe40"
+    },
+    {
       "path": "docs/技术开发/database/schema-draft.sql",
       "sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1"
     },
@@ -24515,7 +24587,7 @@
     },
     {
       "path": "docs/白皮书/contracts/openapi-control-v3.0.json",
-      "sha256": "fc83b4bd5009fdd39ea9ff41bdbd61f5b5bb5dba936dee35936ee90d2324dc97"
+      "sha256": "2b7475de476e60f9e8a632e12cb6c24ff9c9ea9d2cdb6d39b15acea084b73dee"
     },
     {
       "path": "docs/需求推进/NB-1.0/04-计价与账单衔接.md",
@@ -24535,7 +24607,7 @@
     },
     {
       "path": "scripts/技术开发数据.py",
-      "sha256": "cc2520ce63cc9c99735a16e0fba7c09a23e1c6bf3143ab1392e63d25461c70e7"
+      "sha256": "28073f05dd985da1ee86f734cc6b83060b1924b948c810300ec294bbae7ab7e2"
     },
     {
       "path": "scripts/端对端加密数据.py",
@@ -24548,7 +24620,7 @@
     "steps": 222,
     "constraints": 47,
     "control_operations": 137,
-    "tables": 94,
+    "tables": 96,
     "requirements": 80,
     "acceptance_cases": 80,
     "current_tasks": 55,

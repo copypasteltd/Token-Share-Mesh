@@ -37,11 +37,34 @@ type Receipt struct {
 }
 
 type object = map[string]any
+
+// Formatting has no admission-mode field. The two public entry points accept
+// different authorized capabilities and independently extract bounded settings.
+type textSource interface {
+	Started(context.Context) (supervisor.TextStart, error)
+	Read(context.Context) ([]byte, error)
+	Result(context.Context) (supervisor.TextResult, error)
+	StopSequence(context.Context, uint32) ([]byte, error)
+	Close(context.Context) error
+}
+type formatSpec struct {
+	Protocol        relay.Profile
+	Model           string
+	Stream          bool
+	MaxOutputTokens int
+}
+type formatDescriptor struct {
+	Spec            formatSpec
+	InputTokenLimit int64
+	ResultID        string
+	CreatedUnix     int64
+	IncludeUsage    bool
+}
 type renderer struct {
 	ctx        context.Context
 	sink       Sink
-	out        supervisor.TextOutput
-	descriptor supervisor.TextDescriptor
+	out        textSource
+	descriptor formatDescriptor
 	limits     Limits
 	sequence   int
 	receipt    Receipt
@@ -50,7 +73,7 @@ type renderer struct {
 func (r *renderer) encoded(name string, o object) ([]byte, error) {
 	if name != "" {
 		o["type"] = name
-		if r.descriptor.Manifest.Spec.Protocol == relay.ResponsesText {
+		if r.descriptor.Spec.Protocol == relay.ResponsesText {
 			o["sequence_number"] = r.sequence
 			r.sequence++
 		}
@@ -60,14 +83,14 @@ func (r *renderer) encoded(name string, o object) ([]byte, error) {
 		return nil, ErrOutput
 	}
 	max := r.limits.ResponseBytes
-	if r.descriptor.Manifest.Spec.Stream {
+	if r.descriptor.Spec.Stream {
 		max = r.limits.EventBytes
 	}
 	if len(b) > max {
 		clear(b)
 		return nil, ErrLimit
 	}
-	if r.descriptor.Manifest.Spec.Stream {
+	if r.descriptor.Spec.Stream {
 		prefix := ""
 		if name != "" {
 			prefix = "event: " + name + "\n"
@@ -102,7 +125,7 @@ func (r *renderer) event(name string, o object) error {
 }
 func (r *renderer) id() string { return r.descriptor.ResultID }
 func (r *renderer) chat(choices []object, usage any) object {
-	o := object{"id": "chatcmpl_" + r.id(), "object": "chat.completion.chunk", "created": r.descriptor.CreatedUnix, "model": r.descriptor.Manifest.Spec.Model, "choices": choices}
+	o := object{"id": "chatcmpl_" + r.id(), "object": "chat.completion.chunk", "created": r.descriptor.CreatedUnix, "model": r.descriptor.Spec.Model, "choices": choices}
 	if r.descriptor.IncludeUsage {
 		o["usage"] = usage
 	}
@@ -112,7 +135,7 @@ func choice(delta object, finish any) []object {
 	return []object{{"index": 0, "delta": delta, "finish_reason": finish, "logprobs": nil}}
 }
 func (r *renderer) response(status string, items []object, usage any) object {
-	o := object{"id": "resp_" + r.id(), "object": "response", "created_at": r.descriptor.CreatedUnix, "model": r.descriptor.Manifest.Spec.Model, "status": status, "store": false, "output": items, "usage": usage, "error": nil, "incomplete_details": nil}
+	o := object{"id": "resp_" + r.id(), "object": "response", "created_at": r.descriptor.CreatedUnix, "model": r.descriptor.Spec.Model, "status": status, "store": false, "output": items, "usage": usage, "error": nil, "incomplete_details": nil}
 	if status == "incomplete" {
 		o["incomplete_details"] = object{"reason": "max_output_tokens"}
 	}
@@ -132,11 +155,11 @@ func (r *renderer) content(o object) object {
 }
 
 func (r *renderer) begin(s supervisor.TextStart) error {
-	switch r.descriptor.Manifest.Spec.Protocol {
+	switch r.descriptor.Spec.Protocol {
 	case relay.ChatText:
 		return r.event("", r.chat(choice(object{"role": "assistant", "content": ""}, nil), nil))
 	case relay.MessagesText:
-		if e := r.event("message_start", object{"message": object{"id": "msg_" + r.id(), "type": "message", "role": "assistant", "model": r.descriptor.Manifest.Spec.Model, "content": []any{}, "stop_reason": nil, "stop_sequence": nil, "usage": object{"input_tokens": s.InputTokens, "output_tokens": 0}}}); e != nil {
+		if e := r.event("message_start", object{"message": object{"id": "msg_" + r.id(), "type": "message", "role": "assistant", "model": r.descriptor.Spec.Model, "content": []any{}, "stop_reason": nil, "stop_sequence": nil, "usage": object{"input_tokens": s.InputTokens, "output_tokens": 0}}}); e != nil {
 			return e
 		}
 		return r.event("content_block_start", object{"index": 0, "content_block": object{"type": "text", "text": ""}})
@@ -155,7 +178,7 @@ func (r *renderer) begin(s supervisor.TextStart) error {
 }
 
 func (r *renderer) delta(s string) error {
-	switch r.descriptor.Manifest.Spec.Protocol {
+	switch r.descriptor.Spec.Protocol {
 	case relay.ChatText:
 		return r.event("", r.chat(choice(object{"content": s}, nil), nil))
 	case relay.MessagesText:
@@ -167,7 +190,7 @@ func (r *renderer) delta(s string) error {
 }
 
 func (r *renderer) finish(text string, v supervisor.TextResult) error {
-	p := r.descriptor.Manifest.Spec.Protocol
+	p := r.descriptor.Spec.Protocol
 	usage := object{"input_tokens": v.InputTokens, "output_tokens": v.OutputTokens}
 	reason := "stop"
 	anthropic := "end_turn"
@@ -209,12 +232,12 @@ func (r *renderer) finish(text string, v supervisor.TextResult) error {
 		}
 	}()
 	var e error
-	if !r.descriptor.Manifest.Spec.Stream {
+	if !r.descriptor.Spec.Stream {
 		switch p {
 		case relay.ChatText:
-			e = add("", object{"id": "chatcmpl_" + r.id(), "object": "chat.completion", "created": r.descriptor.CreatedUnix, "model": r.descriptor.Manifest.Spec.Model, "choices": []object{{"index": 0, "message": object{"role": "assistant", "content": text}, "finish_reason": reason, "logprobs": nil}}, "usage": usage})
+			e = add("", object{"id": "chatcmpl_" + r.id(), "object": "chat.completion", "created": r.descriptor.CreatedUnix, "model": r.descriptor.Spec.Model, "choices": []object{{"index": 0, "message": object{"role": "assistant", "content": text}, "finish_reason": reason, "logprobs": nil}}, "usage": usage})
 		case relay.MessagesText:
-			e = add("", object{"id": "msg_" + r.id(), "type": "message", "role": "assistant", "model": r.descriptor.Manifest.Spec.Model, "content": []object{{"type": "text", "text": text}}, "stop_reason": anthropic, "stop_sequence": stop, "usage": usage})
+			e = add("", object{"id": "msg_" + r.id(), "type": "message", "role": "assistant", "model": r.descriptor.Spec.Model, "content": []object{{"type": "text", "text": text}}, "stop_reason": anthropic, "stop_sequence": stop, "usage": usage})
 		case relay.ResponsesText:
 			e = add("", r.response(status, []object{r.item(status, text)}, usage))
 		}
@@ -274,21 +297,32 @@ func (r *renderer) finish(text string, v supervisor.TextResult) error {
 // its serialized final event can hit EventBytes before TextBytes. Admission
 // must explicitly budget that profile before enabling public execution.
 func Render(ctx context.Context, sink Sink, out supervisor.TextOutput, limits Limits) (Receipt, error) {
-	if out == nil || sink == nil {
+	if out == nil {
+		return Receipt{}, ErrOutput
+	}
+	d := out.Descriptor()
+	s := d.Manifest.Spec
+	return renderText(ctx, sink, out, formatDescriptor{Spec: formatSpec{Protocol: s.Protocol, Model: s.Model, Stream: s.Stream, MaxOutputTokens: s.MaxOutputTokens}, InputTokenLimit: d.Manifest.InputTokenLimit, ResultID: d.ResultID, CreatedUnix: d.CreatedUnix, IncludeUsage: d.IncludeUsage}, limits)
+}
+
+func renderText(ctx context.Context, sink Sink, out textSource, d formatDescriptor, limits Limits) (Receipt, error) {
+	if out == nil {
 		return Receipt{}, ErrOutput
 	}
 	defer out.Close(context.Background())
-	d := out.Descriptor()
-	p := d.Manifest.Spec.Protocol
+	if ctx == nil || ctx.Err() != nil || sink == nil {
+		return Receipt{}, ErrOutput
+	}
+	p := d.Spec.Protocol
 	r := renderer{ctx: ctx, sink: sink, out: out, descriptor: d, limits: limits, receipt: Receipt{ResultID: d.ResultID, Profile: p}}
 	if limits.ResponseBytes < 4096 || limits.ResponseBytes > 8<<20 || limits.EventBytes < 2048 || limits.EventBytes > 256<<10 || limits.TextBytes < 1 || limits.TextBytes > 8<<20 || d.ResultID == "" || len(d.ResultID) > 96 || d.CreatedUnix <= 0 || (p != relay.ChatText && p != relay.ResponsesText && p != relay.MessagesText) {
 		return r.receipt, ErrOutput
 	}
 	start, e := out.Started(ctx)
-	if e != nil || start.InputTokens == 0 || uint64(start.InputTokens) > uint64(d.Manifest.InputTokenLimit) {
+	if e != nil || start.InputTokens == 0 || uint64(start.InputTokens) > uint64(d.InputTokenLimit) {
 		return r.receipt, ErrOutput
 	}
-	if d.Manifest.Spec.Stream {
+	if d.Spec.Stream {
 		if e = r.begin(start); e != nil {
 			return r.receipt, e
 		}
@@ -320,7 +354,7 @@ func Render(ctx context.Context, sink Sink, out supervisor.TextOutput, limits Li
 			}
 			tail = append([]byte(nil), joined[at:]...)
 			text = append(text, joined[:at]...)
-			if d.Manifest.Spec.Stream {
+			if d.Spec.Stream {
 				// Worst-case JSON escaping is six bytes per raw byte. Slice only on rune
 				// boundaries, leaving fixed metadata room inside the event bound.
 				max := (limits.EventBytes - 1536) / 6
@@ -357,7 +391,7 @@ func Render(ctx context.Context, sink Sink, out supervisor.TextOutput, limits Li
 		}
 	}
 	v, e := out.Result(ctx)
-	if e != nil || ctx.Err() != nil || v.InputTokens != start.InputTokens || uint64(v.OutputTokens) > uint64(d.Manifest.Spec.MaxOutputTokens) || (v.Reason != "eog" && v.Reason != "limit" && v.Reason != "stop") || (v.Reason != "stop" && v.StopIndex != supervisor.NoStopIndex) {
+	if e != nil || ctx.Err() != nil || v.InputTokens != start.InputTokens || uint64(v.OutputTokens) > uint64(d.Spec.MaxOutputTokens) || (v.Reason != "eog" && v.Reason != "limit" && v.Reason != "stop") || (v.Reason != "stop" && v.StopIndex != supervisor.NoStopIndex) {
 		return r.receipt, ErrOutput
 	}
 	e = r.finish(string(text), v)

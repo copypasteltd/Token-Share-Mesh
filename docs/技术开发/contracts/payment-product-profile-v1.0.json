@@ -210,6 +210,16 @@
     "resident_host_sdk_journal_independent_acceptance_complete": false,
     "compiled_or_executed": false
   },
+  "blind_resident_host_source": {
+    "status": "SOURCE_ONLY_UNVERIFIED",
+    "annex": "docs/技术开发/附录-常驻加密执行与原密文生产接线源码.md",
+    "source_contract": "docs/技术开发/contracts/blind-resident-host-source-v1.json",
+    "forward_source": "026_blind_claim_receipts.sql",
+    "migration_executed": false,
+    "resident_host_cli_private_encoder_cipher_producer_retransmission_source_wired": true,
+    "sdk_jni_global_flow_independent_acceptance_complete": false,
+    "compiled_or_executed": false
+  },
   "unproven_capabilities": [
     "PERSONAL_COMPUTE_SELLER_ADMISSION",
     "C2C_COMMISSION_SPLIT",

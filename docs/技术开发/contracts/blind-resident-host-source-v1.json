@@ -1,0 +1,318 @@
+{
+  "profile_id": "P11_BLIND_RESIDENT_HOST_SOURCE_1",
+  "authority": "docs/技术开发/附录-常驻加密执行与原密文生产接线源码.md",
+  "source_refs": [
+    "dev/planning/编号登记-v1.0.json",
+    "dev/src/client/adapters/llamaworker/adapter.go",
+    "dev/src/client/adapters/llamaworker/blind.go",
+    "dev/src/client/adapters/llamaworker/blind_output.go",
+    "dev/src/client/adapters/llamaworker/blind_output_test.go",
+    "dev/src/client/cmd/p11-node/blind.go",
+    "dev/src/client/cmd/p11-node/blind_test.go",
+    "dev/src/client/cmd/p11-node/main.go",
+    "dev/src/client/crypto-gateway/ciphercustody/recover.go",
+    "dev/src/client/crypto-gateway/custody_stream.go",
+    "dev/src/client/crypto-gateway/custody_stream_native_test.go",
+    "dev/src/client/execution/blind_result.go",
+    "dev/src/client/node/host_agent.go",
+    "dev/src/client/node/host_blind_agent.go",
+    "dev/src/client/node/host_blind_capacity.go",
+    "dev/src/client/node/host_blind_input.go",
+    "dev/src/client/node/host_blind_input_test.go",
+    "dev/src/client/node/host_blind_native.go",
+    "dev/src/client/node/host_blind_output.go",
+    "dev/src/client/node/host_blind_poll.go",
+    "dev/src/client/node/host_blind_reports.go",
+    "dev/src/client/node/host_blind_state.go",
+    "dev/src/client/node/host_blind_state_test.go",
+    "dev/src/client/node/host_commands.go",
+    "dev/src/client/node/host_native.go",
+    "dev/src/client/node/host_policy.go",
+    "dev/src/client/node/host_store.go",
+    "dev/src/client/node/provider.go",
+    "dev/src/client/node/provider_blind.go",
+    "dev/src/client/protocol/devicecontrol/blind_poll.go",
+    "dev/src/client/protocol/devicecontrol/blind_poll_test.go",
+    "dev/src/client/protocol/textoutput/blind.go",
+    "dev/src/client/protocol/textoutput/blind_test.go",
+    "dev/src/client/protocol/textoutput/render.go",
+    "dev/src/client/supervisor/blind_input.go",
+    "dev/src/client/supervisor/blind_output.go",
+    "dev/src/client/supervisor/blind_output_test.go",
+    "dev/src/client/supervisor/supervisor.go",
+    "dev/src/internal/blindtransfer/claim_receipt.go",
+    "dev/src/internal/blindtransfer/execution_read.go",
+    "dev/src/internal/persistence/migrations/026_blind_claim_receipts.sql",
+    "dev/src/internal/persistence/migrations/source-v26.json",
+    "dev/src/internal/testsupport/blind_text.go",
+    "dev/src/tests/integration/blind_claim_poll_test.go",
+    "dev/src/tests/integration/core_test.go",
+    "dev/tools/整理R026常驻加密执行源码.py",
+    "dev/开发轮次执行规则.md",
+    "docs/技术开发/contracts/blind-resident-host-source-v1.json",
+    "docs/技术开发/database/migrations/026_blind_claim_receipts.sql",
+    "docs/技术开发/附录-常驻加密执行与原密文生产接线源码.md",
+    "docs/白皮书/contracts/openapi-control-v3.0.json",
+    "scripts/技术开发数据.py",
+    "scripts/白皮书契约数据.py"
+  ],
+  "source_migration": {
+    "source": "docs/技术开发/database/migrations/026_blind_claim_receipts.sql",
+    "source_sha256": "348f13c89f9f3c507026d427a841d9bfb2055f4b2ecaddc240c14a4bc3ffbe40",
+    "migration": "026_blind_claim_receipts.sql",
+    "migration_sha256": "348f13c89f9f3c507026d427a841d9bfb2055f4b2ecaddc240c14a4bc3ffbe40",
+    "policy": "026 permanent original claims and bounded empty-poll cursors SOURCE_ONLY/unapplied; no native DDL change or execution/payment qualification"
+  },
+  "development_policy": "dev/开发轮次执行规则.md",
+  "requirements": "BH001—050",
+  "tests": [
+    {
+      "id": "BH-T001",
+      "name": "TestBlindPollKeyBindsCapabilityAndCanonicalMonotonicCounter",
+      "source": "dev/src/client/protocol/devicecontrol/blind_poll_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T002",
+      "name": "TestBlindPollCounterRejectsZeroOverflowAndNoncanonicalReplays",
+      "source": "dev/src/client/protocol/devicecontrol/blind_poll_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T003",
+      "name": "TestBlindEmptyPollCannotBecomeAChangedBodyOrLaterExecution",
+      "source": "dev/src/tests/integration/blind_claim_poll_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T004",
+      "name": "TestBlindIdleStructuredPollsUseOneCursorWithoutGrowingEmptyReceiptRows",
+      "source": "dev/src/tests/integration/blind_claim_poll_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T005",
+      "name": "TestBlindPollCursorCannotSkipSequenceOrChangeCapability",
+      "source": "dev/src/tests/integration/blind_claim_poll_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T006",
+      "name": "TestBlindBoundPollCursorRetainsOriginalLeaseUntilActualCleanup",
+      "source": "dev/src/tests/integration/blind_claim_poll_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T007",
+      "name": "TestBlindPollDirectSQLCannotEraseCursorOrRebindOriginalReceipt",
+      "source": "dev/src/tests/integration/blind_claim_poll_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T008",
+      "name": "TestBlindHostPolicyRequiresIndependentBundlePinsAndSeparateAdmission",
+      "source": "dev/src/client/node/host_blind_state_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T009",
+      "name": "TestBlindHostOriginalJournalAcceptsSignedContinuationWithoutReplacingReceive",
+      "source": "dev/src/client/node/host_blind_state_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T010",
+      "name": "TestBlindHostEmptyPollCompactsOnlyTerminalNoOfferAndKeepsEncryptedHighWater",
+      "source": "dev/src/client/node/host_blind_state_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T011",
+      "name": "TestBlindHostUnknownPollCannotBeCompactedOrReplaced",
+      "source": "dev/src/client/node/host_blind_state_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T012",
+      "name": "TestBlindHostPrivateProgressScopeCannotUseNativeReports",
+      "source": "dev/src/client/node/host_blind_state_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T013",
+      "name": "TestBlindHostCounterAuthenticatesCapabilityAndRejectsDamagedMetadata",
+      "source": "dev/src/client/node/host_blind_state_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T014",
+      "name": "TestBlindHostAppliedContinuationRequiresExactSignedCurrentJournal",
+      "source": "dev/src/client/node/host_blind_state_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T015",
+      "name": "TestBlindHostPendingContinuationCannotSkipOrChangeOriginalReportRevision",
+      "source": "dev/src/client/node/host_blind_state_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T016",
+      "name": "TestBlindInputReaderFetchesOnlyOriginalIndexedCipherBytes",
+      "source": "dev/src/client/node/host_blind_input_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T017",
+      "name": "TestBlindInputReaderRejectsSubstitutedCipherChunk",
+      "source": "dev/src/client/node/host_blind_input_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T018",
+      "name": "TestBlindTextRendererUsesE2ECapabilityForAllThreeProtocols",
+      "source": "dev/src/client/protocol/textoutput/blind_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T019",
+      "name": "TestBlindTextRendererRejectsDifferentOriginalModelBeforeOutput",
+      "source": "dev/src/client/protocol/textoutput/blind_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T020",
+      "name": "TestBlindTextRendererFailureHasNoSuccessfulTerminalTail",
+      "source": "dev/src/client/protocol/textoutput/blind_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T021",
+      "name": "TestBlindTextRendererCanceledCallerStillClosesPrivateReader",
+      "source": "dev/src/client/protocol/textoutput/blind_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T022",
+      "name": "TestBlindExpectedRequestCanBeCanceledBeforeInputWithoutFutureStart",
+      "source": "dev/src/client/adapters/llamaworker/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T023",
+      "name": "TestBlindExpectedRequestDoesNotClaimAuthoritativeAbsenceBeforeRevocation",
+      "source": "dev/src/client/adapters/llamaworker/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T024",
+      "name": "TestBlindPrivateOutputRetainsOwnedWorkUntilItsSingleDrainCloses",
+      "source": "dev/src/client/adapters/llamaworker/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T025",
+      "name": "TestBlindPrivateReaderCloseCancelsBlockedOriginalRead",
+      "source": "dev/src/client/adapters/llamaworker/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T026",
+      "name": "TestBlindCLIRejectsUnknownCommandWithoutEchoingArguments",
+      "source": "dev/src/client/cmd/p11-node/blind_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T027",
+      "name": "TestBlindCLIRejectsMixedOrPrivateConfigurationBeforeOpeningNode",
+      "source": "dev/src/client/cmd/p11-node/blind_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T028",
+      "name": "TestSupervisorBlindOutputRejectsUnverifiedMetadataBeforeLedgerOrBackend",
+      "source": "dev/src/client/supervisor/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T029",
+      "name": "TestSupervisorReceivedBlindInputCannotUseZeroContinuation",
+      "source": "dev/src/client/supervisor/blind_output_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T030",
+      "name": "TestNativeDynamicCipherProducerRunsOnceAndReadyRecoveryKeepsOriginalBytes",
+      "source": "dev/src/client/crypto-gateway/custody_stream_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T031",
+      "name": "TestNativeDynamicCipherInterruptedProducerCannotBeInvokedAgain",
+      "source": "dev/src/client/crypto-gateway/custody_stream_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BH-T032",
+      "name": "TestNativeDynamicCipherRevocationCancelsAndJoinsPrivatePipeProducer",
+      "source": "dev/src/client/crypto-gateway/custody_stream_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "status": "SOURCE_ONLY_UNVERIFIED",
+  "annex": "docs/技术开发/附录-常驻加密执行与原密文生产接线源码.md",
+  "source_contract": "docs/技术开发/contracts/blind-resident-host-source-v1.json",
+  "resident_e2e_host_cli_and_original_renew_submit_cleanup_source_wired": true,
+  "native_private_protocol_cipher_producer_upload_recovery_source_wired": true,
+  "sdk_jni_global_flow_independent_acceptance_complete": false,
+  "private_physical_execution_or_usage_verified": false,
+  "migration_executed": false,
+  "compiled_or_executed": false,
+  "new_media_captured": false,
+  "full_development_round_complete": false,
+  "test_definition_count": 32,
+  "planned_control_operations": 137,
+  "registered_control_schemas": 179,
+  "platform_tables": 96,
+  "control_http_operations": 97,
+  "native_sdk_data_plane_operations": 3,
+  "remaining": [
+    "SDK可信入口/买方回执日志/完整私有协议消费",
+    "LMA/JNI/ComfyUI媒体组合与全局有界流控/LOCAL_SEGMENTED_1",
+    "独立E2E可信用量与正式业务接受",
+    "过期未RECEIVE/孤进程/丢钥/未知文件显式恢复及其余56/222生产接线",
+    "全量生产及测试源码齐备后集中验证，DEV55延后/DEV32无证关闭"
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "version": "P11_CONTROL_HTTP_R026",
   "base_path": "/v1/p11",
-  "scope": "97 explicit original control/content/public-directory/blind-transfer/E2E-admission/output source registrations. Private read claims are not E2E business acceptance, trusted usage or complete Host/SDK integration. SOURCE_ONLY.",
+  "scope": "97 explicit original control/content/E2E source registrations, now with resident E2E Host/CLI/private output production and permanent bounded claim polls. SOURCE_ONLY; no completed SDK/JNI/usage/acceptance.",
   "operations": [
     {
       "operation_id": "createPaymentIntent",
