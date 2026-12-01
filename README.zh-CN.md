@@ -1,5 +1,9 @@
 # Token Share Mesh · 算力共享平台
 
+<!-- USER-PAUSE-20261202 -->
+**2026-12-02：按用户要求暂停开发。** [20261202进度说明文档](20261202进度说明文档.md)完整记录项目结构、现有进展、56任务/222子项、最终约束与Android未验证在制草稿。最新正式登记仍为LS；本暂停快照不是完整开发或验收完成，没有新编译、测试、运行或媒体。
+<!-- /USER-PAUSE-20261202 -->
+
 <!-- Generated from dev/repository/README.zh-CN.md.in; run dev/tools/构建仓库文档.py. -->
 
 <!-- R026-LS-CURRENT -->

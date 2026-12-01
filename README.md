@@ -1,5 +1,9 @@
 # Token Share Mesh
 
+<!-- USER-PAUSE-20261202 -->
+**Development paused at the user’s request on 2026-12-02.** The [dated progress report](20261202进度说明文档.md) records the architecture, current source, all 56 tasks/222 unaccepted steps, final constraints and unfinished Android drafts. LS remains the latest formally registered source increment. This pause snapshot is not a completed development/acceptance round; no new build, test, runtime or media was produced.
+<!-- /USER-PAUSE-20261202 -->
+
 <!-- Generated from dev/repository/README.en.md.in; run dev/tools/构建仓库文档.py. -->
 
 <!-- R026-LS-CURRENT -->

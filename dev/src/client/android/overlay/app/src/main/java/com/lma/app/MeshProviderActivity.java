@@ -21,7 +21,7 @@ import java.util.concurrent.*;
 
 /** NB04 local owner controls. No media previews, prompt views, broad storage permission or remote bridge. */
 public final class MeshProviderActivity extends Activity {
-    private static final int IMPORT_APPROVAL=701,NOTIFICATIONS=702;
+    private static final int IMPORT_APPROVAL=701,NOTIFICATIONS=702,IMPORT_RENTAL=703;
     private final Handler main=new Handler(Looper.getMainLooper());
     private final ExecutorService files=Executors.newSingleThreadExecutor(r->new Thread(r,"Mesh-owner-import"));
     private MeshProviderController controller;
@@ -52,6 +52,10 @@ public final class MeshProviderActivity extends Activity {
             withControl(c->observe(c.enable(),value->show("本机已准备；市场接单仍需通过设备资格核验")));
         });
         button("暂停共享",Color.rgb(255,151,183),()->withControl(c->observe(c.disable(),value->show("正在停止接单并处理原任务"))));
+        button("导入小时租赁配置",Color.WHITE,()->{Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(intent,IMPORT_RENTAL);});
+        button("准备原小时租赁",Color.rgb(217,255,102),()->withControl(c->observe(c.prepareRental(),value->show("已保留原租赁准备，等待就绪确认"))));
+        button("同步原租赁状态",Color.WHITE,()->withControl(c->observe(c.refreshRentalControl(),value->show("已同步原租赁状态"))));
+        button("重启后恢复原租赁",Color.WHITE,()->withControl(c->observe(c.recoverRentalAfterReboot(),value->show("原租赁准备已清理"))));
         button("重新提交原执行回执",Color.WHITE,()->withControl(c->observe(c.retryReports(),value->show("已处理可恢复的原执行回执"))));
         button("重试原任务清理",Color.WHITE,()->withControl(c->observe(c.retryOwnedCleanup(),value->show("原任务已清理，请重新检查共享条件"))));
         button("设备重启后恢复",Color.WHITE,()->withControl(c->observe(c.recoverAfterReboot(),value->show("已恢复原设备占用记录，请重新开启共享"))));
@@ -66,20 +70,21 @@ public final class MeshProviderActivity extends Activity {
     private <T> void observe(CompletableFuture<T> future,Success<T> success){future.whenComplete((value,error)->main.post(()->{if(destroyed)return;if(error!=null){show(friendly(error));return;}success.accept(value);refresh();}));}
     private void refresh(){if(controller==null||status==null)return;JSONObject state=controller.status();String phase=state.optString("state");
         String label="DISABLED".equals(phase)?"共享已关闭":"APPROVED".equals(phase)?"配置已批准":"READY".equals(phase)?"本机已准备":"EXECUTING".equals(phase)?"正在执行原任务":"QUARANTINED".equals(phase)?"原任务需要恢复":"正在处理";
+        if("RENTAL_APPROVED".equals(phase))label="小时租赁配置已批准";if("RENTAL_PREPARED".equals(phase))label="原租赁已保留准备";if("RENTAL_CONTROLLED".equals(phase))label="原租赁状态已确认";
         status.setText(label+"\n"+state.optString("model_name")+"\n"+(state.optBoolean("market_qualified")?"设备资格已确认":"市场接单尚未开放"));
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
-        super.onActivityResult(request,result,data);if(request!=IMPORT_APPROVAL||result!=RESULT_OK||data==null)return;Uri uri=data.getData();
+        super.onActivityResult(request,result,data);if(request!=IMPORT_APPROVAL&&request!=IMPORT_RENTAL||result!=RESULT_OK||data==null)return;Uri uri=data.getData();final boolean rental=request==IMPORT_RENTAL;
         if(uri==null||!"content".equals(uri.getScheme())){show("请使用系统文件选择器选择配置文件");return;}
         files.execute(()->{byte[] raw=null;try(InputStream input=getContentResolver().openInputStream(uri);ByteArrayOutputStream output=new ByteArrayOutputStream()){
-            if(input==null)throw new IOException("MESH_CONFIG_IMPORT");byte[] buffer=new byte[4096];int count;while((count=input.read(buffer))!=-1){if(output.size()+count>65536)throw new IOException("MESH_CONFIG_IMPORT_LIMIT");output.write(buffer,0,count);}raw=output.toByteArray();JSONObject config=MeshJson.parse(raw,65536),approval=config.getJSONObject("approval");
+            if(input==null)throw new IOException("MESH_CONFIG_IMPORT");byte[] buffer=new byte[4096];int count;while((count=input.read(buffer))!=-1){if(output.size()+count>65536)throw new IOException("MESH_CONFIG_IMPORT_LIMIT");output.write(buffer,0,count);}raw=output.toByteArray();JSONObject config=MeshJson.parse(raw,65536),approval=config.getJSONObject(rental?"kernel":"approval");
             String issuer=MeshJournal.sha(MeshDeviceIdentity.decoded(config.getString("issuer_public_key"),32));
             String message="请确认这是你本人选择的配置，并从可信渠道核对签发公钥指纹。\n\n服务："+config.getString("control_origin")+"\n模型："+approval.getString("bundle_id")+"\n后端："+approval.getString("backend")+"\n签发公钥指纹：\n"+issuer;
             final byte[] chosen=raw;raw=null;main.post(()->{
                 if(destroyed){Arrays.fill(chosen,(byte)0);return;}
                 new AlertDialog.Builder(this).setTitle("确认本人批准的配置").setMessage(message).setPositiveButton("已核对，批准",(dialog,which)->{
                     if(controller==null){Arrays.fill(chosen,(byte)0);show("本机服务尚未连接");return;}
-                    CompletableFuture<JSONObject> approved=controller.importApproval(chosen);Arrays.fill(chosen,(byte)0);observe(approved,value->show("已保存本人批准的内核与共享条件"));
+                    CompletableFuture<JSONObject> approved=rental?controller.importRentalApproval(chosen):controller.importApproval(chosen);Arrays.fill(chosen,(byte)0);observe(approved,value->show("已保存本人批准的内核与共享条件"));
                 }).setNegativeButton("取消",(dialog,which)->Arrays.fill(chosen,(byte)0)).setOnCancelListener(dialog->Arrays.fill(chosen,(byte)0)).show();
             });
         }catch(Exception error){main.post(()->{if(!destroyed)show("配置未导入，请检查文件是否完整");});}finally{if(raw!=null)Arrays.fill(raw,(byte)0);}});
@@ -89,6 +94,7 @@ public final class MeshProviderActivity extends Activity {
         if(code!=null&&code.contains("REBOOT_REQUIRED"))return "请先重启手机，再恢复原任务；不会强行清空占用";
         if(code!=null&&(code.contains("DISABLE_BEFORE")||code.contains("DISABLE_AND_CLEAN")))return "请先暂停共享，并完成原任务清理";
         if(code!=null&&code.contains("NOT_INITIALIZED"))return "请先创建设备公钥，再导入本人批准的配置";
+        if(code!=null&&code.contains("NOTIFICATIONS_REQUIRED"))return "请先允许共享通知，以便随时查看并停止共享";
         if(code!=null&&code.contains("APPROVAL_MISMATCH"))return "已安装的模型或内核与批准配置不符，请重新核对";
         if(code!=null&&code.contains("HISTORY_LIMIT"))return "本机回执空间已满，请先完成原回执处理";
         return "操作未完成，请检查配置、共享条件和原任务状态";

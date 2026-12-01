@@ -84,7 +84,7 @@ func (m Manifest) shape() bool {
 	if err != nil || g < 1 || strconv.FormatInt(g, 10) != m.Generation || m.Profile != ManifestProfile || m.Mode != "GPU_RENTAL" || m.Privacy != "STANDARD" || m.Buyer == m.Seller {
 		return false
 	}
-	if m.Engine != "LLAMA_CPP_NATIVE" && m.Engine != "LM_STUDIO" && m.Engine != "COMFYUI" {
+	if m.Engine != "LLAMA_CPP_NATIVE" && m.Engine != "LM_STUDIO" && m.Engine != "COMFYUI" && m.Engine != "LMA_LOCAL" {
 		return false
 	}
 	s := m.PublicSpec
@@ -93,6 +93,9 @@ func (m Manifest) shape() bool {
 	}
 	model := identifier(s.ModelID) && s.WorkflowID == "" && s.WorkflowRevision == 0
 	workflow := s.ModelID == "" && identifier(s.WorkflowID) && s.WorkflowRevision > 0
+	if m.Engine == "LMA_LOCAL" {
+		return workflow && s.InputTokenLimit == 0 && s.OutputTokenLimit == 0 && (m.Protocol == "P11_LMA_IMAGES_NATIVE_1" || m.Protocol == "P11_LMA_VIDEOS_NATIVE_1")
+	}
 	return model || workflow
 }
 

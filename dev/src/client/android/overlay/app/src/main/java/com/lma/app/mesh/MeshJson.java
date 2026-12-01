@@ -33,6 +33,7 @@ public final class MeshJson {
                 r.beginObject(); JSONObject object = new JSONObject(); Set<String> keys = new HashSet<>();
                 while (r.hasNext()) {
                     String key = r.nextName();
+                    unicode(key);
                     if (key.length() > 128 || !keys.add(key)) throw new IOException("MESH_DUPLICATE_FIELD");
                     object.put(key, read(r, depth + 1, count));
                 }
@@ -46,6 +47,7 @@ public final class MeshJson {
                 r.endArray(); return array;
             case STRING:
                 String value = r.nextString();
+                unicode(value);
                 if (value.length() > 32768 || value.indexOf(0) >= 0) throw new IOException("MESH_STRING_LIMIT");
                 return value;
             case NUMBER:
@@ -63,6 +65,7 @@ public final class MeshJson {
         Set<String> allowed = new HashSet<>(java.util.Arrays.asList(names));
         for (java.util.Iterator<String> it = object.keys(); it.hasNext();) if (!allowed.contains(it.next())) throw new IOException("MESH_UNKNOWN_FIELD");
     }
+    private static void unicode(String value)throws Exception{for(int i=0;i<value.length();i++){char c=value.charAt(i);if(Character.isHighSurrogate(c)){if(++i>=value.length()||!Character.isLowSurrogate(value.charAt(i)))throw new IOException("MESH_UNPAIRED_UNICODE");}else if(Character.isLowSurrogate(c))throw new IOException("MESH_UNPAIRED_UNICODE");}}
     public static String string(JSONObject object, String field) throws Exception {
         Object value = object.get(field);
         if (!(value instanceof String)) throw new IOException("MESH_STRING_REQUIRED");

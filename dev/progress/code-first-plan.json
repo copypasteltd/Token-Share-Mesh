@@ -46613,5 +46613,12 @@
     "control_http_operations": 137,
     "native_sdk_data_plane_operations": 3,
     "local_buyer_sdk_operations": 3
+  },
+  "user_pause_snapshot": {
+    "status": "PAUSED_AT_USER_REQUEST",
+    "date": "2026-12-02",
+    "document": "20261202进度说明文档.md",
+    "snapshot": "dev/progress/20261202-暂停快照.json",
+    "all_tasks_and_steps_retained": true
   }
 }

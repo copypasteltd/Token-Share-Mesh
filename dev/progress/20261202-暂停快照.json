@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-02",
+  "document": "20261202进度说明文档.md",
+  "status": "PAUSED_AT_USER_REQUEST",
+  "goal_achieved": false,
+  "development_continues_without_user_resume": false,
+  "base_commit_before_document": "7b941b581006adf548806ca8defe31effdc66924",
+  "branch": "codex/full-scope-code-first",
+  "latest_registered_source": "LS001—060 / IMP-R026-220—227",
+  "android_draft_formally_registered": false,
+  "unverified_android_draft_files": [
+    {
+      "path": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshBoundaryInstrumentation.java",
+      "sha256": "9f96332cd904bdb21022b00393afe45e87906b7c55f28f0a0820c24be5dedde0",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    },
+    {
+      "path": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "sha256": "97e82531a1224de976faf241e419172da2661795a6bc33da6d326f7523b6335f",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    },
+    {
+      "path": "dev/src/client/android/overlay/app/src/main/java/com/lma/app/MeshProviderActivity.java",
+      "sha256": "724b2176d2f4422785b6fdfa3da2f37108523232b8e7ed9eb21c1584572d1e57",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    },
+    {
+      "path": "dev/src/client/android/overlay/app/src/main/java/com/lma/app/MeshProviderController.java",
+      "sha256": "42939cb31abf8f3f4dc5965275e3291f5d0f80c0174966a6b368986b7d28fafd",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    },
+    {
+      "path": "dev/src/client/android/overlay/app/src/main/java/com/lma/app/MeshRentalOwner.java",
+      "sha256": "ee36ce869572b8346602906d660964173171a13f5b08ef6c89decc004af9fdea",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    },
+    {
+      "path": "dev/src/client/android/overlay/app/src/main/java/com/lma/app/MeshRentalRecovery.java",
+      "sha256": "8d54c8354115f338e421053775aeff1330b76cad5612ede949f0a4b161467c0d",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    },
+    {
+      "path": "dev/src/client/android/overlay/app/src/main/java/com/lma/app/mesh/MeshJson.java",
+      "sha256": "fecdbf3e1ff1f47291672ea3f604fec62c58f0d8102f6e92bca11b28e2526cf2",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    },
+    {
+      "path": "dev/src/client/android/overlay/app/src/main/java/com/lma/app/mesh/MeshRentalAuthority.java",
+      "sha256": "bd8229f465c4c9194758a01d81299a1ea61ce01a152dc012388a4d475b09f900",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    },
+    {
+      "path": "dev/src/client/android/overlay/app/src/main/java/com/lma/app/mesh/MeshRentalCodec.java",
+      "sha256": "89555b1804e51351e49aaf1ef01969a2377765dd083d9898bd26d86d4c76662c",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    },
+    {
+      "path": "dev/src/client/android/overlay/app/src/main/java/com/lma/app/mesh/MeshRentalControlChannel.java",
+      "sha256": "fb0fa805c5b293537cf3007c71945de17a66a4197621ea20d1f5cdf15454443f",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    },
+    {
+      "path": "dev/src/client/android/overlay/app/src/main/java/com/lma/app/mesh/MeshRentalPreparation.java",
+      "sha256": "26d045e3279598de5ac1cd91903d6482a91a337976ad1a732ec1775fbcb47c45",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    },
+    {
+      "path": "dev/src/client/android/overlay/app/src/main/java/com/lma/app/mesh/MeshRentalStore.java",
+      "sha256": "4fe4d7ece7f6429afcede1e433ffbd5e18ebd132628ae85687a8bccb346790bf",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    },
+    {
+      "path": "dev/src/client/protocol/rentalaccess/android_preparation_test.go",
+      "sha256": "5eb8aa6ad06a997938256557df998a3afb6fe94a0b6c40289aa827e9cdb05f6e",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    },
+    {
+      "path": "dev/src/client/protocol/rentalaccess/preparation.go",
+      "sha256": "eb27ded836b1f7a8127ce1a52ead052016af1b0c2eb70cf86c68e0dbb00573da",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    },
+    {
+      "path": "docs/技术开发/附录-Android原租赁准备与签名控制源码.md",
+      "sha256": "54bf560f46946304aa302590917715489953d7735acdef9668484d60d125e42e",
+      "status": "UNVERIFIED_WORK_IN_PROGRESS_AT_PAUSE"
+    }
+  ],
+  "tasks": 56,
+  "steps": 222,
+  "task_status_counts": {
+    "IN_PROGRESS": 54,
+    "CONDITIONAL": 1,
+    "DEFERRED": 1
+  },
+  "test_admission": "DENIED_UNTIL_ALL_IN_SCOPE_CODE_COMPLETE",
+  "build_test_validator_migration_runtime_executed": false,
+  "new_media_captured": false,
+  "generated_at": "2026-12-02T03:09:11+08:00"
+}

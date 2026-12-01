@@ -1,8 +1,8 @@
 {
   "version": "1.0",
-  "goal_status": "ACTIVE",
-  "current_activity": "CODE_FIRST_FULL_SCOPE",
-  "activity_source": "2026-12-02 CODE_FIRST：LS001—060 / IMP220—227；LS新增原OS根下显式启用的LOCAL_SEGMENTED_1/AES256GCM_64K_1买方文本缓存：独立64KiB段/原scope与回执/完整最坏预留/WRITING先记、全Store两明文LRU槽、真实文件Sync/Close/READY后成功尾及三原生协议SDK原结果重放、原代数明确退役/空闲过期清理/父取消join及四元数据CLI源码。当前166控制规划/226schema/120表/137控制HTTP及3个平台SDK/3个本机SDK路径不变，无新SQL。原网络密文格式不改；1MiB存储旧草案未发布，以本suite细化。Android/JNI/媒体Range、跨语言审查、全局内存/多副本磁盘预算、未知根/暂存/孤儿/丢钥精确恢复及全部56/222其余接线继续待。全部子项未验收，同一R026全量生产及测试源码齐备后集中验证，本次不是整轮完成。",
+  "goal_status": "PAUSED",
+  "current_activity": "USER_PAUSED_DOCUMENTED",
+  "activity_source": "2026-12-02用户要求完成20261202进度说明文档后暂停开发；最新正式登记仍LS，Android在制草稿尚未完整接线/登记，全部56/222未验收。",
   "round": "R025",
   "tasks": [
     {
@@ -49713,5 +49713,12 @@
     "control_http_operations": 137,
     "native_sdk_data_plane_operations": 3,
     "local_buyer_sdk_operations": 3
+  },
+  "user_pause_snapshot": {
+    "status": "PAUSED_AT_USER_REQUEST",
+    "date": "2026-12-02",
+    "document": "20261202进度说明文档.md",
+    "snapshot": "dev/progress/20261202-暂停快照.json",
+    "all_tasks_and_steps_retained": true
   }
 }
