@@ -24,6 +24,7 @@ public final class MeshRentalBoundaryCases {
         test(root,rows,"AR-T005",this::protectedHeader);test(root,rows,"AR-T006",this::metadataBinding);test(root,rows,"AR-T007",this::requestBeforeNetwork);test(root,rows,"AR-T008",this::duplicateWindow);
         test(root,rows,"AR-T009",this::changedControl);test(root,rows,"AR-T010",this::scope);test(root,rows,"AR-T011",this::clockRollback);test(root,rows,"AR-T012",this::unknownSave);
         test(root,rows,"AR-T013",this::rootLock);test(root,rows,"AR-T014",this::missingAndUnknown);test(root,rows,"AR-T015",this::heldOwner);test(root,rows,"AR-T016",this::requestBytes);
+        test(root,rows,"AR-T017",this::invocationInbox);test(root,rows,"AR-T018",this::invocationScope);test(root,rows,"AR-T019",this::rentalResultContext);test(root,rows,"AR-T020",this::invocationCapacity);test(root,rows,"AR-T021",this::invocationResultCommit);test(root,rows,"AR-T022",this::cleanupOwnerGate);
     }
     private static void test(File root,JSONArray rows,String id,Case action)throws Exception{File owned=new File(root,id);Files.createDirectory(owned.toPath());try{action.run(owned);rows.put(new JSONObject().put("id",id).put("status","PASS"));}catch(Exception error){rows.put(new JSONObject().put("id",id).put("status","FAIL"));throw error;}}
     private static final class Clock implements MeshRentalAuthority.Clock{Instant wall=Instant.now().truncatedTo(ChronoUnit.SECONDS);long nano=1000000000L;public Instant wall(){return wall;}public long monotonic(){return nano;}void step(long seconds){wall=wall.plusSeconds(seconds);nano=Math.addExact(nano,Math.multiplyExact(seconds,1000000000L));}}
@@ -49,6 +50,68 @@ public final class MeshRentalBoundaryCases {
         }
         JSONObject signed(JSONObject c)throws Exception{StringBuilder m=new StringBuilder();for(String name:new String[]{"profile_id","grant_id","grant_digest","order_id","session_id","seller_id","device_id","resource_id","resource_lock_generation","terms_revision","terms_hash","kernel_environment_digest","manifest_hash","hard_deadline","sequence","decision","issued_at","expires_at","issuer_key_id"})m.append(c.getString(name)).append('\n');c.put("signature",sign(m.toString().getBytes(StandardCharsets.US_ASCII)));return c;}
         byte[] wire(JSONObject c){return c.toString().getBytes(StandardCharsets.UTF_8);}
+    }
+    private void invocationInbox(File root)throws Exception{
+        Fixture f=new Fixture();MeshRentalPreparation p=f.preparation();byte[] request="{\"model\":\"model_original\",\"prompt\":\"synthetic\"}".getBytes(StandardCharsets.UTF_8),key=new byte[32];Arrays.fill(key,(byte)29);
+        try(MeshRentalStore store=new MeshRentalStore(root,true)){
+            store.approve(f.config.toString().getBytes(StandardCharsets.UTF_8),f.deviceKey);String local=store.reserve(p,4);
+            try(MeshRentalAuthority a=MeshRentalAuthority.open(p,"grant_original",f.token(),f.expected,f.clock,v->store.window(p,local,v))){
+                rejected(()->store.reserveInvocation(p,local,"invoke_original",request,key));a.request();a.accept(f.wire(f.control(1,10)));store.controlled(p,local);
+                JSONObject first=store.reserveInvocation(p,local,"invoke_original",request,key);require(first.getBoolean("new_submission"));JSONObject replay=store.reserveInvocation(p,local,"invoke_original",request,key);require(!replay.getBoolean("new_submission")&&first.getString("private_directory").equals(replay.getString("private_directory")));
+                byte[] changed=request.clone();changed[1]^=1;rejected(()->store.reserveInvocation(p,local,"invoke_original",changed,key));byte[] other=key.clone();other[0]^=1;rejected(()->store.reserveInvocation(p,local,"invoke_original",request,other));rejected(()->store.reserveInvocation(p,local,"invoke_other",request,key));
+                store.invocationStarted(p,local,"invoke_original");store.stopping(p,local);rejected(()->store.cleaned(p,local,Fixture.hash('a')));store.invocationCleaned(p,local,"invoke_original",Fixture.hash('b'),false);require(store.held());require(!store.invocationCleanupSummary(p,local).isEmpty());a.close();store.cleaned(p,local,Fixture.hash('c'));require(!store.held());
+            }
+        }
+        try(MeshRentalStore reopened=new MeshRentalStore(root,false)){require(!reopened.held());}
+    }
+    private void invocationScope(File root)throws Exception{
+        Fixture f=new Fixture();MeshRentalPreparation p=f.preparation();byte[] body="{\"x\":1}".getBytes(StandardCharsets.US_ASCII),key=new byte[32];
+        try(MeshRentalStore store=new MeshRentalStore(root,true)){
+            store.approve(f.config.toString().getBytes(StandardCharsets.UTF_8),f.deviceKey);String local=store.reserve(p,4);
+            try(MeshRentalAuthority a=MeshRentalAuthority.open(p,"grant_original",f.token(),f.expected,f.clock,v->store.window(p,local,v))){a.request();a.accept(f.wire(f.control(1,10)));store.controlled(p,local);
+                store.reserveInvocation(p,local,"invoke_original",body,key);rejected(()->store.invocationStarted(p,"2","invoke_original"));rejected(()->store.invocationWorkspace(p,local,"invoke_original","work-00000000-0000-0000-0000-000000000000"));store.invocationStarted(p,local,"invoke_original");store.invocationWorkspace(p,local,"invoke_original","work-00000000-0000-0000-0000-000000000000");rejected(()->store.invocationWorkspace(p,local,"invoke_original","work-00000000-0000-0000-0000-000000000000"));rejected(()->store.invocationCleaned(p,local,"invoke_original",Fixture.hash('a'),true));store.invocationCleaned(p,local,"invoke_original",Fixture.hash('a'),false);store.stopping(p,local);a.close();store.cleaned(p,local,Fixture.hash('b'));
+            }
+        }
+    }
+    private static byte[] decodeRental(byte[] wire,byte[] original,MeshRentalPreparation p,String local,String id)throws Exception{
+        java.nio.ByteBuffer input=java.nio.ByteBuffer.wrap(wire);byte[] magic=new byte[8];input.get(magic);require(Arrays.equals(magic,"MESHRES1".getBytes(StandardCharsets.US_ASCII)));int chunk=input.getInt();long size=input.getLong();byte[] prefix=new byte[8];input.get(prefix);int chunks=input.getInt();require(chunk==65536&&size>0&&size<1048576&&chunks==(size+chunk-1)/chunk);
+        byte[] context=("P11_ANDROID_RENTAL_RESULT_AESGCM_1\n"+p.order+"\n"+p.session+"\n"+p.resource+"\n"+p.generation+"\n"+local+"\n"+p.manifestHash+"\n"+id+"\n").getBytes(StandardCharsets.US_ASCII);
+        javax.crypto.Mac derive=javax.crypto.Mac.getInstance("HmacSHA256");derive.init(new javax.crypto.spec.SecretKeySpec(original,"HmacSHA256"));byte[] key=derive.doFinal(context);
+        try(ByteArrayOutputStream clear=new ByteArrayOutputStream()){
+            for(int n=0;n<chunks;n++){byte[] index=new byte[17];input.get(index);java.nio.ByteBuffer fields=java.nio.ByteBuffer.wrap(index);require(fields.getInt()==n);int count=fields.getInt();require(fields.get()==(byte)(n==chunks-1?1:0)&&fields.getLong()==size&&count==Math.min(chunk,size-clear.size()));byte[] encrypted=new byte[count+16];input.get(encrypted);javax.crypto.Cipher cipher=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");cipher.init(javax.crypto.Cipher.DECRYPT_MODE,new javax.crypto.spec.SecretKeySpec(key,"AES"),new javax.crypto.spec.GCMParameterSpec(128,java.nio.ByteBuffer.allocate(12).put(prefix).putInt(n).array()));cipher.updateAAD(context);cipher.updateAAD(index);byte[] bytes=cipher.doFinal(encrypted);try{clear.write(bytes);}finally{Arrays.fill(bytes,(byte)0);}}
+            require(!input.hasRemaining()&&clear.size()==size);return clear.toByteArray();
+        }finally{Arrays.fill(key,(byte)0);}
+    }
+    private void rentalResultContext(File root)throws Exception{
+        Fixture f=new Fixture();MeshRentalPreparation p=f.preparation();byte[] plain=new byte[65536+7],key=new byte[32];new java.security.SecureRandom().nextBytes(plain);Arrays.fill(key,(byte)31);File input=new File(root,"synthetic.bin"),output=new File(root,"result.aead");Files.write(input.toPath(),plain,StandardOpenOption.CREATE_NEW);
+        MeshResultCipher.Result result=MeshResultCipher.encryptRental(input,output,key,p,"1","invoke_original",()->{});byte[] wire=Files.readAllBytes(output.toPath());require(result.ciphertextBytes==wire.length&&Arrays.equals(plain,decodeRental(wire,key,p,"1","invoke_original")));rejected(()->decodeRental(wire,key,p,"1","invoke_other"));rejected(()->decodeRental(wire,key,p,"2","invoke_original"));rejected(()->MeshResultCipher.encryptRental(input,output,key,p,"1","invoke_original",()->{}));require(Arrays.equals(wire,Files.readAllBytes(output.toPath())));
+        File interrupted=new File(root,"interrupted.aead");rejected(()->MeshResultCipher.encryptRental(input,interrupted,key,p,"1","invoke_original",()->{throw new IOException("CONSTRUCTED_STOP");}));require(!interrupted.exists());Arrays.fill(key,(byte)0);Arrays.fill(plain,(byte)0);
+    }
+    private void invocationCapacity(File root)throws Exception{
+        Fixture f=new Fixture();MeshRentalPreparation p=f.preparation();byte[] body="{\"synthetic\":true}".getBytes(StandardCharsets.US_ASCII),key=new byte[32];
+        try(MeshRentalStore store=new MeshRentalStore(root,true)){
+            store.approve(f.config.toString().getBytes(StandardCharsets.UTF_8),f.deviceKey);String local=store.reserve(p,4);
+            try(MeshRentalAuthority a=MeshRentalAuthority.open(p,"grant_original",f.token(),f.expected,f.clock,v->store.window(p,local,v))){a.request();a.accept(f.wire(f.control(1,10)));store.controlled(p,local);
+                for(int i=0;i<16;i++){String id="invoke_"+i;store.reserveInvocation(p,local,id,body,key);store.invocationCleaned(p,local,id,Fixture.hash('a'),false);}
+                rejected(()->store.reserveInvocation(p,local,"invoke_excess",body,key));require(!store.reserveInvocation(p,local,"invoke_0",body,key).getBoolean("new_submission"));store.stopping(p,local);a.close();store.cleaned(p,local,Fixture.hash('c'));
+            }
+        }
+    }
+    private void invocationResultCommit(File root)throws Exception{
+        Fixture f=new Fixture();MeshRentalPreparation p=f.preparation();byte[] body="{\"synthetic\":true}".getBytes(StandardCharsets.US_ASCII),key=new byte[32],plain=new byte[333];Arrays.fill(key,(byte)27);
+        try(MeshRentalStore store=new MeshRentalStore(root,true)){
+            store.approve(f.config.toString().getBytes(StandardCharsets.UTF_8),f.deviceKey);String local=store.reserve(p,4);
+            try(MeshRentalAuthority a=MeshRentalAuthority.open(p,"grant_original",f.token(),f.expected,f.clock,v->store.window(p,local,v))){a.request();a.accept(f.wire(f.control(1,10)));store.controlled(p,local);
+                JSONObject row=store.reserveInvocation(p,local,"invoke_original",body,key);store.invocationStarted(p,local,"invoke_original");File input=new File(root,"plain.bin"),cipher=new File(root,row.getString("result_name"));Files.write(input.toPath(),plain,StandardOpenOption.CREATE_NEW);
+                MeshResultCipher.Result result=MeshResultCipher.encryptRental(input,cipher,key,p,local,"invoke_original",()->{});store.invocationResult(p,local,"invoke_original",result);require("RESULT_WRITTEN".equals(store.invocationRecord(p,local,"invoke_original").getString("phase")));
+                store.invocationCleaned(p,local,"invoke_original",Fixture.hash('a'),true);JSONObject replay=store.reserveInvocation(p,local,"invoke_original",body,key);require(!replay.getBoolean("new_submission")&&"SUCCEEDED".equals(replay.getString("phase"))&&replay.getLong("ciphertext_bytes")==cipher.length());
+                store.stopping(p,local);rejected(()->store.cleaned(p,local,Fixture.hash('b')));Files.delete(cipher.toPath());store.retireInvocation(p,local,"invoke_original");a.close();store.cleaned(p,local,Fixture.hash('c'));rejected(()->store.invocationRecord(p,local,"invoke_original"));
+            }
+        }
+    }
+    private void cleanupOwnerGate(File root)throws Exception{
+        com.lma.app.core.ExecutionGate gate=new com.lma.app.core.ExecutionGate();com.lma.app.core.ExecutionGate.Ticket original=gate.enqueueIfIdle("mesh_rental","bundle_original");require(original!=null);original.await(()->{});original.checkOwner();original.checkCleanupOwner();require(gate.enqueueIfIdle("chat","")==null);original.close();rejected(original::checkCleanupOwner);
+        com.lma.app.core.ExecutionGate.Ticket next=gate.enqueueIfIdle("chat","");require(next!=null);try{next.await(()->{});rejected(original::checkCleanupOwner);next.checkOwner();}finally{next.close();}
     }
     private void strictJson(File root)throws Exception{for(String raw:new String[]{"{\"x\":1,\"x\":2}","{\"x\":\"\\ud800\"}","{\"\\udfff\":1}"})rejected(()->MeshJson.parse(raw.getBytes(StandardCharsets.UTF_8),1024));for(String text:new String[]{"2026-12-02T00:00:60Z","2026-12-02T00:00:00.100Z","2026-12-02T00:00:00+00:00"})rejected(()->MeshRentalCodec.time(new JSONObject().put("time",text),"time"));rejected(()->MeshRentalCodec.integer(MeshJson.parse("{\"iat\":1e3}".getBytes(StandardCharsets.UTF_8),1024),"iat",0,Long.MAX_VALUE));}
     private void preparation(File root)throws Exception{Fixture f=new Fixture();f.preparation().prepareAt(f.clock.wall);JSONObject m=MeshJson.parse(f.config.getString("original_manifest_utf8").getBytes(StandardCharsets.UTF_8),16384);m.put("engine_kind","COMFYUI");f.config.put("original_manifest_utf8",m.toString()).put("manifest_hash",MeshJournal.sha(m.toString().getBytes(StandardCharsets.UTF_8)));rejected(f::preparation);}

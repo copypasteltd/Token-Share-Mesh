@@ -2,6 +2,12 @@
 
 <!-- Generated from dev/repository/README.en.md.in; run dev/tools/构建仓库文档.py. -->
 
+<!-- R026-AR-CURRENT -->
+The user explicitly resumed full-scope development: ACTIVE, in the same R026 with all 56 tasks/222 steps retained. AR registers the original phone owner approval and signed grant/control source, the actual mesh_rental shared-gate patch, and a session-owned serial invocation inbox. Prompt-only installed image/video engines run through the real LocalEngine.Context without fabricated T1 attempts. Independent rental result-key domains, exclusive force/close before journal result commits, bounded ciphertext ranges/original retries, owned process cancellation/join and boot-count-advanced exact cleanup are source-wired. No per-result rental charge, market qualification, availability, trusted usage, acceptance or fund release is implied. All source and tests remain uncompiled/unexecuted. Public/SDK authenticated dispatch/assets, LLM/JNI/E2E, readiness/hour meters/paid renewal/platform cleanup ACK and the rest of all 56/222 stay open. No SQL/migration/device/model/browser/media ran; this is not a completed development round.
+
+[AR源码约束 / source contract](docs/技术开发/附录-Android原租赁准备与签名控制源码.md) · [完整56任务 / full backlog](dev/progress/R026-恢复后的全量开发台账.md)
+<!-- /R026-AR-CURRENT -->
+
 <!-- PENDING-INVENTORY-20261202 -->
 **2026-12-02 · Documentation-only pending-work inventory:** [numbered report](dev/progress/未完成内容与代码缺口总表-2026-12-02.md) · [filterable Excel tracker](dev/progress/未完成内容与代码缺口总表-2026-12-02.xlsx) · [machine-readable snapshot](dev/progress/未完成内容与代码缺口总表-2026-12-02.json). Covers all 56 original tasks/222 steps, 50 consolidated known gap groups, 34 integration groups/177 registered remainders, suggested dependencies and closure criteria. Original implementation/code-plan statuses remain separate, including DEV-04/05/32 drift. This is not an exhaustive latent-defect audit, development resumption or new product verification; PAUSED and CODE_FIRST gates remain unchanged.
 <!-- /PENDING-INVENTORY-20261202 -->
@@ -43,7 +49,7 @@ The [NB-R1 requirements](docs/需求推进/NB-1.0/README.md) connect the [five f
 | Latest source round | R025 · PASSED_FOR_CONTROL_AND_RELAY_SUBSET_ONLY |
 | Native test evidence | 300 passed · control/native/relay source subsets only |
 | Full product acceptance | 80 NOT_EXECUTED |
-| Source goal | PAUSED |
+| Source goal | ACTIVE |
 
 R017 connects internal native-text input and initial lease admission: the actual body is strictly validated and stored with AES-256-GCM. The original order, current scoped key/qualification, same-order funding and existing full per-call hold are rechecked before an explicitly FREE native-device resource, dual fences, metadata manifest, signed first lease (at most 45 seconds within the original hard deadline), safe event and durable delivery intent commit atomically. Original-key recovery never replaces input/owner or renews authority; expiry, revocation and unknown outcomes retain budget and ownership. This protects PLAINTEXT storage only, not customer E2E or provider blindness. Model listeners, actual claim/content delivery, production secrets/independent trust, real engines/usage/payments and LP/PE remain pending. Forward009 adds seven columns/one FK; 001–008 and native SQLite DDL retain their bytes. The scope remains 34/93 operations and 65 tables. Platform generations stop at the persisted signed-bigint limit. [EI-001–030](docs/技术开发/附录-原生输入加密与首租约原子准入.md) · [R017](dev/tests/evidence/R017-验证报告.md) · [56/222](dev/progress/R017-本轮实现与完整待办.md)。
 

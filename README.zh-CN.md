@@ -2,6 +2,12 @@
 
 <!-- Generated from dev/repository/README.zh-CN.md.in; run dev/tools/构建仓库文档.py. -->
 
+<!-- R026-AR-CURRENT -->
+用户已明确恢复完整开发，Goal ACTIVE，同一R026全56/222保留。AR补齐原手机批准/签名控制和mesh_rental共享门闩，并新增原session持久串行inbox、prompt-only图/视频LocalEngine调用、独立租赁结果密钥域/落盘屏障、有界密文取回/原请求重放、实际子进程停止和BOOT_COUNT前进后的精确清理源码。没有虚构T1租约/attempt，也不增加租内按件收费。所有源码与测试均未编译运行；手机市场资格、billing与acceptance仍关闭。SDK/认证素材/LLM/JNI/ready/可信小时/付费续租/平台清理ACK及全部其余56/222仍待。无SQL/迁移/新媒体；本次是同一R026源码检查点，不是全产品完成。
+
+[AR源码约束 / source contract](docs/技术开发/附录-Android原租赁准备与签名控制源码.md) · [完整56任务 / full backlog](dev/progress/R026-恢复后的全量开发台账.md)
+<!-- /R026-AR-CURRENT -->
+
 <!-- PENDING-INVENTORY-20261202 -->
 **2026-12-02 · 仅文档整理：** [未完成内容与代码缺口总表](dev/progress/未完成内容与代码缺口总表-2026-12-02.md) · [可筛选Excel待办](dev/progress/未完成内容与代码缺口总表-2026-12-02.xlsx) · [JSON快照](dev/progress/未完成内容与代码缺口总表-2026-12-02.json)。完整保留56项原任务、222个子项，归并50组已知缺口，附34个集成组/177条登记剩余、依赖顺序及关闭条件；实施/代码原标记分列，明确DEV-04/05/32差异。覆盖已登记未完成范围，不声称穷尽所有潜在缺陷；不恢复开发、不新增产品验证，PAUSED与CODE_FIRST门槛保持。
 <!-- /PENDING-INVENTORY-20261202 -->
@@ -43,7 +49,7 @@ R025：新增原生Host会话，把本机批准、原物理显卡、原任务、
 | 最新源码轮次 | R025 · PASSED_FOR_CONTROL_AND_RELAY_SUBSET_ONLY |
 | 原生测试证据 | 300项通过，仅控制/原生/转发源码子集 |
 | 完整产品验收 | 80项全部未执行 |
-| 源码目标 | PAUSED |
+| 源码目标 | ACTIVE |
 
 R017接通原生文本输入和首租约内部服务：实际校验正文后以AES-256-GCM加密保存；重新核对原订单、当前scoped key/资格/同单资金和已占整笔预算，再原子取得明确FREE的原生设备资源，签发最多45秒且受原硬截止约束的首租约，连同双围栏、元数据manifest、安全事件和持久投递意图提交。原键恢复不换输入/owner、不续租；到期/撤销/未知保留原预算与资源。该加密仅保护PLAINTEXT模式落盘，不是客户E2E或提供方不可见；尚未挂载模型入口、接通实际领取/内容交付、生产密钥/独立信任、真实内核/usage/支付或LP/PE。009仅追加7列/1外键，001—008及端侧DDL原字节保留；仍34/93操作、65表。平台围栏受signed-bigint上限约束，达到上限关闭。 [EI-001–030](docs/技术开发/附录-原生输入加密与首租约原子准入.md) · [R017](dev/tests/evidence/R017-验证报告.md) · [56/222](dev/progress/R017-本轮实现与完整待办.md)。
 

@@ -1,0 +1,209 @@
+{
+  "schema": "p11.android-original-rental-source/1",
+  "authority": "docs/技术开发/附录-Android原租赁准备与签名控制源码.md",
+  "upstream_commit": "0ca9445b1196ebd808b7c186ceda6ca79ffe0831",
+  "development_phase": "CODE_FIRST",
+  "requirements": "AR001—070",
+  "tests": [
+    {
+      "id": "AR-T001",
+      "name": "strictJson",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T002",
+      "name": "preparation",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T003",
+      "name": "grantBeforeControl",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T004",
+      "name": "signatureAndDigest",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T005",
+      "name": "protectedHeader",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T006",
+      "name": "metadataBinding",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T007",
+      "name": "requestBeforeNetwork",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T008",
+      "name": "duplicateWindow",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T009",
+      "name": "changedControl",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T010",
+      "name": "scope",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T011",
+      "name": "clockRollback",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T012",
+      "name": "unknownSave",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T013",
+      "name": "rootLock",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T014",
+      "name": "missingAndUnknown",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T015",
+      "name": "heldOwner",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T016",
+      "name": "requestBytes",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T017",
+      "name": "invocationInbox",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T018",
+      "name": "invocationScope",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T019",
+      "name": "rentalResultContext",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T020",
+      "name": "invocationCapacity",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T021",
+      "name": "invocationResultCommit",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T022",
+      "name": "cleanupOwnerGate",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-G001",
+      "name": "TestAndroidRentalPreparationRequiresDistinctMediaEngineProfilesAndOriginalApproval",
+      "source": "dev/src/client/protocol/rentalaccess/android_preparation_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-G002",
+      "name": "TestAndroidRentalPreparationRejectsTextBillingModelAndUnpublishedDialectSubstitution",
+      "source": "dev/src/client/protocol/rentalaccess/android_preparation_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-G003",
+      "name": "TestAndroidPreparationDoesNotGrantAnExecutionOrTrustIncomingMetadataAsApproval",
+      "source": "dev/src/client/protocol/rentalaccess/android_preparation_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "result_key_domain": "HMAC_SHA256(original_32_byte_result_root,ASCII_P11_ANDROID_RENTAL_RESULT_AESGCM_1_LF_order_LF_session_LF_resource_LF_remote_generation_LF_local_generation_LF_manifest_hash_LF_invocation_LF)",
+  "private_limits": {
+    "request_bytes": 16384,
+    "invocations_per_session": 16,
+    "result_budget_bytes": 67108864,
+    "result_chunk_bytes": 65536,
+    "metadata_bytes": 131072,
+    "engine_workspaces_per_invocation": 32
+  },
+  "status": "SOURCE_ONLY_UNVERIFIED",
+  "annex": "docs/技术开发/附录-Android原租赁准备与签名控制源码.md",
+  "source_contract": "docs/技术开发/contracts/android-original-rental-source-v1.json",
+  "source_refs": [
+    "docs/技术开发/附录-Android原租赁准备与签名控制源码.md",
+    "docs/技术开发/contracts/android-original-rental-source-v1.json",
+    "dev/tools/整理R026Android原会话源码.py",
+    "dev/src/client/android/integration-patches.json",
+    "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+    "dev/src/client/protocol/rentalaccess/preparation.go",
+    "dev/src/client/protocol/rentalaccess/android_preparation_test.go",
+    "dev/src/client/android/overlay/app/src/main/java/com/lma/app/MeshRentalOwner.java",
+    "dev/src/client/android/overlay/app/src/main/java/com/lma/app/MeshRentalMediaRunner.java",
+    "dev/src/client/android/overlay/app/src/main/java/com/lma/app/MeshRentalRecovery.java",
+    "dev/src/client/android/overlay/app/src/main/java/com/lma/app/MeshProviderController.java",
+    "dev/src/client/android/overlay/app/src/main/java/com/lma/app/MeshMediaRequests.java",
+    "dev/src/client/android/overlay/app/src/main/java/com/lma/app/mesh/MeshRentalStore.java",
+    "dev/src/client/android/overlay/app/src/main/java/com/lma/app/mesh/MeshResultCipher.java",
+    "dev/src/client/android/overlay/app/src/main/java/com/lma/app/mesh/MeshRentalCodec.java",
+    "dev/src/client/android/overlay/app/src/main/java/com/lma/app/mesh/MeshRentalPreparation.java",
+    "dev/src/client/android/overlay/app/src/main/java/com/lma/app/mesh/MeshRentalAuthority.java",
+    "dev/src/client/android/overlay/app/src/main/java/com/lma/app/mesh/MeshRentalControlChannel.java"
+  ],
+  "test_definition_count": 25,
+  "compiled_or_executed": false,
+  "public_listener_or_sdk_dispatch_wired": false,
+  "prompt_only_standard_media_source_wired": true,
+  "result_ciphertext_range_source_wired": true,
+  "android_jni_e2e_or_lma_text_wired": false,
+  "trusted_meter_or_market_or_funds_qualified": false,
+  "sql_changed_or_migrated": false,
+  "full_development_round_complete": false,
+  "remaining": [
+    "受批准网络/SDK到手机私有调用的完整认证输入与原session dispatch；当前没有公开正文监听",
+    "素材引用/图编辑/视频reference、Android LLM/音频/3D等实际profile和结果取回映射",
+    "JNI网络E2E/独立端点信任/本地分段缓存和媒体随机解密；当前仅STANDARD私有路径+结果密文",
+    "双方ready/手机可用区间和独立计量、付费续租附约/容量、平台独立停工/清理ACK及预算释放",
+    "同启动周期进程崩溃/路径冲突/未知根/丢钥和历史归档的明确受控恢复；不自动清空",
+    "全部生产/测试源码齐备后集中编译/APK/真实内核/真机/密码/性能/渠道组合验证",
+    "其余完整56任务/222子项；DEV-55延后、DEV-32无真实证明关闭"
+  ]
+}

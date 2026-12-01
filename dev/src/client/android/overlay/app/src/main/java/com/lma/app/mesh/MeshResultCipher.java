@@ -23,12 +23,26 @@ public final class MeshResultCipher {
     }
     private MeshResultCipher(){}
     public static Result encrypt(File plaintext,File destination,byte[] recipientContentKey,MeshLease lease,Check check)throws Exception {
+        byte[] context=("P11_ANDROID_RESULT_AESGCM_1\n"+lease.id+"\n"+lease.attempt+"\n"+lease.resource+"\n"+lease.generation+"\n"+lease.fence+"\n"+lease.manifestHash+"\n").getBytes(StandardCharsets.US_ASCII);
+        return encryptBound(plaintext,destination,recipientContentKey,context,check);
+    }
+    /** Distinct original rental scope: never manufacture a T1 lease/attempt. */
+    public static Result encryptRental(File plaintext,File destination,byte[] recipientContentKey,MeshRentalPreparation preparation,String localGeneration,String invocation,Check check)throws Exception {
+        if(preparation==null||!localGeneration.matches("[1-9][0-9]{0,18}")||!invocation.matches("[A-Za-z][A-Za-z0-9_-]{2,127}"))throw new IOException("MESH_RENTAL_RESULT_SCOPE");
+        byte[] context=("P11_ANDROID_RENTAL_RESULT_AESGCM_1\n"+preparation.order+"\n"+preparation.session+"\n"+preparation.resource+"\n"+preparation.generation+"\n"+localGeneration+"\n"+preparation.manifestHash+"\n"+invocation+"\n").getBytes(StandardCharsets.US_ASCII);
+        if(recipientContentKey==null||recipientContentKey.length!=32)throw new IOException("MESH_RENTAL_RESULT_KEY");
+        javax.crypto.Mac derive=javax.crypto.Mac.getInstance("HmacSHA256");derive.init(new SecretKeySpec(recipientContentKey,"HmacSHA256"));byte[] key=derive.doFinal(context);
+        try{return encryptBound(plaintext,destination,key,context,check);}finally{Arrays.fill(key,(byte)0);}
+    }
+    private static Result encryptBound(File plaintext,File destination,byte[] recipientContentKey,byte[] context,Check check)throws Exception {
         if(recipientContentKey==null||recipientContentKey.length!=32||Files.isSymbolicLink(plaintext.toPath())||!plaintext.isFile()||destination.exists())throw new IOException("MESH_RESULT_INPUT");
         long size=plaintext.length();if(size<1||size>64L*1024*1024-65536)throw new IOException("MESH_RESULT_LIMIT");
         byte[] key=recipientContentKey.clone(),noncePrefix=new byte[8],buffer=new byte[CHUNK];new SecureRandom().nextBytes(noncePrefix);
-        byte[] context=("P11_ANDROID_RESULT_AESGCM_1\n"+lease.id+"\n"+lease.attempt+"\n"+lease.resource+"\n"+lease.generation+"\n"+lease.fence+"\n"+lease.manifestHash+"\n").getBytes(StandardCharsets.US_ASCII);
         MessageDigest digest=MessageDigest.getInstance("SHA-256");boolean committed=false;long written=0,consumed=0;
-        try(InputStream input=new FileInputStream(plaintext);FileOutputStream output=new FileOutputStream(destination)){
+        boolean created=false;
+        try{
+        try(InputStream input=new FileInputStream(plaintext);java.nio.channels.FileChannel channel=java.nio.channels.FileChannel.open(destination.toPath(),java.nio.file.StandardOpenOption.CREATE_NEW,java.nio.file.StandardOpenOption.WRITE);OutputStream output=java.nio.channels.Channels.newOutputStream(channel)){
+            created=true;
             byte[] header=ByteBuffer.allocate(32).put("MESHRES1".getBytes(StandardCharsets.US_ASCII)).putInt(CHUNK).putLong(size).put(noncePrefix).putInt((int)((size+CHUNK-1)/CHUNK)).array();
             output.write(header);digest.update(header);written+=header.length;
             int sequence=0;
@@ -41,10 +55,12 @@ public final class MeshResultCipher {
                 byte[] encrypted=cipher.doFinal(buffer,0,count);output.write(index);output.write(encrypted);digest.update(index);digest.update(encrypted);written+=index.length+encrypted.length;
                 Arrays.fill(encrypted,(byte)0);Arrays.fill(buffer,0,count,(byte)0);consumed+=count;sequence++;
             }
-            if(input.read()!=-1||plaintext.length()!=size)throw new IOException("MESH_RESULT_CHANGED");check.run();output.getFD().sync();committed=true;
+            if(input.read()!=-1||plaintext.length()!=size)throw new IOException("MESH_RESULT_CHANGED");check.run();output.flush();channel.force(true);
+        }
+        committed=true;
         }finally{
             Arrays.fill(key,(byte)0);Arrays.fill(buffer,(byte)0);
-            if(!committed&&destination.exists()&&!destination.delete())throw new IOException("MESH_INCOMPLETE_CIPHERTEXT_CLEANUP");
+            if(created&&!committed&&destination.exists()&&!destination.delete())throw new IOException("MESH_INCOMPLETE_CIPHERTEXT_CLEANUP");
         }
         StringBuilder sha=new StringBuilder(64);for(byte value:digest.digest())sha.append(String.format(java.util.Locale.ROOT,"%02x",value&255));
         return new Result(destination,sha.toString(),written,size);

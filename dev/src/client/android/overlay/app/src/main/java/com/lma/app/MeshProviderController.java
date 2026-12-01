@@ -145,6 +145,26 @@ public final class MeshProviderController implements AutoCloseable {
     /** Same-UID adapter only; UI/Intent receives no Bearer or customer content. */
     public CompletableFuture<JSONObject> activateRental(String originalGrant,byte[] credential){byte[] own=credential==null?null:credential.clone();if(credential!=null)Arrays.fill(credential,(byte)0);return enqueue(()->{try{MeshRentalOwner owner=rentalOwner;if(owner==null||own==null||own.length>4096)throw MeshRentalCodec.reject();JSONObject result=owner.activate(originalGrant,own);state="RENTAL_CONTROLLED";return result;}finally{if(own!=null)Arrays.fill(own,(byte)0);}}).whenComplete((value,error)->{if(own!=null)Arrays.fill(own,(byte)0);});}
     public CompletableFuture<JSONObject> refreshRentalControl(){return enqueue(()->{MeshRentalOwner owner=rentalOwner;if(owner==null)throw MeshRentalCodec.reject();JSONObject result=owner.refreshFirst();state="RENTAL_CONTROLLED";return result;});}
+    /** Same-UID data adapter. Actual execution stays in the original rental
+     * owner; it never acquires a second slot or creates a per-result payment. */
+    public CompletableFuture<JSONObject> invokeRental(String invocation,byte[] request,byte[] recipientKey){
+        CompletableFuture<JSONObject> rejected=new CompletableFuture<>();
+        if(closed||request==null||request.length<1||request.length>16384||recipientKey==null||recipientKey.length!=32||rentalOwner==null||!busy.compareAndSet(false,true)){
+            if(recipientKey!=null)Arrays.fill(recipientKey,(byte)0);rejected.completeExceptionally(new IOException("MESH_RENTAL_ADMISSION_NOT_READY"));return rejected;
+        }
+        byte[] body=request.clone(),key=recipientKey.clone();Arrays.fill(recipientKey,(byte)0);long choice=ownerChoice.get();MeshRentalOwner original=rentalOwner;
+        CompletableFuture<JSONObject> future=enqueue(()->{try{
+            if(closed||choice!=ownerChoice.get()||original!=rentalOwner)throw new IOException("MESH_OWNER_CHOICE_CHANGED");
+            state="RENTAL_EXECUTING";changed.run();return original.invoke(invocation,body,key);
+        }finally{Arrays.fill(body,(byte)0);Arrays.fill(key,(byte)0);state=original==rentalOwner?"RENTAL_CONTROLLED":"DISABLED";}});
+        future.whenComplete((value,error)->{Arrays.fill(body,(byte)0);Arrays.fill(key,(byte)0);busy.set(false);changed.run();});return future;
+    }
+    /** Ciphertext-only bounded range. No customer bytes or credential travel
+     * through exported Intents, notifications, public activities or WebViews. */
+    public byte[] readRentalResult(String invocation,long offset,int maximum)throws Exception{
+        MeshRentalOwner original=rentalOwner;if(closed||original==null||busy.get())throw new IOException("MESH_RENTAL_ADMISSION_NOT_READY");
+        return original.readResult(invocation,offset,maximum);
+    }
     private void closeRental()throws Exception{MeshRentalOwner owner=rentalOwner;if(owner!=null){owner.close();rentalOwner=null;}}
     public CompletableFuture<JSONObject> recoverRentalAfterReboot(){return enqueue(()->{legacyBarrier();if(enabled||busy.get()||rentalOwner!=null)throw new IOException("MESH_DISABLE_BEFORE_RECOVERY");openRental(false);if(rentalRecovery==null)rentalRecovery=new MeshRentalRecovery(app,resident,rentalStore);rentalRecovery.afterReboot(rentalStore.approval(identity.publicKey()));state="DISABLED";return rentalStore.snapshot();});}
     public boolean keepAlive(){return enabled||busy.get()||rentalOwner!=null;}

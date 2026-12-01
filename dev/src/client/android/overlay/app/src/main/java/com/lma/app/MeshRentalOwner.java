@@ -12,8 +12,8 @@ import java.util.Arrays;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** A real shared-phone rental preparation owner. It never masquerades as a
- * T1 attempt, claims availability, launches inference, or releases funds. */
+/** A real shared-phone rental owner with bounded private media invocations.
+ * Never masquerades as a T1 attempt, claims availability or releases funds. */
 public final class MeshRentalOwner implements AutoCloseable {
     private final LmaApp app;
     private final EngineHost resident;
@@ -27,12 +27,13 @@ public final class MeshRentalOwner implements AutoCloseable {
     private final ScheduledExecutorService watch=Executors.newSingleThreadScheduledExecutor(r->{Thread t=new Thread(r,"Mesh-rental-deadline");t.setDaemon(true);return t;});
     private final ScheduledExecutorService poll=Executors.newSingleThreadScheduledExecutor(r->{Thread t=new Thread(r,"Mesh-rental-control");t.setDaemon(true);return t;});
     private volatile MeshRentalControlChannel control;
+    private volatile MeshRentalMediaRunner media;
     private volatile boolean live,cleaned;
     private ExecutionGate.Ticket ticket;
     private BundleStore.Selection selection;
     private boolean parked;
 
-    public static String physicalDigest(){return MeshJournal.sha(("P11_ANDROID_PHYSICAL_1\n"+Build.MANUFACTURER+"\n"+Build.MODEL+"\n"+Build.HARDWARE+"\n"+Build.BOARD+"\n").getBytes(StandardCharsets.UTF_8));}
+    public static String physicalDigest()throws Exception{return MeshJournal.sha(("P11_ANDROID_PHYSICAL_1\n"+Build.MANUFACTURER+"\n"+Build.MODEL+"\n"+Build.HARDWARE+"\n"+Build.BOARD+"\n").getBytes(StandardCharsets.UTF_8));}
     public static void installed(LmaApp app,MeshRentalPreparation p)throws Exception{
         if(!physicalDigest().equals(p.physicalHash))throw MeshRentalCodec.reject();JSONObject actual=new MeshLmaDescriptors(app).describe(p.bundle,p.task),approved=p.kernel();for(String key:new String[]{"bundle_sha256","recipe_sha256","engine_id","engine_build_sha256","backend","task_type"})if(!approved.getString(key).equals(actual.getString(key)))throw new IOException("MESH_LOCAL_KERNEL_APPROVAL_MISMATCH");
     }
@@ -41,6 +42,7 @@ public final class MeshRentalOwner implements AutoCloseable {
         local=store.reserve(p,Settings.Global.getInt(app.getContentResolver(),Settings.Global.BOOT_COUNT,-1));
         try{
             ticket=app.execution.enqueueIfIdle("mesh_rental",p.bundle);if(ticket==null)throw new IOException("MESH_PHONE_SLOT_BUSY");ticket.await(()->{if(stopping.get())throw MeshRentalCodec.reject();p.prepareAt(java.time.Instant.now());policy.check();});resident.park(ticket);parked=true;selection=app.bundles.acquireAll(java.util.Collections.singletonList(p.bundle));installed(app,p);checkPhysical();
+            media=new MeshRentalMediaRunner(app,p,store,local,ticket,selection.models.get(0),policy,scope->{checkPhysical();MeshRentalControlChannel c=control;if(!live||c==null)throw MeshRentalCodec.reject();c.check(scope);});
             watch.scheduleWithFixedDelay(()->{try{checkPhysical();MeshRentalControlChannel c=control;if(live&&c!=null)c.check("INVOKE");else preparation.prepareAt(java.time.Instant.now());}catch(Exception expired){requestStop();}},200,200,TimeUnit.MILLISECONDS);
         }catch(Exception failure){requestStop();try{close();}catch(Exception unknown){throw new IOException("MESH_RENTAL_CLEANUP_UNKNOWN_OWNER_RETAINED");}throw failure;}
     }
@@ -58,12 +60,18 @@ public final class MeshRentalOwner implements AutoCloseable {
     public synchronized JSONObject refreshFirst()throws Exception{
         checkPhysical();if(!live)preparation.prepareAt(java.time.Instant.now());if(control==null)throw MeshRentalCodec.reject();control.refresh();control.check("INVOKE");if(!live){store.controlled(preparation,local);live=true;poll.scheduleWithFixedDelay(()->{try{MeshRentalControlChannel c=control;if(!stopping.get()&&c!=null)c.refresh();}catch(Exception pending){/* The independent deadline watchdog closes only the original window. */}},2,2,TimeUnit.SECONDS);}return snapshot();
     }
-    public void requestStop(){if(stopping.compareAndSet(false,true)){live=false;policy.ownerEnabled(false);MeshRentalControlChannel c=control;if(c!=null)c.cancel();}if(notified.compareAndSet(false,true))stopped.run();}
-    public JSONObject snapshot()throws Exception{return store.snapshot().put("live_control",live&&!stopping.get()).put("actual_model",Build.MANUFACTURER+" "+Build.MODEL).put("resource_scope","APP_EXECUTION_SLOT").put("dedicated_gpu",false).put("backend",preparation.kernel().getString("backend")).put("content_preview_available",false).put("market_qualified",false).put("invocation_enabled",false);}
+    public void requestStop(){if(stopping.compareAndSet(false,true)){live=false;policy.ownerEnabled(false);MeshRentalControlChannel c=control;if(c!=null)c.cancel();MeshRentalMediaRunner m=media;if(m!=null)m.cancel();}if(notified.compareAndSet(false,true))stopped.run();}
+    /** Same-UID data adapter; one approved session, no T1 lease or per-result fee. */
+    public JSONObject invoke(String invocation,byte[] body,byte[] recipientKey)throws Exception{
+        MeshRentalMediaRunner m=media;try{checkPhysical();if(!live||m==null)throw MeshRentalCodec.reject();return m.execute(invocation,body,recipientKey);}finally{if(recipientKey!=null)Arrays.fill(recipientKey,(byte)0);}
+    }
+    public byte[] readResult(String invocation,long offset,int maximum)throws Exception{checkPhysical();MeshRentalMediaRunner m=media;if(!live||m==null)throw MeshRentalCodec.reject();return m.readCiphertextChunk(invocation,offset,maximum);}
+    public JSONObject snapshot()throws Exception{return store.snapshot().put("live_control",live&&!stopping.get()).put("actual_model",Build.MANUFACTURER+" "+Build.MODEL).put("resource_scope","APP_EXECUTION_SLOT").put("dedicated_gpu",false).put("backend",preparation.kernel().getString("backend")).put("content_preview_available",false).put("market_qualified",false).put("invocation_enabled",live&&!stopping.get()&&media!=null&&media.accepting()).put("billing_authority",false);}
     @Override public synchronized void close()throws Exception{
-        if(cleaned)return;stopping.set(true);live=false;policy.ownerEnabled(false);MeshRentalControlChannel c=control;if(c!=null)c.cancel();watch.shutdownNow();poll.shutdownNow();store.stopping(preparation,local);
+        if(cleaned)return;stopping.set(true);live=false;policy.ownerEnabled(false);MeshRentalMediaRunner cancelMedia=media;if(cancelMedia!=null)cancelMedia.cancel();MeshRentalControlChannel c=control;if(c!=null)c.cancel();watch.shutdownNow();poll.shutdownNow();store.stopping(preparation,local);
         if(!watch.awaitTermination(12,TimeUnit.SECONDS)||!poll.awaitTermination(12,TimeUnit.SECONDS))throw new IOException("MESH_RENTAL_WORKER_EXIT_UNKNOWN_OWNER_RETAINED");if(c!=null)c.close();
-        if(ticket!=null)ticket.checkOwner();if(selection!=null){selection.close();selection=null;}String hash=MeshJournal.sha(("P11_ANDROID_RENTAL_PREPARATION_CLEANUP_1\n"+preparation.session+"\n"+preparation.resource+"\n"+preparation.generation+"\n"+local+"\n"+preparation.manifestHash+"\nCONTROL_STOPPED\nNO_INVOCATION_STARTED\n").getBytes(StandardCharsets.US_ASCII));store.cleaned(preparation,local,hash);
+        MeshRentalMediaRunner m=media;if(m!=null){m.close();media=null;}
+        if(ticket!=null)ticket.checkCleanupOwner();if(selection!=null){selection.close();selection=null;}String invocations=store.invocationCleanupSummary(preparation,local);String hash=MeshJournal.sha(("P11_ANDROID_RENTAL_SESSION_CLEANUP_1\n"+preparation.session+"\n"+preparation.resource+"\n"+preparation.generation+"\n"+local+"\n"+preparation.manifestHash+"\n"+invocations+"\nCONTROL_STOPPED\nCHILDREN_JOINED\n").getBytes(StandardCharsets.US_ASCII));store.cleaned(preparation,local,hash);
         if(ticket!=null){ticket.close();ticket=null;}cleaned=true;if(parked){parked=false;resident.resumeIfIdle();}
     }
 }

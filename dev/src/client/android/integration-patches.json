@@ -8,7 +8,11 @@
       "replacements": [
         {
           "old": "\"load\", \"chat\", \"api\", \"job\"",
-          "new": "\"load\", \"chat\", \"api\", \"job\", \"mesh_media\", \"mesh_recovery\""
+          "new": "\"load\", \"chat\", \"api\", \"job\", \"mesh_media\", \"mesh_recovery\", \"mesh_rental\""
+        },
+        {
+          "old": "        public void checkOwner() throws IOException {",
+          "new": "        /** Identity-only cleanup check; never grants execution after a resource stop. */\n        public void checkCleanupOwner() throws IOException { synchronized (ExecutionGate.this) { if (released || active != this) throw new IOException(\"本机清理槽已失效\"); } }\n        public void checkOwner() throws IOException {"
         }
       ]
     },

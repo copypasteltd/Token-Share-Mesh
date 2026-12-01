@@ -1,5 +1,122 @@
 # Android 原租赁准备与签名控制源码
 
+> **2026-12-02用户已恢复全部开发。当前AR001—070登记已含准备/控制和私有prompt-only图视频invocation源码，全部未验证。** 下方暂停草稿保留原时点；不得用旧的“没有invocation”覆盖新增源码，也不得据新增源码宣称Android产品或全平台已完成。
+
+用户已明确恢复完整开发，Goal ACTIVE，同一R026全56/222保留。AR补齐原手机批准/签名控制和mesh_rental共享门闩，并新增原session持久串行inbox、prompt-only图/视频LocalEngine调用、独立租赁结果密钥域/落盘屏障、有界密文取回/原请求重放、实际子进程停止和BOOT_COUNT前进后的精确清理源码。没有虚构T1租约/attempt，也不增加租内按件收费。所有源码与测试均未编译运行；手机市场资格、billing与acceptance仍关闭。SDK/认证素材/LLM/JNI/ready/可信小时/付费续租/平台清理ACK及全部其余56/222仍待。无SQL/迁移/新媒体；本次是同一R026源码检查点，不是全产品完成。
+
+### 当前调用与结果生命周期
+
+原同UIDController.invokeRental → 原MeshRentalOwner → 同一父ExecutionGate票据 → MeshRentalStore.RESERVED原body/key身份及随机路径 → 严格recipe/已装内核 → LocalEngine.Context.generate → 原文件技术合同 → 独立租赁结果context/HMAC数据钥与CREATE_NEW/force/close → RESULT_WRITTEN → 实际子进程与登记工作区清理 → SUCCEEDED → 当前EXPORT_SELF有界密文块读取。子调用清理不释放父会话。停止/到期先取消实际进程，join后只退役登记结果；BOOT_COUNT前进后可按原journal失败清理中断调用。未知路径碰撞和未知提交拒绝自动处理。
+
+当前限制：STANDARD、prompt-only图视频；没有素材引用/LLM/JNI网络E2E/公开SDK dispatch/可信usage/可售资格。结果密文不是网络端点盲转证明。64KiB本机密文块索引也不代表LS本地随机解密缓存或全局4MiB通过。
+
+### 当前AR70约束
+
+| 编号 | 项目 | 源码约束 |
+|---|---|---|
+| AR-001 | 原C2C主体 | 本人选择共享，原buyer/seller/order/session/device/resource不可替换 |
+| AR-002 | 手机资源范围 | APP_EXECUTION_SLOT及真实系统型号，不标独占显卡；CPU/Vulkan不静默切换 |
+| AR-003 | 固定LMA基座 | 固定0ca9445b1196ebd808b7c186ceda6ca79ffe0831，不改外部仓库/既有手机安装 |
+| AR-004 | 仅本机执行 | 实际LocalEngine调用和全部媒体编码都在同一手机，不借其他节点推理 |
+| AR-005 | 本人批准入口 | 私有配置须本人核对导入，网络任务和token不能自造批准 |
+| AR-006 | 独立签发pin | 本人固定issuer/kid/public key，平台目录不替代独立信任 |
+| AR-007 | 设备控制身份 | 原独立Ed25519身份与私钥Keystore包装，公钥可导出但私钥不展示 |
+| AR-008 | 原清单字节 | manifest_ref及精确UTF8摘要绑定，排版变化也不是同原manifest |
+| AR-009 | LMA准备档位 | LMA_LOCAL独立图/视频profile，不能复用ComfyUI执行许可 |
+| AR-010 | 未发布档位 | P11_LMA_IMAGES_NATIVE_1/P11_LMA_VIDEOS_NATIVE_1仍未有可售资格 |
+| AR-011 | 准备短期 | prepare_until规范UTC，剩余不超过两分钟且到期不新准备 |
+| AR-012 | 已装组合 | 模型bundle/recipe/engine binary实际摘要与批准一致，不自动下载模型 |
+| AR-013 | 共享条件 | 充电/WiFi/屏幕/电量/温控/RAM/磁盘本人明确并持续复核 |
+| AR-014 | 通知与关闭 | 要求用户可见通知，停止是明确操作，不显示任务正文 |
+| AR-015 | 先持久owner | 原会话/资源代数/local代数/boot先写AEAD日志再取得槽 |
+| AR-016 | 原手机门闩 | 固定ExecutionGate加入mesh_rental，与chat/api/job/自用共唯一执行槽 |
+| AR-017 | 清理权分离 | checkCleanupOwner只核原active票据身份，不能授资源停止后的执行权 |
+| AR-018 | 原resident引用 | 准备park resident、持原模型selection；关闭实际子调用后释放 |
+| AR-019 | 严格JWS | EdDSA/typ/kid固定；header512/payload3072/token4096、无padding且限字段 |
+| AR-020 | 先独立元数据 | 设备签名取平台已保存grant元数据，不以收到token的自算摘要自证 |
+| AR-021 | 固定tuple | grant与本人批准/原双方/订单/资源代数/环境/清单/connection一致 |
+| AR-022 | 会话版本 | 固定原session_version，未声明恢复不能自换版本 |
+| AR-023 | scope逐操作 | INVOKE与EXPORT_SELF分别核；网络成功不自动拥有scope |
+| AR-024 | 持久控制序 | 原requested序号先保存再网络，未知仍用原键原正文 |
+| AR-025 | 固定控制字节 | 和Go字段顺序/ASCII/LF/identity严格一致，不签JSON排版 |
+| AR-026 | 连续窗口 | 最长45秒且不超过原grant/硬截止，不给重试额外租期 |
+| AR-027 | 重复不续期 | 同控制序号/identity保留原单调钟；内容变化拒绝 |
+| AR-028 | STOP不可复活 | 停止墓碑、壁钟/单调回退和期限失权不被迟到ALLOW覆盖 |
+| AR-029 | 独立截止工作者 | 200ms检查与2秒控制poll为源码设计，不代表实测延迟 |
+| AR-030 | 网络与执行分开 | 控制IO不跑在模型stdout读取线程，断线仅保留已签原窗口 |
+| AR-031 | 双持久门槛 | 早期单任务与租赁互查持久owner，不仅检查内存指针 |
+| AR-032 | 独立根 | share-mesh-rental随机installation/Keystore别名/OS锁，不复用任务密钥 |
+| AR-033 | 日志有界 | AEAD日志128KiB、历史16、严格JSON重开；节点总量超限拒绝 |
+| AR-034 | 未知提交关闭 | 状态验证/提交未知使owner poisoned，不再执行或释放 |
+| AR-035 | 未知根拒绝 | 已有锚点缺日志/丢钥/new/bak不新建或覆盖，不自动reset |
+| AR-036 | 代数连续 | 旧已清owner才允许下一local代；旧清理不可碰新owner |
+| AR-037 | Bearer不持久 | 只在私有调用内存；不进URL/Intent/UI/普通日志或状态，Java安全擦除不承诺 |
+| AR-038 | 私有服务 | 原非导出Service和同UID Binder，不增加公网/局域网正文listener |
+| AR-039 | 原模型参数 | 租内只用已冻结recipe默认和显式请求，不读取本人个性化推理设置 |
+| AR-040 | 后端锁定 | executionBackend必须匹配本人批准，拒绝CPU/Vulkan输入替换 |
+| AR-041 | 只限当前图视频 | STANDARD prompt-only image/video；素材引用/LLM/更多模态仍待 |
+| AR-042 | 请求有界 | 当前私有租内输入1—16384字节，严格解析且prompt/参数上限分别核 |
+| AR-043 | 原调用ID | invocation ID严格且原session/local代内不可替换，不生成假T1 attempt |
+| AR-044 | 先登记再提交 | RESERVED、目录和密文文件随机名先存，再创建工作区或调用prepare/generate |
+| AR-045 | 原键同正文 | HMAC以结果root key和原请求域绑定正文；换正文/换结果key冲突 |
+| AR-046 | 串行收件箱 | 一个active invocation、每session最多16原调用；满时明确拒绝 |
+| AR-047 | 结果最坏预留 | 原最大结果+32字节头/33每分段开销，现存结果总额≤64MiB，预留在执行前 |
+| AR-048 | 重复不重推理 | 未完成原调用不自动再submit；SUCCEEDED只核原密文和当前scope返回原receipt |
+| AR-049 | 原生实际调用 | 复用LocalEngine.Context和原selection，保持input/type/parameters冻结 |
+| AR-050 | 阶段副作用检查 | prepare不启动模型；生成前后独立当前权限与installed摘要重验 |
+| AR-051 | 原目录先登记 | 私有目录及engine-work预创建hook先持久归属，禁任意路径或全局目录diff猜归属 |
+| AR-052 | 未知路径碰撞 | path_conflict持久关闭；已存在随机路径不自动采用/删除，重启也不删除 |
+| AR-053 | 原子独占写 | 结果CREATE_NEW、FileChannel.force、实际close成功后才RESULT_WRITTEN |
+| AR-054 | 租内密钥域 | HMAC-SHA256(result root,完整原租赁context)派生每invocation数据key，不复用T1域 |
+| AR-055 | 结果分块 | 64KiB AES-GCM块、随机prefix+sequence、AAD绑定context/段号/总长/FINAL |
+| AR-056 | 文件技术合同 | PNG/MP4真实解码、尺寸/帧数/时长/结果字节核原参数；无成功文件则不交付 |
+| AR-057 | 输出不入历史 | 不写LMA JobStore/ArtifactStore/相册/个人聊天或WebView |
+| AR-058 | 子进程实际归属 | 记录每个实际Process，上一子进程未停不能开下一个；raw worker路径不回显 |
+| AR-059 | 停止独立执行 | watchdog取消实际子进程，并由独立stopper执行强制停止与join |
+| AR-060 | 取消不清回退 | canceled/closing单向；子进程join不清除并发取消 |
+| AR-061 | 子清理不释父 | 删精确原工作区且保存原cleanup receipt后才清active，父槽/模型仍属session |
+| AR-062 | 有界密文取回 | 同UID EXPORT_SELF，≤64KiB块、合法offset与原长度，无不受控外部OutputStream锁住owner |
+| AR-063 | 原结果块索引 | 先原完整SHA，再局部密文block hash；只对当前root/结果绑定，不是网络E2E |
+| AR-064 | 关闭先全取消 | 先禁新invoke/read、停控制/watch/poll、停子进程与join，再退役注册结果/释放原selection/槽 |
+| AR-065 | 重启严格信号 | 只有BOOT_COUNT前进且原tuple/physical一致；不凭进程暂时不见认定清理 |
+| AR-066 | 重启原文件清理 | 只删原登记目录/结果，原中断调用记失败再退役，绝不重推理 |
+| AR-067 | 未知仍保留 | 清理/join/路径/commit未知保持原owner，不造FREE或新付款 |
+| AR-068 | 资金分权 | 结果/清理receipt均无billing/acceptance权，不证双方ready/可用小时或平台资金释放 |
+| AR-069 | 正式渠道仍关闭 | 手机产品资格/资金/独立计量/付费续租/最终平台ACK/获准SDK未闭环不启售 |
+| AR-070 | 全量代码规则 | 全部56/222代码/实际接线/恢复/测试源码后集中验证；不拆轮，无虚拟化或子代理 |
+
+### 未运行测试定义
+
+| 编号 | 定义 | 状态 |
+|---|---|---|
+| AR-T001 | strictJson | 未编译/未运行 |
+| AR-T002 | preparation | 未编译/未运行 |
+| AR-T003 | grantBeforeControl | 未编译/未运行 |
+| AR-T004 | signatureAndDigest | 未编译/未运行 |
+| AR-T005 | protectedHeader | 未编译/未运行 |
+| AR-T006 | metadataBinding | 未编译/未运行 |
+| AR-T007 | requestBeforeNetwork | 未编译/未运行 |
+| AR-T008 | duplicateWindow | 未编译/未运行 |
+| AR-T009 | changedControl | 未编译/未运行 |
+| AR-T010 | scope | 未编译/未运行 |
+| AR-T011 | clockRollback | 未编译/未运行 |
+| AR-T012 | unknownSave | 未编译/未运行 |
+| AR-T013 | rootLock | 未编译/未运行 |
+| AR-T014 | missingAndUnknown | 未编译/未运行 |
+| AR-T015 | heldOwner | 未编译/未运行 |
+| AR-T016 | requestBytes | 未编译/未运行 |
+| AR-T017 | invocationInbox | 未编译/未运行 |
+| AR-T018 | invocationScope | 未编译/未运行 |
+| AR-T019 | rentalResultContext | 未编译/未运行 |
+| AR-T020 | invocationCapacity | 未编译/未运行 |
+| AR-T021 | invocationResultCommit | 未编译/未运行 |
+| AR-T022 | cleanupOwnerGate | 未编译/未运行 |
+| AR-G001 | TestAndroidRentalPreparationRequiresDistinctMediaEngineProfilesAndOriginalApproval | 未编译/未运行 |
+| AR-G002 | TestAndroidRentalPreparationRejectsTextBillingModelAndUnpublishedDialectSubstitution | 未编译/未运行 |
+| AR-G003 | TestAndroidPreparationDoesNotGrantAnExecutionOrTrustIncomingMetadataAsApproval | 未编译/未运行 |
+
+## 暂停时草稿与原准备说明（历史时点）
+
 > **20261202暂停时草稿。** AR001—050 / IMP228—235尚未完成正式编号登记、机器契约和全部接线；integration-patches尚未加入mesh_rental。以下包含计划/源码意图，不是已实现闭环或通过证据。真实暂停状态见[进度说明](../../20261202进度说明文档.md)。
 
 2026-12-02，R026，AR-001—050 / IMP-R026-228—235。**SOURCE_ONLY，尚未编译、测试或运行 APK。** 本次接入手机的原租赁批准、凭据/控制协议、实际共享执行门闩和本机准备生命周期。全部 56 个任务、222 个子项继续保留。
