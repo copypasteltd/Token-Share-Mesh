@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	cryptogateway "p11.local/compute/client/crypto-gateway"
 	"p11.local/compute/client/crypto-gateway/ciphercustody"
-	"p11.local/compute/client/protocol/blindexecution"
 	"p11.local/compute/client/protocol/cipherstream"
 	"p11.local/compute/client/protocol/textconsume"
 	"p11.local/compute/client/protocol/textoutput"
@@ -171,27 +170,7 @@ func (s *Store) Invoke(ctx context.Context, token string, p relay.Profile, key s
 		}
 	}
 	if c.Phase == "ISSUING" {
-		var issued blindexecution.Delivery
-		if e = request(active, remote, "POST", "/v1/p11/blind-calls/"+c.Call.ID+"/execution", commandKey(c.ID, "issue"), struct{}{}, &issued); e != nil {
-			return e
-		}
-		if issued.Call != c.Call.ID || issued.Lease == nil || issued.Profile != blindexecution.Profile || issued.Action != "EXECUTION_REQUIRES_PRIVATE_INPUT_AND_LOCAL_POLICY" {
-			return ErrScope
-		}
-		candidate := c
-		candidate.Lease = canonical(issued.Lease)
-		candidate.Manifest = issued.Manifest
-		accepted, e := s.accept(candidate, time.Now().UTC(), false)
-		if e != nil || candidate.Spec.OutputLimit > accepted.Manifest().OutputLimit {
-			return ErrScope
-		}
-		if e = s.update(c.ID, func(c *command) error {
-			c.Lease = append(json.RawMessage(nil), candidate.Lease...)
-			c.Manifest = append(json.RawMessage(nil), candidate.Manifest...)
-			c.Spec.InputLimit = accepted.Manifest().InputLimit
-			c.Phase = "WAITING"
-			return nil
-		}); e != nil {
+		if e = s.issueOrRecover(active, c, remote, true); e != nil {
 			return e
 		}
 	}

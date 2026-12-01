@@ -39,6 +39,9 @@ func (f testCipherFiles) Create(name string) (ciphercustody.File, error) {
 func (f testCipherFiles) Open(name string) (ciphercustody.File, error) {
 	return os.OpenFile(filepath.Join(f.root, name), os.O_RDONLY, 0600)
 }
+func (f testCipherFiles) OpenForResume(name string) (ciphercustody.File, error) {
+	return os.OpenFile(filepath.Join(f.root, name), os.O_RDWR, 0600)
+}
 func (f testCipherFiles) Remove(name string) error { return os.Remove(filepath.Join(f.root, name)) }
 func (f testCipherFiles) Names() ([]string, error) {
 	entries, e := os.ReadDir(f.root)
@@ -71,6 +74,7 @@ type fixturePlatform struct {
 	admission               testsupport.BlindAdmissionFixture
 	view                    blinddelivery.View
 	unknownOnce, badModel   bool
+	issueUnknownOnce        bool
 	prepares, issues, posts int
 	postBodies              [][]byte
 	postKeys                []string
@@ -180,6 +184,13 @@ func (r *fixturePlatform) Do(ctx context.Context, method, path, key string, body
 	}
 	base := "/v1/p11/blind-calls/" + r.input.Call
 	switch {
+	case path == base+"/execution/evidence":
+		if r.issues == 0 {
+			return Reply{Status: 404, Body: []byte(`{}`)}, nil
+		}
+		manifest, _ := r.admission.Manifest.Bytes()
+		deny := false
+		return r.reply(blindexecution.Evidence{Profile: blindexecution.EvidenceProfile, Call: r.input.Call, LeaseID: r.admission.Lease.ID, State: "ACKED", Action: "HISTORICAL_METADATA_ONLY", ExecutionPermitted: &deny, OriginalLease: canonical(r.admission.Lease), Manifest: manifest, Issuer: "issuer_original"})
 	case path == "/v1/p11/orders/order_original/blind-calls":
 		r.prepares++
 		return r.reply(blindwire.Call{Profile: blindwire.CallProfile, ID: r.input.Call, State: "INPUT_PENDING", Input: r.input, Reservation: "reservation_original", ReservedFen: "1"})
@@ -211,6 +222,10 @@ func (r *fixturePlatform) Do(ctx context.Context, method, path, key string, body
 	case path == base+"/execution":
 		r.issues++
 		r.issue()
+		if r.issueUnknownOnce {
+			r.issueUnknownOnce = false
+			return Reply{}, ErrPending
+		}
 		raw, _ := r.admission.Manifest.Bytes()
 		return r.reply(blindexecution.Delivery{Profile: blindexecution.Profile, Call: r.input.Call, State: "ISSUED", Action: "EXECUTION_REQUIRES_PRIVATE_INPUT_AND_LOCAL_POLICY", Lease: &r.admission.Lease, Manifest: raw, Issuer: "issuer_original"})
 	case path == base+"/delivery/receipt":

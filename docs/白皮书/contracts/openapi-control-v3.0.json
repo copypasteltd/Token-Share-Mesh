@@ -12629,6 +12629,78 @@
         },
         "x-browser-csrf": "Exact Origin/session-bound CSRF for Cookie writes"
       }
+    },
+    "/blind-calls/{call_id}/execution/evidence": {
+      "get": {
+        "operationId": "getOriginalBlindExecutionEvidence",
+        "tags": [
+          "BlindTextExecutionRecovery"
+        ],
+        "summary": "Read retained original E2E issuance evidence",
+        "description": "原买方会话或原设备当前身份下只读恢复。可在计算过期/清理或资金资格变化后读取原签名元数据；没有新签名、资源占用、预算变更或密文内容许可。",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          },
+          {
+            "DeviceProof": []
+          }
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "x-recovery-only": true,
+        "responses": {
+          "200": {
+            "description": "Original revision-one signed metadata; execution_permitted=false",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OriginalBlindExecutionEvidence"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -22913,6 +22985,64 @@
         "additionalProperties": false,
         "properties": {},
         "required": []
+      },
+      "OriginalBlindExecutionEvidence": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_E2E_EXECUTION_EVIDENCE_1"
+          },
+          "call_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "lease_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "observed_lease_state": {
+            "type": "string",
+            "enum": [
+              "ISSUED",
+              "ACKED",
+              "EXPIRED",
+              "REVOKED",
+              "CLOSED"
+            ]
+          },
+          "action": {
+            "const": "HISTORICAL_METADATA_ONLY"
+          },
+          "execution_permitted": {
+            "const": false
+          },
+          "original_signed_lease": {
+            "$ref": "#/components/schemas/Lease"
+          },
+          "original_manifest": {
+            "$ref": "#/components/schemas/BlindTextExecutionManifest"
+          },
+          "issuer_key_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "profile_id",
+          "call_id",
+          "lease_id",
+          "observed_lease_state",
+          "action",
+          "execution_permitted",
+          "original_signed_lease",
+          "original_manifest",
+          "issuer_key_id"
+        ],
+        "description": "原024 original_payload中的revision=1签名及原manifest。仅历史恢复，按原issued_at核验；不是当前租约、领取、续期、执行/清理权或资金资格，不能延长截止。"
       }
     },
     "responses": {

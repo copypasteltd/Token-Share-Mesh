@@ -533,7 +533,8 @@
         "claimOriginalBlindExecution",
         "reserveOriginalBlindDelivery",
         "getOriginalBlindDelivery",
-        "recordOriginalBlindReadReceipt"
+        "recordOriginalBlindReadReceipt",
+        "getOriginalBlindExecutionEvidence"
       ],
       "tables": [
         "devices",
@@ -601,7 +602,8 @@
         "claimOriginalBlindExecution",
         "reserveOriginalBlindDelivery",
         "getOriginalBlindDelivery",
-        "recordOriginalBlindReadReceipt"
+        "recordOriginalBlindReadReceipt",
+        "getOriginalBlindExecutionEvidence"
       ],
       "tables": [
         "devices",
@@ -1923,7 +1925,8 @@
         "getOriginalBlindExecution",
         "reserveOriginalBlindDelivery",
         "getOriginalBlindDelivery",
-        "recordOriginalBlindReadReceipt"
+        "recordOriginalBlindReadReceipt",
+        "getOriginalBlindExecutionEvidence"
       ],
       "tables": [
         "recipient_keys",
@@ -2011,7 +2014,8 @@
         "getOriginalBlindExecution",
         "reserveOriginalBlindDelivery",
         "getOriginalBlindDelivery",
-        "recordOriginalBlindReadReceipt"
+        "recordOriginalBlindReadReceipt",
+        "getOriginalBlindExecutionEvidence"
       ],
       "tables": [
         "recipient_keys",
@@ -2196,7 +2200,8 @@
         "getOriginalBlindExecution",
         "reserveOriginalBlindDelivery",
         "getOriginalBlindDelivery",
-        "recordOriginalBlindReadReceipt"
+        "recordOriginalBlindReadReceipt",
+        "getOriginalBlindExecutionEvidence"
       ],
       "tables": [
         "recipient_keys",
@@ -3379,7 +3384,8 @@
         "getOriginalBlindExecution",
         "reserveOriginalBlindDelivery",
         "getOriginalBlindDelivery",
-        "recordOriginalBlindReadReceipt"
+        "recordOriginalBlindReadReceipt",
+        "getOriginalBlindExecutionEvidence"
       ],
       "tables": [
         "quotes",

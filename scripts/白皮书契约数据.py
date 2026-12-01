@@ -936,7 +936,7 @@ def extend_endpoint_directory_contracts(api: dict) -> dict:
 
 
 def make_openapi() -> dict:
-    return extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer())))
+    return extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer()))))
 
 
 def extend_blind_transfer_contracts(api: dict) -> dict:
@@ -1062,6 +1062,29 @@ def extend_blind_execution_contracts(api: dict) -> dict:
                 **{str(code):{'$ref':'#/components/responses/'+str(code)} for code in [400,401,403,404,409,429,503]}}}
         if request:item['requestBody']={'required':True,'content':{'application/json':{'schema':ref(request)}}};item['x-browser-csrf']='Exact Origin/session-bound CSRF for Cookie writes'
         paths.setdefault(path,{})[method]=item
+    return api
+
+
+def extend_blind_execution_recovery_contracts(api: dict) -> dict:
+    """Historical read-only proof; no execution grant or migration."""
+    s=api['components']['schemas']
+    s['OriginalBlindExecutionEvidence']=obj({
+        'profile_id':{'const':'P11_E2E_EXECUTION_EVIDENCE_1'},'call_id':ID,'lease_id':ID,
+        'observed_lease_state':enum('ISSUED','ACKED','EXPIRED','REVOKED','CLOSED'),
+        'action':{'const':'HISTORICAL_METADATA_ONLY'},'execution_permitted':{'const':False},
+        'original_signed_lease':ref('Lease'),'original_manifest':ref('BlindTextExecutionManifest'),'issuer_key_id':ID},
+        description='原024 original_payload中的revision=1签名及原manifest。仅历史恢复，按原issued_at核验；不是当前租约、领取、续期、执行/清理权或资金资格，不能延长截止。')
+    api['paths'].setdefault('/blind-calls/{call_id}/execution/evidence',{})['get']={
+        'operationId':'getOriginalBlindExecutionEvidence','tags':['BlindTextExecutionRecovery'],
+        'summary':'Read retained original E2E issuance evidence',
+        'description':'原买方会话或原设备当前身份下只读恢复。可在计算过期/清理或资金资格变化后读取原签名元数据；没有新签名、资源占用、预算变更或密文内容许可。',
+        'parameters':[{'in':'path','name':'call_id','required':True,'schema':ID}],
+        'security':[{'BrowserCookie':[]},{'BearerAuth':[]},{'DeviceProof':[]}],
+        'x-source-status':'SOURCE_ONLY_UNCOMPILED_UNEXECUTED','x-required-scopes':['cipher:transfer'],
+        'x-response-max-bytes':65536,'x-recovery-only':True,
+        'responses':{'200':{'description':'Original revision-one signed metadata; execution_permitted=false',
+            'content':{'application/json':{'schema':ref('OriginalBlindExecutionEvidence')}}},
+            **{str(code):{'$ref':'#/components/responses/'+str(code)} for code in [400,401,403,404,409,429,503]}}}
     return api
 
 

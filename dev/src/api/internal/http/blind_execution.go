@@ -45,6 +45,15 @@ func (s *Server) getOriginalBlindExecution(w http.ResponseWriter, r *http.Reques
 	v, e := s.c.BlindExecution.Get(r.Context(), a.p, call)
 	s.writeBlind(w, r, 200, v, e)
 }
+
+func (s *Server) getOriginalBlindExecutionEvidence(w http.ResponseWriter, r *http.Request, a actor) {
+	if !s.blindExecutionAvailable(w, r) {
+		return
+	}
+	call, _, _ := blindParts(r)
+	v, e := s.c.BlindExecution.Evidence(r.Context(), a.p, call)
+	s.writeBlind(w, r, 200, v, e)
+}
 func (s *Server) claimOriginalBlindExecution(w http.ResponseWriter, r *http.Request, a actor) {
 	if !s.blindExecutionAvailable(w, r) {
 		return

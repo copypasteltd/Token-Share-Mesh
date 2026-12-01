@@ -95,6 +95,30 @@ func (b cipherFiles) Open(name string) (ciphercustody.File, error) {
 	}
 	return f, nil
 }
+
+func (b cipherFiles) OpenForResume(name string) (ciphercustody.File, error) {
+	s := b.node
+	if !ciphercustody.FileNameValid(name) || s.root == nil {
+		return nil, ciphercustody.ErrState
+	}
+	before, e := s.root.Lstat(name)
+	if errors.Is(e, os.ErrNotExist) {
+		return nil, os.ErrNotExist
+	}
+	if e != nil || s.checkFile(name, false) != nil {
+		return nil, ciphercustody.ErrState
+	}
+	f, e := s.root.OpenFile(name, os.O_RDWR, 0600)
+	if e != nil {
+		return nil, ciphercustody.ErrState
+	}
+	after, e := f.Stat()
+	if e != nil || !os.SameFile(before, after) || !after.Mode().IsRegular() {
+		f.Close()
+		return nil, ciphercustody.ErrState
+	}
+	return f, nil
+}
 func (b cipherFiles) Remove(name string) error {
 	s := b.node
 	if !ciphercustody.FileNameValid(name) || s.root == nil {

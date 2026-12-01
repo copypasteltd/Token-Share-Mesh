@@ -133,6 +133,33 @@ func DescribeInboundStored(keys *endpoint.Vault, b Binding, m cipherstream.Manif
 	return custodyDescriptor(keys, b, "INBOUND", expiry, m.Hash(), now)
 }
 
+// ResumeStoredInbound verifies/reuses an existing original incoming intent;
+// this never resumes a secretstream push state or opens a private content key.
+func ResumeStoredInbound(ctx context.Context, keys *endpoint.Vault, store *ciphercustody.Store, b Binding, m cipherstream.Manifest, source io.ReadCloser, now time.Time) (ciphercustody.Result, error) {
+	if source == nil {
+		return ciphercustody.Result{}, ciphercustody.ErrScope
+	}
+	defer source.Close()
+	if store == nil {
+		return ciphercustody.Result{}, ciphercustody.ErrScope
+	}
+	d, err := DescribeInboundStored(keys, b, m, now)
+	if err != nil {
+		return ciphercustody.Result{}, err
+	}
+	scope := b.Local
+	scope.Purpose = "CIPHER_CUSTODY"
+	scope.PeerBundleHash = b.Peer.BundleHash
+	scope.PeerAllowRetired = b.Peer.AllowRetired
+	var result ciphercustody.Result
+	err = keys.Use(ctx, scope, now, func(active context.Context, _ *endpoint.Material) error {
+		var er error
+		result, er = store.ResumeInbound(active, d, m, source, time.Now().UTC())
+		return er
+	})
+	return result, err
+}
+
 // CopyStoredRange needs only public identity custody. No content/signing key is
 // copied, and it never invokes a model. The business transport must separately
 // validate its current original upload/download grant and remote byte offset.

@@ -138,7 +138,8 @@
     "reportOriginalBlindExecution": "INT-134",
     "reserveOriginalBlindDelivery": "INT-135",
     "getOriginalBlindDelivery": "INT-136",
-    "recordOriginalBlindReadReceipt": "INT-137"
+    "recordOriginalBlindReadReceipt": "INT-137",
+    "getOriginalBlindExecutionEvidence": "INT-138"
   },
   "tables": {
     "acceptances": "DATA-001",

@@ -14,9 +14,11 @@ import (
 	"os"
 	"p11.local/compute/client/crypto-gateway/ciphercustody"
 	"p11.local/compute/client/crypto-gateway/endpoint"
+	"p11.local/compute/client/protocol/blindexecution"
 	"p11.local/compute/shared/cipherwire"
 	"p11.local/compute/shared/ids"
 	"p11.local/compute/shared/strictjson"
+	"strconv"
 	"sync"
 )
 
@@ -245,12 +247,15 @@ func (s *Store) Snapshot() (Status, error) {
 		return out, ErrClosed
 	}
 	for _, c := range s.state.Commands {
-		v := CommandStatus{ID: c.ID, Route: c.Route, Phase: c.Phase}
+		v := CommandStatus{ID: c.ID, Route: c.Route, Phase: c.Phase, PlannedReceipt: c.ReceiptID, RecoveryRevision: strconv.Itoa(len(c.ReadRecoveries))}
 		if c.Call != nil {
 			v.Call = c.Call.ID
 		}
 		if c.Receipt != nil {
 			v.Receipt = c.Receipt.ID
+		}
+		if c.Output != nil {
+			v.OutputManifest = c.Output.Output.ManifestHash
 		}
 		out.Commands = append(out.Commands, v)
 	}
@@ -294,11 +299,11 @@ func (s *Store) validCommand(c command) error {
 	}
 	switch c.Phase {
 	case "PREPARING":
-		if c.Call != nil || c.InputCipher != nil || len(c.Lease)+len(c.Manifest) != 0 || c.Output != nil || c.OutputCipher != nil || c.Receipt != nil || c.Spec.Call != "" {
+		if c.Call != nil || c.InputCipher != nil || len(c.Lease)+len(c.Manifest) != 0 || c.Output != nil || c.OutputCipher != nil || c.Receipt != nil || c.Spec.Call != "" || c.EvidenceHash != "" || len(c.ReadRecoveries) != 0 {
 			return ErrState
 		}
 		return nil
-	case "PREPARED", "SEALING", "INPUT_READY", "ISSUING", "WAITING", "RECEIVING", "READING", "RECEIPT_PENDING", "RECEIPT_RECORDED":
+	case "PREPARED", "SEALING", "INPUT_READY", "ISSUING", "WAITING", "RECEIVING", "READING", "READ_AUTHORIZED", "RECEIPT_PENDING", "RECEIPT_RECORDED":
 	default:
 		return ErrState
 	}
@@ -316,8 +321,14 @@ func (s *Store) validCommand(c command) error {
 		if e != nil || c.Spec.InputLimit != accepted.Manifest().InputLimit || c.Spec.OutputLimit > accepted.Manifest().OutputLimit {
 			return ErrState
 		}
+		if c.EvidenceHash != "" && c.EvidenceHash != blindexecution.HistoricalDigest(accepted.Verified(), accepted.Manifest()) {
+			return ErrState
+		}
 	}
-	leaseRequired := c.Phase == "WAITING" || c.Phase == "RECEIVING" || c.Phase == "READING" || c.Phase == "RECEIPT_PENDING" || c.Phase == "RECEIPT_RECORDED"
+	if c.EvidenceHash != "" && (!cipherwire.ValidHash(c.EvidenceHash) || len(c.Lease) == 0) {
+		return ErrState
+	}
+	leaseRequired := c.Phase == "WAITING" || c.Phase == "RECEIVING" || c.Phase == "READING" || c.Phase == "READ_AUTHORIZED" || c.Phase == "RECEIPT_PENDING" || c.Phase == "RECEIPT_RECORDED"
 	if leaseRequired && (len(c.Lease) == 0 || len(c.Manifest) == 0) {
 		return ErrState
 	}
@@ -332,20 +343,26 @@ func (s *Store) validCommand(c command) error {
 	if c.OutputCipher != nil && (c.Output == nil || !c.OutputCipher.Handle.Validate() || c.OutputCipher.Manifest.Hash() != c.Output.Output.ManifestHash || c.OutputCipher.Handle.ManifestHash != c.Output.Output.ManifestHash || c.OutputCipher.Bytes != c.OutputCipher.Manifest.CipherBytes) {
 		return ErrState
 	}
-	outputRequired := c.Phase == "RECEIVING" || c.Phase == "READING" || c.Phase == "RECEIPT_PENDING" || c.Phase == "RECEIPT_RECORDED"
+	outputRequired := c.Phase == "RECEIVING" || c.Phase == "READING" || c.Phase == "READ_AUTHORIZED" || c.Phase == "RECEIPT_PENDING" || c.Phase == "RECEIPT_RECORDED"
 	if outputRequired && c.Output == nil {
 		return ErrState
 	}
-	if c.Phase == "READING" && c.OutputCipher == nil {
+	if (c.Phase == "READING" || c.Phase == "READ_AUTHORIZED") && c.OutputCipher == nil {
 		return ErrState
 	}
 	if c.Receipt != nil {
+		if c.Phase != "RECEIPT_PENDING" && c.Phase != "RECEIPT_RECORDED" {
+			return ErrState
+		}
 		created, e := cipherwire.CanonicalTime(c.Receipt.Created)
 		if e != nil || c.Output == nil || c.Receipt.ID != c.ReceiptID || c.Receipt.Verify(c.Output.Output, created) != nil {
 			return ErrState
 		}
 	}
 	if (c.Phase == "RECEIPT_PENDING" || c.Phase == "RECEIPT_RECORDED") && (c.Receipt == nil || c.OutputCipher == nil) {
+		return ErrState
+	}
+	if !validReadRecoveries(c) {
 		return ErrState
 	}
 	return nil
@@ -369,7 +386,25 @@ func originalTransition(old, next command) bool {
 	if len(old.Lease) > 0 && string(old.Lease) != string(next.Lease) || len(old.Manifest) > 0 && string(old.Manifest) != string(next.Manifest) {
 		return false
 	}
+	if old.EvidenceHash != next.EvidenceHash && !(old.Phase == "ISSUING" && next.Phase == "WAITING" && len(old.Lease) == 0 && old.EvidenceHash == "") {
+		return false
+	}
+	if len(next.ReadRecoveries) < len(old.ReadRecoveries) || len(next.ReadRecoveries) > len(old.ReadRecoveries)+1 {
+		return false
+	}
+	for i, a := range old.ReadRecoveries {
+		if next.ReadRecoveries[i] != a {
+			return false
+		}
+	}
+	if len(next.ReadRecoveries) == len(old.ReadRecoveries)+1 {
+		if old.Phase != "READING" || old.Receipt != nil {
+			return false
+		}
+		a := next.ReadRecoveries[len(old.ReadRecoveries)]
+		return !a.Adopted && next.Phase == "READ_AUTHORIZED" || a.Adopted && next.Phase == "RECEIPT_RECORDED"
+	}
 	allowed := map[string]string{"PREPARING": "PREPARED", "PREPARED": "SEALING", "SEALING": "INPUT_READY", "INPUT_READY": "ISSUING", "ISSUING": "WAITING", "WAITING": "RECEIVING", "RECEIVING": "READING", "READING": "RECEIPT_PENDING", "RECEIPT_PENDING": "RECEIPT_RECORDED"}
-	return allowed[old.Phase] == next.Phase || old.Phase == "RECEIVING" && next.Phase == "RECEIVING"
+	return allowed[old.Phase] == next.Phase || old.Phase == "RECEIVING" && next.Phase == "RECEIVING" || old.Phase == "READ_AUTHORIZED" && next.Phase == "READING"
 }
 func isNil(value any) bool { return string(canonical(value)) == "null" }

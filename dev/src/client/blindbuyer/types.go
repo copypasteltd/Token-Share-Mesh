@@ -71,23 +71,25 @@ func (c Config) pin() ed25519.PublicKey {
 }
 
 type command struct {
-	ID           string                 `json:"command_id"`
-	Route        string                 `json:"route_id"`
-	RequestKey   string                 `json:"local_request_key_mac"`
-	RequestBody  string                 `json:"local_request_body_mac"`
-	Created      string                 `json:"created_at"`
-	Phase        string                 `json:"phase"`
-	Spec         textconsume.Spec       `json:"private_response_spec"`
-	ClientCall   string                 `json:"original_client_call_id"`
-	Call         *blindwire.Call        `json:"original_call,omitempty"`
-	InputCipher  *ciphercustody.Result  `json:"original_input_cipher,omitempty"`
-	Lease        json.RawMessage        `json:"original_signed_lease,omitempty"`
-	Manifest     json.RawMessage        `json:"original_execution_manifest,omitempty"`
-	Output       *blinddelivery.View    `json:"original_output,omitempty"`
-	OutputCipher *ciphercustody.Result  `json:"original_output_cipher,omitempty"`
-	ReceiptID    string                 `json:"original_receipt_id"`
-	ReceiptKey   string                 `json:"original_receipt_post_key"`
-	Receipt      *blinddelivery.Receipt `json:"original_receipt,omitempty"`
+	ID             string                 `json:"command_id"`
+	Route          string                 `json:"route_id"`
+	RequestKey     string                 `json:"local_request_key_mac"`
+	RequestBody    string                 `json:"local_request_body_mac"`
+	Created        string                 `json:"created_at"`
+	Phase          string                 `json:"phase"`
+	Spec           textconsume.Spec       `json:"private_response_spec"`
+	ClientCall     string                 `json:"original_client_call_id"`
+	Call           *blindwire.Call        `json:"original_call,omitempty"`
+	InputCipher    *ciphercustody.Result  `json:"original_input_cipher,omitempty"`
+	Lease          json.RawMessage        `json:"original_signed_lease,omitempty"`
+	Manifest       json.RawMessage        `json:"original_execution_manifest,omitempty"`
+	EvidenceHash   string                 `json:"original_execution_evidence_hash,omitempty"`
+	Output         *blinddelivery.View    `json:"original_output,omitempty"`
+	OutputCipher   *ciphercustody.Result  `json:"original_output_cipher,omitempty"`
+	ReceiptID      string                 `json:"original_receipt_id"`
+	ReceiptKey     string                 `json:"original_receipt_post_key"`
+	Receipt        *blinddelivery.Receipt `json:"original_receipt,omitempty"`
+	ReadRecoveries []ReadRecoveryAudit    `json:"explicit_read_recoveries,omitempty"`
 }
 type diskState struct {
 	Profile  string    `json:"profile_id"`
@@ -96,11 +98,14 @@ type diskState struct {
 	Commands []command `json:"commands"`
 }
 type CommandStatus struct {
-	ID      string `json:"command_id"`
-	Route   string `json:"route_id"`
-	Call    string `json:"call_id,omitempty"`
-	Phase   string `json:"phase"`
-	Receipt string `json:"receipt_id,omitempty"`
+	ID               string `json:"command_id"`
+	Route            string `json:"route_id"`
+	Call             string `json:"call_id,omitempty"`
+	Phase            string `json:"phase"`
+	Receipt          string `json:"receipt_id,omitempty"`
+	PlannedReceipt   string `json:"planned_receipt_id"`
+	OutputManifest   string `json:"original_output_manifest_hash,omitempty"`
+	RecoveryRevision string `json:"read_recovery_revision"`
 }
 type Status struct {
 	Profile  string          `json:"profile_id"`

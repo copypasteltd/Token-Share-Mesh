@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	cryptogateway "p11.local/compute/client/crypto-gateway"
+	"p11.local/compute/client/crypto-gateway/ciphercustody"
 	"p11.local/compute/client/crypto-gateway/endpoint"
 	"p11.local/compute/client/protocol/textconsume"
 	"p11.local/compute/client/protocol/textoutput"
@@ -73,37 +74,8 @@ func (s *Store) receiveAndServe(ctx context.Context, id string, remote Remote, s
 	if c.Phase == "READING" {
 		return ErrInterrupted
 	}
-	if c.Phase == "RECEIVING" {
-		if c.OutputCipher == nil {
-			return ErrInterrupted
-		}
-		if e = s.update(id, func(c *command) error { c.Phase = "READING"; return nil }); e != nil {
-			return e
-		}
-		consumer, e := textconsume.New(c.Spec, nil)
-		if e != nil {
-			return e
-		}
-		defer consumer.Abort()
-		var receipt blinddelivery.Receipt
-		e = s.withOutput(ctx, c, func(active context.Context, source io.ReadCloser, b cryptogateway.Binding) error {
-			var readErr error
-			receipt, readErr = cryptogateway.ConsumeBlindOutput(active, s.keys, b, c.Output.Output, c.ReceiptID, source, consumer, time.Now().UTC())
-			return readErr
-		})
-		if e != nil {
-			return e
-		}
-		// This durable exact signed record is the only permission to POST.
-		// If it cannot be saved, no network writer gets the signature.
-		if e = s.update(id, func(c *command) error {
-			if c.Phase != "READING" || c.Receipt != nil {
-				return ErrPending
-			}
-			c.Receipt = &receipt
-			c.Phase = "RECEIPT_PENDING"
-			return nil
-		}); e != nil {
+	if c.Phase == "RECEIVING" || c.Phase == "READ_AUTHORIZED" {
+		if e = s.readOriginal(ctx, c); e != nil {
 			return e
 		}
 	}
@@ -205,6 +177,15 @@ func (s *Store) importOutput(ctx context.Context, c command, remote Remote) erro
 	}
 	defer source.Close()
 	result, e := cryptogateway.ImportStored(ctx, s.keys, s.cipher, b, source, *o.Manifest, time.Now().UTC())
+	if errors.Is(e, ciphercustody.ErrInterrupted) {
+		_ = source.Close()
+		original, se := newChunkReader(ctx, remote, o)
+		if se != nil {
+			return se
+		}
+		defer original.Close()
+		result, e = cryptogateway.ResumeStoredInbound(ctx, s.keys, s.cipher, b, *o.Manifest, original, time.Now().UTC())
+	}
 	if e != nil {
 		return e
 	}
@@ -221,7 +202,7 @@ func (s *Store) checkRecorded(ctx context.Context, c command, remote Remote) err
 	if e := request(ctx, remote, "GET", "/v1/p11/blind-calls/"+c.Call.ID+"/delivery", "", nil, &view); e != nil {
 		return e
 	}
-	if view.Receipt == nil || c.Receipt == nil || *view.Receipt != *c.Receipt || view.State != c.Receipt.Outcome || view.ID != c.Output.ID || view.Output.Context != c.Output.Output.Context || view.Output.ManifestHash != c.Output.Output.ManifestHash {
+	if !sameOriginalView(c, view) || view.Receipt == nil || c.Receipt == nil || *view.Receipt != *c.Receipt || view.State != c.Receipt.Outcome {
 		return ErrScope
 	}
 	return nil
@@ -243,7 +224,7 @@ func (s *Store) postReceipt(ctx context.Context, c command, remote Remote) error
 		if e := request(active, remote, "POST", "/v1/p11/blind-calls/"+c.Call.ID+"/delivery/receipt", c.ReceiptKey, *c.Receipt, &view); e != nil {
 			return e
 		}
-		if view.Receipt == nil || *view.Receipt != *c.Receipt || view.ID != c.Output.ID || view.State != c.Receipt.Outcome || view.Output.Context != c.Output.Output.Context || view.Output.ManifestHash != c.Output.Output.ManifestHash {
+		if !sameOriginalView(c, view) || view.Receipt == nil || *view.Receipt != *c.Receipt || view.State != c.Receipt.Outcome {
 			return ErrScope
 		}
 		return nil

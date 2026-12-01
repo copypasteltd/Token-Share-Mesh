@@ -1,7 +1,7 @@
 {
   "version": "P11_CONTROL_HTTP_R026",
   "base_path": "/v1/p11",
-  "scope": "97 explicit original control/content/E2E source registrations, now with resident E2E Host/CLI/private output production and permanent bounded claim polls. SOURCE_ONLY; no completed SDK/JNI/usage/acceptance.",
+  "scope": "98 explicit original control/content/public-directory/E2E source HTTP registrations; includes historical read-only issuance recovery, not an execution grant. SOURCE_ONLY.",
   "operations": [
     {
       "operation_id": "createPaymentIntent",
@@ -680,6 +680,13 @@
       "method": "POST",
       "path": "/blind-calls/{call_id}/delivery/receipt",
       "handler": "recordOriginalBlindReadReceipt",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getOriginalBlindExecutionEvidence",
+      "method": "GET",
+      "path": "/blind-calls/{call_id}/execution/evidence",
+      "handler": "getOriginalBlindExecutionEvidence",
       "anonymous": false
     }
   ]

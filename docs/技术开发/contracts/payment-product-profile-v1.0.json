@@ -228,6 +228,14 @@
     "full_sdk_jni_usage_acceptance_complete": false,
     "compiled_or_executed": false
   },
+  "buyer_original_recovery_source": {
+    "status": "SOURCE_ONLY_UNVERIFIED",
+    "annex": "docs/技术开发/附录-买方原签发与中断读取恢复源码.md",
+    "source_contract": "docs/技术开发/contracts/buyer-original-recovery-source-v1.json",
+    "original_issuance_inbound_cipher_explicit_read_recovery_source_wired": true,
+    "full_scope_complete": false,
+    "compiled_or_executed": false
+  },
   "unproven_capabilities": [
     "PERSONAL_COMPUTE_SELLER_ADMISSION",
     "C2C_COMMISSION_SPLIT",

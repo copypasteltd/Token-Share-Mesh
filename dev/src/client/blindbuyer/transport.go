@@ -108,6 +108,9 @@ func allowedPath(method, path string) bool {
 	if len(parts) == 4 && parts[2] == "delivery" && parts[3] == "receipt" {
 		return method == "POST"
 	}
+	if len(parts) == 4 && parts[2] == "execution" && parts[3] == "evidence" {
+		return method == "GET"
+	}
 	if len(parts) >= 4 && parts[2] == "objects" && ids.Valid(parts[3]) {
 		if len(parts) == 4 {
 			return method == "GET"

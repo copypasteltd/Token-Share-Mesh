@@ -41,7 +41,7 @@ func manageBuyer(ctx context.Context, action string, args []string, input io.Rea
 		}
 		return 0
 	}
-	if action != "buyer-init" && action != "buyer-status" && action != "buyer-run" && action != "buyer-resume-receipt" {
+	if action != "buyer-init" && action != "buyer-status" && action != "buyer-run" && action != "buyer-resume-receipt" && action != "buyer-recover-issuance" && action != "buyer-recover-read" {
 		return reject()
 	}
 	flags := flag.NewFlagSet(action, flag.ContinueOnError)
@@ -55,6 +55,10 @@ func manageBuyer(ctx context.Context, action string, args []string, input io.Rea
 	var resume struct {
 		ID   string          `json:"command_id"`
 		Auth blindbuyer.Auth `json:"account_authorization"`
+	}
+	var readRecovery struct {
+		Request blindbuyer.ReadRecoveryRequest `json:"original_recovery_request"`
+		Auth    blindbuyer.Auth                `json:"account_authorization"`
 	}
 	if action != "buyer-status" {
 		raw, e := io.ReadAll(io.LimitReader(input, 131073))
@@ -72,8 +76,12 @@ func manageBuyer(ctx context.Context, action string, args []string, input io.Rea
 			if strictjson.Decode(raw, &run, 16384) != nil || run.Profile != "P11_E2E_BUYER_RUNTIME_1" || run.Local.Validate() != nil {
 				return reject()
 			}
-		case "buyer-resume-receipt":
+		case "buyer-resume-receipt", "buyer-recover-issuance":
 			if strictjson.Decode(raw, &resume, 8192) != nil || !ids.Valid(resume.ID) {
+				return reject()
+			}
+		case "buyer-recover-read":
+			if strictjson.Decode(raw, &readRecovery, 16384) != nil || readRecovery.Request.Validate() != nil {
 				return reject()
 			}
 		}
@@ -92,10 +100,13 @@ func manageBuyer(ctx context.Context, action string, args []string, input io.Rea
 	if e != nil {
 		return reject()
 	}
-	if action == "buyer-run" || action == "buyer-resume-receipt" {
+	if action == "buyer-run" || action == "buyer-resume-receipt" || action == "buyer-recover-issuance" || action == "buyer-recover-read" {
 		auth := run.Auth
-		if action == "buyer-resume-receipt" {
+		if action == "buyer-resume-receipt" || action == "buyer-recover-issuance" {
 			auth = resume.Auth
+		}
+		if action == "buyer-recover-read" {
+			auth = readRecovery.Auth
 		}
 		remote, e := blindbuyer.NewAccountClient(owner.ControlBase(), auth)
 		if e != nil {
@@ -104,11 +115,24 @@ func manageBuyer(ctx context.Context, action string, args []string, input io.Rea
 		defer remote.Close()
 		if action == "buyer-run" {
 			e = blindbuyer.RunLocal(ctx, owner, remote, run.Local)
+		} else if action == "buyer-recover-read" {
+			e = owner.RecoverRead(ctx, readRecovery.Request, remote)
+		} else if action == "buyer-recover-issuance" {
+			e = owner.RecoverIssuance(ctx, resume.ID, remote)
 		} else {
 			e = owner.ResumeReceipt(ctx, resume.ID, remote)
 		}
 		if e != nil {
 			return reject()
+		}
+		if action == "buyer-recover-issuance" || action == "buyer-recover-read" {
+			status, statusErr := owner.Snapshot()
+			if statusErr != nil {
+				return reject()
+			}
+			if json.NewEncoder(output).Encode(status) != nil {
+				return 1
+			}
 		}
 		return 0
 	}

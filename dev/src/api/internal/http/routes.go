@@ -54,6 +54,8 @@ func (s *Server) handlerNamed(name string) handler {
 		return s.issueOriginalBlindExecution
 	case "getOriginalBlindExecution":
 		return s.getOriginalBlindExecution
+	case "getOriginalBlindExecutionEvidence":
+		return s.getOriginalBlindExecutionEvidence
 	case "claimOriginalBlindExecution":
 		return s.claimOriginalBlindExecution
 	case "reportOriginalBlindExecution":

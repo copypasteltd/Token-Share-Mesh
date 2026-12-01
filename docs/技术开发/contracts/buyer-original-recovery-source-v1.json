@@ -1,0 +1,288 @@
+{
+  "profile_id": "P11_BUYER_ORIGINAL_RECOVERY_SOURCE_1",
+  "authority": "docs/技术开发/附录-买方原签发与中断读取恢复源码.md",
+  "source_refs": [
+    "dev/planning/编号登记-v1.0.json",
+    "dev/src/api/internal/http/blind_execution.go",
+    "dev/src/api/internal/http/routes.go",
+    "dev/src/api/internal/http/routes.json",
+    "dev/src/client/blindbuyer/invoke.go",
+    "dev/src/client/blindbuyer/invoke_native_test.go",
+    "dev/src/client/blindbuyer/issuance_recovery.go",
+    "dev/src/client/blindbuyer/issuance_recovery_test.go",
+    "dev/src/client/blindbuyer/read_recovery.go",
+    "dev/src/client/blindbuyer/receive.go",
+    "dev/src/client/blindbuyer/recovery_native_test.go",
+    "dev/src/client/blindbuyer/store.go",
+    "dev/src/client/blindbuyer/transport.go",
+    "dev/src/client/blindbuyer/types.go",
+    "dev/src/client/cmd/p11-node/buyer.go",
+    "dev/src/client/cmd/p11-node/buyer_test.go",
+    "dev/src/client/crypto-gateway/ciphercustody/resume_inbound.go",
+    "dev/src/client/crypto-gateway/ciphercustody/resume_inbound_test.go",
+    "dev/src/client/crypto-gateway/custody.go",
+    "dev/src/client/node/cipher_custody.go",
+    "dev/src/client/protocol/blindexecution/evidence.go",
+    "dev/src/client/protocol/blindexecution/evidence_test.go",
+    "dev/src/internal/blindtransfer/execution_evidence.go",
+    "dev/src/tests/integration/blind_execution_evidence_test.go",
+    "dev/tools/整理R026买方原状态恢复源码.py",
+    "dev/开发轮次执行规则.md",
+    "docs/技术开发/contracts/buyer-original-recovery-source-v1.json",
+    "docs/技术开发/附录-买方原签发与中断读取恢复源码.md",
+    "scripts/技术开发数据.py",
+    "scripts/白皮书契约数据.py"
+  ],
+  "development_policy": "dev/开发轮次执行规则.md",
+  "control_operation": {
+    "id": "INT-138",
+    "operation_id": "getOriginalBlindExecutionEvidence",
+    "method": "GET",
+    "path": "/blind-calls/{call_id}/execution/evidence"
+  },
+  "historical_profile": "P11_E2E_EXECUTION_EVIDENCE_1",
+  "execution_permitted": false,
+  "read_recovery_profile": "P11_BUYER_UNPUBLISHED_READ_RECOVERY_1",
+  "maximum_read_recoveries": 8,
+  "cli_commands_added": [
+    "buyer-recover-issuance",
+    "buyer-recover-read"
+  ],
+  "buyer_cli_command_count": 7,
+  "requirements": "BR001—050",
+  "tests": [
+    {
+      "id": "BR-T001",
+      "name": "TestHistoricalEvidenceVerifiesExpiredOriginalWithoutReopeningExecution",
+      "source": "dev/src/client/protocol/blindexecution/evidence_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T002",
+      "name": "TestHistoricalEvidenceRejectsLiveFlagsMissingFlagsAndAdmissionProfileAlias",
+      "source": "dev/src/client/protocol/blindexecution/evidence_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T003",
+      "name": "TestHistoricalEvidenceCannotReplaceOriginalWithSignedContinuationOrOtherParty",
+      "source": "dev/src/client/protocol/blindexecution/evidence_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T004",
+      "name": "TestHistoricalDigestDoesNotChangeWithObservedCurrentLeaseState",
+      "source": "dev/src/client/protocol/blindexecution/evidence_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T005",
+      "name": "TestInboundCipherResumeKeepsOriginalFileIDPrefixManifestAndReservation",
+      "source": "dev/src/client/crypto-gateway/ciphercustody/resume_inbound_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T006",
+      "name": "TestInboundCipherResumeRejectsChangedPrefixWithoutAppendingOrTruncating",
+      "source": "dev/src/client/crypto-gateway/ciphercustody/resume_inbound_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T007",
+      "name": "TestInboundCipherResumeNeverResumesOutboundOrChangedManifest",
+      "source": "dev/src/client/crypto-gateway/ciphercustody/resume_inbound_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T008",
+      "name": "TestInboundCipherResumeRejectsMissingNonemptyOriginalFile",
+      "source": "dev/src/client/crypto-gateway/ciphercustody/resume_inbound_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T009",
+      "name": "TestInboundCipherResumeReadyRetryDoesNotReadSource",
+      "source": "dev/src/client/crypto-gateway/ciphercustody/resume_inbound_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T010",
+      "name": "TestInboundCipherResumeRefusesConcurrentOwnerBeforeFileMutation",
+      "source": "dev/src/client/crypto-gateway/ciphercustody/resume_inbound_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T011",
+      "name": "TestInboundCipherResumeMayCreateOnlyRegisteredZeroByteOriginalName",
+      "source": "dev/src/client/crypto-gateway/ciphercustody/resume_inbound_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T012",
+      "name": "TestInboundCipherResumeCancellationClosesAndJoinsBlockedOriginalSource",
+      "source": "dev/src/client/crypto-gateway/ciphercustody/resume_inbound_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T013",
+      "name": "TestBuyerRecoverIssuanceUsesExpiredOriginalWithoutPostingOrRenewing",
+      "source": "dev/src/client/blindbuyer/issuance_recovery_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T014",
+      "name": "TestBuyerRecoverIssuanceMissingOriginalDoesNotCreateOne",
+      "source": "dev/src/client/blindbuyer/issuance_recovery_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T015",
+      "name": "TestBuyerIssuanceUnknownResolvesRetainedProofAfterSingleOriginalPost",
+      "source": "dev/src/client/blindbuyer/issuance_recovery_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T016",
+      "name": "TestBuyerRecoverIssuanceCannotReplaceOriginalInputCipherReference",
+      "source": "dev/src/client/blindbuyer/issuance_recovery_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T017",
+      "name": "TestUnpublishedReadRecoveryRequiresExplicitCanonicalOriginalScope",
+      "source": "dev/src/client/blindbuyer/issuance_recovery_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T018",
+      "name": "TestBlindHistoricalEvidenceRetainsFirstSignatureAfterLiveRenewal",
+      "source": "dev/src/tests/integration/blind_execution_evidence_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T019",
+      "name": "TestBlindHistoricalEvidenceSurvivesFundingClosureWithoutReacquiringResource",
+      "source": "dev/src/tests/integration/blind_execution_evidence_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T020",
+      "name": "TestBlindHistoricalEvidenceRemainsReadOnlyAfterOriginalCleanup",
+      "source": "dev/src/tests/integration/blind_execution_evidence_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T021",
+      "name": "TestBlindHistoricalEvidenceRejectsOtherBuyerOrChangedDeviceFingerprint",
+      "source": "dev/src/tests/integration/blind_execution_evidence_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T022",
+      "name": "TestBuyerNativeExplicitReadRecoveryKeepsOriginalComputeCipherAndReceiptIdentity",
+      "source": "dev/src/client/blindbuyer/recovery_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T023",
+      "name": "TestBuyerNativeReadRecoveryAdoptsOnlySameOriginalExistingSignedReceipt",
+      "source": "dev/src/client/blindbuyer/recovery_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T024",
+      "name": "TestBuyerNativeReadRecoveryRejectsChangedExpectationBeforeNewSignature",
+      "source": "dev/src/client/blindbuyer/recovery_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T025",
+      "name": "TestBuyerNativeReadRecoveryCannotTurnInvalidPrivateModelIntoSuccess",
+      "source": "dev/src/client/blindbuyer/recovery_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T026",
+      "name": "TestBuyerNativeUnknownIssueUsesOriginalEvidenceWithoutAnotherModelIssue",
+      "source": "dev/src/client/blindbuyer/recovery_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T027",
+      "name": "TestBuyerNativeIncomingCipherResumeStillAuthenticatesCompletePrivateOutput",
+      "source": "dev/src/client/blindbuyer/recovery_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T028",
+      "name": "TestBuyerRecoveryCLIRejectsUnscopedReadDecisionBeforeOpeningNode",
+      "source": "dev/src/client/cmd/p11-node/buyer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BR-T029",
+      "name": "TestBuyerRecoveryCLIRejectsPromptAndNewLeaseFieldsOnMetadataRecovery",
+      "source": "dev/src/client/cmd/p11-node/buyer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "status": "SOURCE_ONLY_UNVERIFIED",
+  "annex": "docs/技术开发/附录-买方原签发与中断读取恢复源码.md",
+  "source_contract": "docs/技术开发/contracts/buyer-original-recovery-source-v1.json",
+  "historical_original_issuance_read_and_sdk_adoption_source_wired": true,
+  "same_original_inbound_cipher_prefix_resume_source_wired": true,
+  "explicit_unpublished_read_recovery_and_original_receipt_adoption_source_wired": true,
+  "outbound_cipher_restart_allowed": false,
+  "read_receipt_is_business_acceptance": false,
+  "full_scope_complete": false,
+  "real_crash_model_device_payment_verified": false,
+  "compiled_or_executed": false,
+  "new_media_captured": false,
+  "full_development_round_complete": false,
+  "test_definition_count": 29,
+  "native_test_definition_count": 6,
+  "remaining": [
+    "OUTBOUND加密中断、未知替换/文件与丢钥的明确恢复",
+    "提供方过期未RECEIVE/孤进程实际停止清理",
+    "可信配对/批准更新UI/LAN",
+    "LMA/JNI与ComfyUI媒体全链",
+    "独立可信usage/正式业务接受及真实渠道结算",
+    "LOCAL_SEGMENTED_1/全局4MiB背压和跨owner容量预留",
+    "全部其余56任务222子项生产接线及测试源码后集中验证"
+  ],
+  "planned_control_operations": 138,
+  "registered_control_schemas": 180,
+  "platform_tables": 96,
+  "control_http_operations": 98,
+  "native_sdk_data_plane_operations": 3,
+  "local_buyer_sdk_operations": 3
+}

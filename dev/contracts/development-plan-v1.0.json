@@ -4085,7 +4085,8 @@
         "getOriginalBlindExecution",
         "reserveOriginalBlindDelivery",
         "getOriginalBlindDelivery",
-        "recordOriginalBlindReadReceipt"
+        "recordOriginalBlindReadReceipt",
+        "getOriginalBlindExecutionEvidence"
       ],
       "conditional_branch": false,
       "milestone_id": "MS-03"
@@ -18195,6 +18196,80 @@
         "evidence_authority": "dev/progress/implementation-status.json"
       },
       "id": "INT-137"
+    },
+    {
+      "operation_id": "getOriginalBlindExecutionEvidence",
+      "method": "GET",
+      "path": "/blind-calls/{call_id}/execution/evidence",
+      "summary": "Read retained original E2E issuance evidence",
+      "module_id": "MOD-06",
+      "task_id": "DEV-17",
+      "planned_handler": "dev/src/api/internal/http/mod_06/getOriginalBlindExecutionEvidence.go",
+      "required_scopes": [
+        "cipher:transfer"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        },
+        {
+          "DeviceProof": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F10",
+        "P11-F11",
+        "P11-F33",
+        "P11-F34",
+        "P11-F36",
+        "P11-F54"
+      ],
+      "acceptance_ids": [
+        "P11-T10",
+        "P11-T11",
+        "P11-T33",
+        "P11-T34",
+        "P11-T36",
+        "P11-T54"
+      ],
+      "source_documents": [
+        "docs/技术开发/06-调度资源锁与执行租约.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "e3699f78d2d5c15ee090136153d3f066c16d3ef2083bfeaf38ae05bceecd09c6",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getOriginalBlindExecutionEvidence",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-138"
     }
   ],
   "tables": [
@@ -19689,7 +19764,8 @@
         "claimOriginalBlindExecution",
         "reserveOriginalBlindDelivery",
         "getOriginalBlindDelivery",
-        "recordOriginalBlindReadReceipt"
+        "recordOriginalBlindReadReceipt",
+        "getOriginalBlindExecutionEvidence"
       ],
       "tables": [
         "devices",
@@ -19757,7 +19833,8 @@
         "claimOriginalBlindExecution",
         "reserveOriginalBlindDelivery",
         "getOriginalBlindDelivery",
-        "recordOriginalBlindReadReceipt"
+        "recordOriginalBlindReadReceipt",
+        "getOriginalBlindExecutionEvidence"
       ],
       "tables": [
         "devices",
@@ -21079,7 +21156,8 @@
         "getOriginalBlindExecution",
         "reserveOriginalBlindDelivery",
         "getOriginalBlindDelivery",
-        "recordOriginalBlindReadReceipt"
+        "recordOriginalBlindReadReceipt",
+        "getOriginalBlindExecutionEvidence"
       ],
       "tables": [
         "recipient_keys",
@@ -21167,7 +21245,8 @@
         "getOriginalBlindExecution",
         "reserveOriginalBlindDelivery",
         "getOriginalBlindDelivery",
-        "recordOriginalBlindReadReceipt"
+        "recordOriginalBlindReadReceipt",
+        "getOriginalBlindExecutionEvidence"
       ],
       "tables": [
         "recipient_keys",
@@ -21352,7 +21431,8 @@
         "getOriginalBlindExecution",
         "reserveOriginalBlindDelivery",
         "getOriginalBlindDelivery",
-        "recordOriginalBlindReadReceipt"
+        "recordOriginalBlindReadReceipt",
+        "getOriginalBlindExecutionEvidence"
       ],
       "tables": [
         "recipient_keys",
@@ -22535,7 +22615,8 @@
         "getOriginalBlindExecution",
         "reserveOriginalBlindDelivery",
         "getOriginalBlindDelivery",
-        "recordOriginalBlindReadReceipt"
+        "recordOriginalBlindReadReceipt",
+        "getOriginalBlindExecutionEvidence"
       ],
       "tables": [
         "quotes",
@@ -24307,11 +24388,11 @@
   "source_manifest": [
     {
       "path": "AGENTS.md",
-      "sha256": "2f11474983bd9644c0cb87136847737949a4e9db44d8ff685252abc6977d47cb"
+      "sha256": "c4b8f714b9d186fb7f4c4e43e553f148f13ca107a0e54edac19543af684362be"
     },
     {
       "path": "dev/AGENTS.md",
-      "sha256": "0456dcdceda180f217e745ab91d47c7c0dcb275b1e1e6718a9a3809488f8cf58"
+      "sha256": "851d4258478d9651cc32eeedb7c5ae2ebe680e7f6c0a3d0c5560260d3d58d428"
     },
     {
       "path": "dev/planning/开发细则源数据.py",
@@ -24319,11 +24400,11 @@
     },
     {
       "path": "dev/planning/编号登记-v1.0.json",
-      "sha256": "a76893e35cb5aba95b4cb28cf6e6912dbbbf77acec61707386effdf22162a537"
+      "sha256": "ebe3e7ec583d0c2206e5edc91281327586459d501068cf305d657894691e9bb5"
     },
     {
       "path": "dev/src/api/internal/http/routes.json",
-      "sha256": "ccdbf6681d81a4ffa431128dcac9c1ebd8ed6667e5fbfca7f6e8e0e6dc324e21"
+      "sha256": "c7fff339e7da181f23f32bd9e030f0343b1d8eb6a23dc05f07372d4b85171f0f"
     },
     {
       "path": "dev/tools/构建开发细则.py",
@@ -24359,7 +24440,7 @@
     },
     {
       "path": "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
-      "sha256": "147cc49f7912326cf188fd51846d16f6fd40c450ad17e4a6676ee03735e68238"
+      "sha256": "c4d29a2cff655f5d4c123b970056023871e6b5d30c16dc0413cbe859c2c184d6"
     },
     {
       "path": "docs/技术开发/09-Windows与Linux原生客户端设计.md",
@@ -24415,7 +24496,7 @@
     },
     {
       "path": "docs/技术开发/contracts/api-implementation-map-v1.0.json",
-      "sha256": "454a4579d181ae46719e3991631f9a4e0b15f411f86b3ddba6afef782b4a9d7f"
+      "sha256": "4e51eefaa7c1eedd403bc2658337f8acdd57456f478e9845a2c60f5cfa6258d2"
     },
     {
       "path": "docs/技术开发/contracts/database-catalog-v1.0.json",
@@ -24427,7 +24508,7 @@
     },
     {
       "path": "docs/技术开发/contracts/requirement-technical-map-v1.0.json",
-      "sha256": "680a4049745d9fcaa9c963e6981b7d508aed262c562897bf7613c637d2382002"
+      "sha256": "9f7e2edabea169a42537e552c4f27faa023ef7d8f1230c99f4740ecfa8877ef8"
     },
     {
       "path": "docs/技术开发/contracts/technical-module-catalog-v1.0.json",
@@ -24587,7 +24668,7 @@
     },
     {
       "path": "docs/白皮书/contracts/openapi-control-v3.0.json",
-      "sha256": "2b7475de476e60f9e8a632e12cb6c24ff9c9ea9d2cdb6d39b15acea084b73dee"
+      "sha256": "934b8672ee7bf685231a72d82b20d8dcdc3f0d068884083c3e9fe354dc5bd0a3"
     },
     {
       "path": "docs/需求推进/NB-1.0/04-计价与账单衔接.md",
@@ -24607,7 +24688,7 @@
     },
     {
       "path": "scripts/技术开发数据.py",
-      "sha256": "5756963077a2de528c6da9742a986ddbc8652330be9813d598771a662fecc229"
+      "sha256": "deed7dec77352fa2bdd118ca1fe126548ba4de7c941680e083952771a078988b"
     },
     {
       "path": "scripts/端对端加密数据.py",
@@ -24619,7 +24700,7 @@
     "tasks": 56,
     "steps": 222,
     "constraints": 47,
-    "control_operations": 137,
+    "control_operations": 138,
     "tables": 96,
     "requirements": 80,
     "acceptance_cases": 80,
