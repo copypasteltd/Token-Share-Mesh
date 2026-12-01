@@ -220,6 +220,14 @@
     "sdk_jni_global_flow_independent_acceptance_complete": false,
     "compiled_or_executed": false
   },
+  "buyer_local_sdk_source": {
+    "status": "SOURCE_ONLY_UNVERIFIED",
+    "annex": "docs/技术开发/附录-买方本机SDK与原读取回执恢复源码.md",
+    "source_contract": "docs/技术开发/contracts/buyer-local-sdk-source-v1.json",
+    "original_invoke_private_consumer_receipt_loopback_source_wired": true,
+    "full_sdk_jni_usage_acceptance_complete": false,
+    "compiled_or_executed": false
+  },
   "unproven_capabilities": [
     "PERSONAL_COMPUTE_SELLER_ADMISSION",
     "C2C_COMMISSION_SPLIT",

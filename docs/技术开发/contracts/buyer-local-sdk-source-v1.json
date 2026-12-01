@@ -1,0 +1,359 @@
+{
+  "profile_id": "P11_BUYER_LOCAL_SDK_SOURCE_1",
+  "authority": "docs/技术开发/附录-买方本机SDK与原读取回执恢复源码.md",
+  "source_refs": [
+    "dev/src/client/blindbuyer/README.md",
+    "dev/src/client/blindbuyer/binding.go",
+    "dev/src/client/blindbuyer/invoke.go",
+    "dev/src/client/blindbuyer/invoke_native_test.go",
+    "dev/src/client/blindbuyer/local.go",
+    "dev/src/client/blindbuyer/local_test.go",
+    "dev/src/client/blindbuyer/receive.go",
+    "dev/src/client/blindbuyer/store.go",
+    "dev/src/client/blindbuyer/store_test.go",
+    "dev/src/client/blindbuyer/transfer.go",
+    "dev/src/client/blindbuyer/transport.go",
+    "dev/src/client/blindbuyer/transport_test.go",
+    "dev/src/client/blindbuyer/types.go",
+    "dev/src/client/cmd/p11-node/buyer.go",
+    "dev/src/client/cmd/p11-node/buyer_test.go",
+    "dev/src/client/cmd/p11-node/main.go",
+    "dev/src/client/crypto-gateway/buyer_consumer_native_test.go",
+    "dev/src/client/crypto-gateway/custody.go",
+    "dev/src/client/node/blind_buyer.go",
+    "dev/src/client/node/blind_buyer_test.go",
+    "dev/src/client/node/store.go",
+    "dev/src/client/protocol/textconsume/README.md",
+    "dev/src/client/protocol/textconsume/consumer.go",
+    "dev/src/client/protocol/textconsume/consumer_test.go",
+    "dev/src/client/protocol/textconsume/document.go",
+    "dev/src/client/protocol/textconsume/sse.go",
+    "dev/tools/整理R026买方SDK源码.py",
+    "dev/开发轮次执行规则.md",
+    "docs/技术开发/contracts/buyer-local-sdk-source-v1.json",
+    "docs/技术开发/附录-买方本机SDK与原读取回执恢复源码.md",
+    "scripts/技术开发数据.py"
+  ],
+  "development_policy": "dev/开发轮次执行规则.md",
+  "local_endpoints": [
+    {
+      "id": "BC-SDK-01",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "scope": "EXPLICIT_LOOPBACK_ORIGINAL_E2E_ONLY_SOURCE"
+    },
+    {
+      "id": "BC-SDK-02",
+      "method": "POST",
+      "path": "/v1/responses",
+      "scope": "EXPLICIT_LOOPBACK_ORIGINAL_E2E_ONLY_SOURCE"
+    },
+    {
+      "id": "BC-SDK-03",
+      "method": "POST",
+      "path": "/v1/messages",
+      "scope": "EXPLICIT_LOOPBACK_ORIGINAL_E2E_ONLY_SOURCE"
+    }
+  ],
+  "requirements": "BC001—050",
+  "tests": [
+    {
+      "id": "BC-T001",
+      "name": "TestBuyerNativeOriginalInvokeRecoversUnknownReceiptWithoutReexecution",
+      "source": "dev/src/client/blindbuyer/invoke_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T002",
+      "name": "TestBuyerNativeReopenedJournalResumesExactReceiptWithNoPrivateConsumer",
+      "source": "dev/src/client/blindbuyer/invoke_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T003",
+      "name": "TestBuyerNativeAuthenticatedWrongProtocolCannotProduceReadReceipt",
+      "source": "dev/src/client/blindbuyer/invoke_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T004",
+      "name": "TestBuyerLocalListenerRequiresLiteralLoopbackAndExactPort",
+      "source": "dev/src/client/blindbuyer/local_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T005",
+      "name": "TestBuyerLocalSDKRejectsBrowserRebindingAndQueryBeforeCallingRemote",
+      "source": "dev/src/client/blindbuyer/local_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T006",
+      "name": "TestBuyerLocalSDKRejectsMixedCredentialsAndMissingAnthropicVersion",
+      "source": "dev/src/client/blindbuyer/local_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T007",
+      "name": "TestBuyerChunkCursorPermitsTerminalOffsetButNotAsChunkPath",
+      "source": "dev/src/client/blindbuyer/local_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T008",
+      "name": "TestBuyerClosedLocalHandlerCannotBeginAnotherOriginalCommand",
+      "source": "dev/src/client/blindbuyer/local_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T009",
+      "name": "TestBuyerJournalBindsOriginalSDKKeyAndBodyWithoutPlaintextPersistence",
+      "source": "dev/src/client/blindbuyer/store_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T010",
+      "name": "TestBuyerJournalRejectsWrongRootAndPreservesOriginalCommandAfterReopen",
+      "source": "dev/src/client/blindbuyer/store_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T011",
+      "name": "TestBuyerJournalCommitUnknownPoisonsFurtherAdmission",
+      "source": "dev/src/client/blindbuyer/store_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T012",
+      "name": "TestBuyerIndependentRoutesRejectMixedPartiesAndDuplicateCredentials",
+      "source": "dev/src/client/blindbuyer/store_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T013",
+      "name": "TestBuyerLocalCredentialsCannotUseAccountOrProviderTokens",
+      "source": "dev/src/client/blindbuyer/store_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T014",
+      "name": "TestBuyerOriginalTransitionRejectsRetargetingOrReopening",
+      "source": "dev/src/client/blindbuyer/store_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T015",
+      "name": "TestBuyerCloseCancelsAndJoinsTheOriginalOwnerBeforeErasingRoot",
+      "source": "dev/src/client/blindbuyer/store_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T016",
+      "name": "TestBuyerSnapshotContainsNoLocalKeyOrPrivateRequestBinding",
+      "source": "dev/src/client/blindbuyer/store_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T017",
+      "name": "TestBuyerJournalRejectsOneReturnedCallForTwoOriginalSDKRequests",
+      "source": "dev/src/client/blindbuyer/store_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T018",
+      "name": "TestBuyerAccountTransportPreservesWebCookieOriginAndCSRFOnlyAtOriginalControl",
+      "source": "dev/src/client/blindbuyer/transport_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T019",
+      "name": "TestBuyerAccountTransportPreservesNativeMiniappBearerWithoutCookie",
+      "source": "dev/src/client/blindbuyer/transport_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T020",
+      "name": "TestBuyerAccountTransportRejectsRedirectsAndAmbiguousOriginOrCredential",
+      "source": "dev/src/client/blindbuyer/transport_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T021",
+      "name": "TestBuyerTransportCannotSendArbitraryContentOrPaymentToOtherPaths",
+      "source": "dev/src/client/blindbuyer/transport_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T022",
+      "name": "TestBuyerTransportErrorsDoNotIncludeCredentialOrReceivedBody",
+      "source": "dev/src/client/blindbuyer/transport_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T023",
+      "name": "TestPrivateConsumerAcceptsAllThreeCompleteNativeJSONAndSSEProfiles",
+      "source": "dev/src/client/protocol/textconsume/consumer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T024",
+      "name": "TestPrivateConsumerHoldsEverySuccessTailUntilFullCipherFinish",
+      "source": "dev/src/client/protocol/textconsume/consumer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T025",
+      "name": "TestPrivateConsumerRejectsTruncatedSSEAndClearsRetainedPrivateTail",
+      "source": "dev/src/client/protocol/textconsume/consumer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T026",
+      "name": "TestPrivateConsumerRejectsDifferentOriginalModelAndExcessiveUsage",
+      "source": "dev/src/client/protocol/textconsume/consumer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T027",
+      "name": "TestPrivateConsumerRejectsResponsesSequenceGapAndRepeatedTextSubstitution",
+      "source": "dev/src/client/protocol/textconsume/consumer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T028",
+      "name": "TestPrivateConsumerRejectsEventsAfterSuccessOrErrorRecords",
+      "source": "dev/src/client/protocol/textconsume/consumer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T029",
+      "name": "TestPrivateConsumerRejectsDuplicateFieldsUnknownToolsAndUnpairedUnicode",
+      "source": "dev/src/client/protocol/textconsume/consumer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T030",
+      "name": "TestPrivateConsumerCanceledFinishCannotReleaseJSON",
+      "source": "dev/src/client/protocol/textconsume/consumer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T031",
+      "name": "TestBuyerConcreteNativeConsumerSignsOnlyCompleteOriginalPrivateProtocol",
+      "source": "dev/src/client/crypto-gateway/buyer_consumer_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T032",
+      "name": "TestBuyerConcreteNativeConsumerRejectsAuthenticatedDifferentModel",
+      "source": "dev/src/client/crypto-gateway/buyer_consumer_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T033",
+      "name": "TestBuyerConcreteNativeConsumerCannotSignMissingFinalCipherByte",
+      "source": "dev/src/client/crypto-gateway/buyer_consumer_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T034",
+      "name": "TestBuyerNativeJournalHasSeparateAnchorAndSameOSRootOwner",
+      "source": "dev/src/client/node/blind_buyer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T035",
+      "name": "TestBuyerNativeUnknownStagingFileBlocksAutomaticJournalCreation",
+      "source": "dev/src/client/node/blind_buyer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T036",
+      "name": "TestBuyerNativeMissingCommittedJournalCannotMintReplacementAnchor",
+      "source": "dev/src/client/node/blind_buyer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T037",
+      "name": "TestBuyerCLIRejectsUnknownCommandWithoutEchoingArguments",
+      "source": "dev/src/client/cmd/p11-node/buyer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T038",
+      "name": "TestBuyerCLIRejectsWildcardRuntimeAndPrivateUnknownFieldsBeforeNodeOpen",
+      "source": "dev/src/client/cmd/p11-node/buyer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BC-T039",
+      "name": "TestBuyerCredentialGenerationRejectsArgumentsThatCouldExposeSecrets",
+      "source": "dev/src/client/cmd/p11-node/buyer_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "status": "SOURCE_ONLY_UNVERIFIED",
+  "annex": "docs/技术开发/附录-买方本机SDK与原读取回执恢复源码.md",
+  "source_contract": "docs/技术开发/contracts/buyer-local-sdk-source-v1.json",
+  "buyer_original_invoke_cipher_input_receive_receipt_and_loopback_source_wired": true,
+  "three_private_protocol_consumers_and_terminal_barrier_source_wired": true,
+  "full_scope_or_sdk_jni_usage_acceptance_complete": false,
+  "real_model_device_payment_verified": false,
+  "compiled_or_executed": false,
+  "new_media_captured": false,
+  "full_development_round_complete": false,
+  "test_definition_count": 39,
+  "remaining": [
+    "可信配对/批准更新UI与LAN通道",
+    "LMA/JNI及ComfyUI媒体全链",
+    "独立E2E可信用量/正式业务接受",
+    "LOCAL_SEGMENTED_1/全局4MiB背压及跨owner容量预留",
+    "签发响应未知后过期历史证明、READING/中断密文/未知文件/丢钥等显式恢复",
+    "其余全部56/222生产接线和测试源码，齐备后集中验证"
+  ],
+  "planned_control_operations": 137,
+  "registered_control_schemas": 179,
+  "platform_tables": 96,
+  "control_http_operations": 97,
+  "native_sdk_data_plane_operations": 3,
+  "local_buyer_sdk_operations": 3
+}

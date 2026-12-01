@@ -123,6 +123,16 @@ func ConsumeStored(ctx context.Context, keys *endpoint.Vault, store *ciphercusto
 	})
 }
 
+// DescribeInboundStored derives the exact public descriptor of already signed
+// inbound bytes. It grants no decryption or receipt-signing authority.
+func DescribeInboundStored(keys *endpoint.Vault, b Binding, m cipherstream.Manifest, now time.Time) (ciphercustody.Descriptor, error) {
+	expiry, err := cipherstream.CanonicalTime(m.Expires)
+	if err != nil {
+		return ciphercustody.Descriptor{}, err
+	}
+	return custodyDescriptor(keys, b, "INBOUND", expiry, m.Hash(), now)
+}
+
 // CopyStoredRange needs only public identity custody. No content/signing key is
 // copied, and it never invokes a model. The business transport must separately
 // validate its current original upload/download grant and remote byte offset.

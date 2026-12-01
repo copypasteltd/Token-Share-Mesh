@@ -16,6 +16,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"p11.local/compute/client/blindbuyer"
 	"p11.local/compute/client/comfyenv"
 	"p11.local/compute/client/crypto-gateway/ciphercustody"
 	"p11.local/compute/client/crypto-gateway/endpoint"
@@ -92,6 +93,7 @@ type state struct {
 	KernelID     string       `json:"kernel_environment_registry_id,omitempty"`
 	CryptoID     string       `json:"endpoint_key_vault_id,omitempty"`
 	CipherID     string       `json:"cipher_custody_id,omitempty"`
+	BuyerID      string       `json:"blind_buyer_journal_id,omitempty"`
 }
 
 // Store holds an OS-level single-writer lock until Close, including during
@@ -110,6 +112,7 @@ type Store struct {
 	media                 *mediaworkspace.Owner
 	cryptoKeys            *endpoint.Vault
 	cipherCustody         *ciphercustody.Store
+	blindBuyer            *blindbuyer.Store
 	nativeMu              sync.Mutex
 	nativeRentals         map[string]*NativeRental
 	comfyRentals          map[string]*ComfyRental
@@ -348,6 +351,9 @@ func (s *Store) validate() error {
 	if v.CipherID != "" && (!executionlease.Hash(v.CipherID) || v.CryptoID == "") {
 		return ErrState
 	}
+	if v.BuyerID != "" && (!executionlease.Hash(v.BuyerID) || v.CryptoID == "" || v.CipherID == "") {
+		return ErrState
+	}
 	if v.KernelID != "" && (!executionlease.Hash(v.KernelID) || v.DeviceID == "" || v.Config.Kind != "GPU_DEVICE") {
 		return ErrState
 	}
@@ -466,10 +472,14 @@ func (s *Store) finishClose() {
 		kernels := s.kernels
 		cryptoKeys := s.cryptoKeys
 		cipherCustody := s.cipherCustody
+		blindBuyer := s.blindBuyer
 		s.nativeMu.Unlock()
 		// Cancel all nested owners before joining any of them. A crypto use
 		// may own a custody callback, and vice versa; sequential cancellation
 		// could otherwise wait on an owner that has not received stop yet.
+		if blindBuyer != nil {
+			blindBuyer.BeginClose()
+		}
 		if cryptoKeys != nil {
 			cryptoKeys.BeginClose()
 		}
@@ -493,6 +503,12 @@ func (s *Store) finishClose() {
 		if s.host != nil {
 			s.host.Close()
 			s.host = nil
+		}
+		if blindBuyer != nil {
+			blindBuyer.Close()
+			s.nativeMu.Lock()
+			s.blindBuyer = nil
+			s.nativeMu.Unlock()
 		}
 		if cipherCustody != nil {
 			cipherCustody.Close()
