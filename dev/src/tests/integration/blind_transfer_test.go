@@ -32,7 +32,7 @@ func newBlindFixture(t *testing.T) *blindFixture {
 	t.Helper()
 	requireDB(t)
 	p, _ := directoryBuyer(t)
-	offer := testsupport.SeedNativeBlindOffer(t, ctx, db, ids.New("region"), "P11_CHAT_TEXT_NATIVE_1")
+	offer := testsupport.SeedNativeBlindDesktopOffer(t, ctx, db, ids.New("region"), "P11_CHAT_TEXT_NATIVE_1")
 	payment := machineFixtureOfferBuyer(t, offer, &p)
 	payment.paidOriginal(t)
 	if worked, e := payment.machine.RecoverFundingOne(ctx); e != nil || !worked {

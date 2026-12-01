@@ -1,7 +1,7 @@
 {
   "version": "P11_CONTROL_HTTP_R026",
   "base_path": "/v1/p11",
-  "scope": "90 explicit original control/content/public-directory/blind-transfer source registrations. No private E2E execution lease/Host completion is implied. SOURCE_ONLY.",
+  "scope": "94 explicit original control/content/public-directory/blind-transfer/E2E-admission source registrations. Conditional E2E admission is not complete resident Host/output/SDK/JNI integration. SOURCE_ONLY.",
   "operations": [
     {
       "operation_id": "createPaymentIntent",
@@ -631,6 +631,34 @@
       "method": "POST",
       "path": "/blind-calls/{call_id}/revoke",
       "handler": "revokeOriginalBlindCall",
+      "anonymous": false
+    },
+    {
+      "operation_id": "issueOriginalBlindExecution",
+      "method": "POST",
+      "path": "/blind-calls/{call_id}/execution",
+      "handler": "issueOriginalBlindExecution",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getOriginalBlindExecution",
+      "method": "GET",
+      "path": "/blind-calls/{call_id}/execution",
+      "handler": "getOriginalBlindExecution",
+      "anonymous": false
+    },
+    {
+      "operation_id": "claimOriginalBlindExecution",
+      "method": "POST",
+      "path": "/runner/blind-leases/claim",
+      "handler": "claimOriginalBlindExecution",
+      "anonymous": false
+    },
+    {
+      "operation_id": "reportOriginalBlindExecution",
+      "method": "POST",
+      "path": "/runner/blind-leases/{lease_id}/reports",
+      "handler": "reportOriginalBlindExecution",
       "anonymous": false
     }
   ]

@@ -1,0 +1,268 @@
+{
+  "profile_id": "P11_BLIND_EXECUTION_ADMISSION_SOURCE_1",
+  "authority": "docs/技术开发/附录-加密执行租约与私有输入准入源码.md",
+  "source_refs": [
+    "dev/planning/编号登记-v1.0.json",
+    "dev/src/api/cmd/p11-api/blind_execution.go",
+    "dev/src/api/cmd/p11-api/main.go",
+    "dev/src/api/internal/http/blind_execution.go",
+    "dev/src/api/internal/http/routes.go",
+    "dev/src/api/internal/http/routes.json",
+    "dev/src/api/internal/http/server.go",
+    "dev/src/api/tests/blind_execution_http_test.go",
+    "dev/src/client/adapters/llamaworker/blind.go",
+    "dev/src/client/adapters/llamaworker/blind_test.go",
+    "dev/src/client/crypto-gateway/blind_input.go",
+    "dev/src/client/crypto-gateway/blind_input_native_test.go",
+    "dev/src/client/crypto-gateway/endpoint/lifetime_test.go",
+    "dev/src/client/crypto-gateway/endpoint/vault.go",
+    "dev/src/client/protocol/blindexecution/README.md",
+    "dev/src/client/protocol/blindexecution/control.go",
+    "dev/src/client/protocol/blindexecution/manifest.go",
+    "dev/src/client/protocol/blindexecution/manifest_test.go",
+    "dev/src/client/protocol/devicecontrol/blind_execution.go",
+    "dev/src/client/protocol/devicecontrol/blind_execution_test.go",
+    "dev/src/client/supervisor/blind_input.go",
+    "dev/src/client/supervisor/blind_input_test.go",
+    "dev/src/client/supervisor/supervisor.go",
+    "dev/src/internal/blindtransfer/README.md",
+    "dev/src/internal/blindtransfer/execution.go",
+    "dev/src/internal/blindtransfer/execution_read.go",
+    "dev/src/internal/blindtransfer/execution_reports.go",
+    "dev/src/internal/blindtransfer/execution_test.go",
+    "dev/src/internal/blindtransfer/types.go",
+    "dev/src/internal/blindtransfer/types_test.go",
+    "dev/src/internal/persistence/migrations/024_blind_execution_admission.sql",
+    "dev/src/internal/persistence/migrations/source-v24.json",
+    "dev/src/internal/testsupport/blind_execution.go",
+    "dev/src/internal/testsupport/market.go",
+    "dev/src/tests/integration/blind_execution_test.go",
+    "dev/src/tests/integration/blind_transfer_test.go",
+    "dev/src/tests/integration/core_test.go",
+    "dev/tools/整理R026加密执行准入源码.py",
+    "dev/开发轮次执行规则.md",
+    "docs/技术开发/contracts/blind-execution-admission-source-v1.json",
+    "docs/技术开发/database/migrations/024_blind_execution_admission.sql",
+    "docs/技术开发/附录-加密执行租约与私有输入准入源码.md",
+    "docs/白皮书/contracts/openapi-control-v3.0.json",
+    "scripts/技术开发数据.py",
+    "scripts/白皮书契约数据.py"
+  ],
+  "source_migration": {
+    "source": "docs/技术开发/database/migrations/024_blind_execution_admission.sql",
+    "source_sha256": "043b0e0dd7b03897236c0134c79c966b1cedce4fb37f70c29938c539f8247f72",
+    "migration": "024_blind_execution_admission.sql",
+    "migration_sha256": "043b0e0dd7b03897236c0134c79c966b1cedce4fb37f70c29938c539f8247f72",
+    "policy": "024 independent E2E admission and original progress, SOURCE_ONLY/unapplied; native T1 guards retained"
+  },
+  "development_policy": "dev/开发轮次执行规则.md",
+  "requirements": "BE001—050",
+  "tests": [
+    {
+      "id": "BE-T001",
+      "name": "TestBlindAdmissionRequiresIndependentOriginalOrderAndKeyApproval",
+      "source": "dev/src/client/protocol/blindexecution/manifest_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T002",
+      "name": "TestBlindAdmissionCannotTurnPlaintextOrAnotherCipherIntoPrivateInput",
+      "source": "dev/src/client/protocol/blindexecution/manifest_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T003",
+      "name": "TestBlindAdmissionCopiesPublicMetadataAndCannotMutateVerifiedLease",
+      "source": "dev/src/client/protocol/blindexecution/manifest_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T004",
+      "name": "TestBlindAdmissionAcceptsLiveNextRevisionWithoutRequiringExpiredTransportAgain",
+      "source": "dev/src/client/protocol/blindexecution/manifest_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T005",
+      "name": "TestBlindReportCanonicalCountersCleanupAndActorShape",
+      "source": "dev/src/client/protocol/blindexecution/manifest_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T006",
+      "name": "TestBlindIssuerRequiresSeparateMatchingVerifierAndSameOriginalService",
+      "source": "dev/src/internal/blindtransfer/execution_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T007",
+      "name": "TestBlindExecutionIssuesOriginalResourceAndNeverReissuesThroughNewKey",
+      "source": "dev/src/tests/integration/blind_execution_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T008",
+      "name": "TestBlindExecutionClaimPermanentlyBindsOriginalDeviceCommand",
+      "source": "dev/src/tests/integration/blind_execution_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T009",
+      "name": "TestBlindExecutionProgressCommitsNextSignatureResourceExpiryAndOriginalReplay",
+      "source": "dev/src/tests/integration/blind_execution_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T010",
+      "name": "TestBlindExecutionFundingRevocationStopsWithoutFreeingOriginalGPUOrBudget",
+      "source": "dev/src/tests/integration/blind_execution_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T011",
+      "name": "TestBlindExecutionCleanupRequiresOriginalGenerationAndRetainsFinancialHold",
+      "source": "dev/src/tests/integration/blind_execution_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T012",
+      "name": "TestBlindExecutionNewBodyCannotReuseProgressOrLocalGeneration",
+      "source": "dev/src/tests/integration/blind_execution_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T013",
+      "name": "TestBlindExecutionCompanionManifestAndLeaseCannotBeRetargetedInSQL",
+      "source": "dev/src/tests/integration/blind_execution_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T014",
+      "name": "TestHTTPBlindExecutionRemainsExplicitlyUnconfiguredByDefault",
+      "source": "dev/src/api/tests/blind_execution_http_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T015",
+      "name": "TestHTTPBlindExecutionNeverUsesAnonymousOrUnprotectedWrite",
+      "source": "dev/src/api/tests/blind_execution_http_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T016",
+      "name": "TestHTTPBlindReportIsSeparateFromPlaintextProgressPath",
+      "source": "dev/src/api/tests/blind_execution_http_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T017",
+      "name": "TestEndpointPublicLifetimeCarriesNoSecretAndPreservesPayloadSlots",
+      "source": "dev/src/client/crypto-gateway/endpoint/lifetime_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T018",
+      "name": "TestEndpointPublicLifetimeRevocationCancelsOriginalWatcher",
+      "source": "dev/src/client/crypto-gateway/endpoint/lifetime_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T019",
+      "name": "TestEndpointPublicWatchCapacityCannotExpandPrivateKeyCopies",
+      "source": "dev/src/client/crypto-gateway/endpoint/lifetime_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T020",
+      "name": "TestBlindPrivateInputExposesOnlyCompleteAuthenticatedOnceBoundBody",
+      "source": "dev/src/client/crypto-gateway/blind_input_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T021",
+      "name": "TestBlindPrivateInputRejectsMissingFinalBeforePublishingCapability",
+      "source": "dev/src/client/crypto-gateway/blind_input_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T022",
+      "name": "TestBlindPrivateInputKeyRevocationCutsUnusedBodyAndOwnedLifetime",
+      "source": "dev/src/client/crypto-gateway/blind_input_native_test.go",
+      "native_build_tag": true,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T023",
+      "name": "TestDeviceOriginalBlindClaimUsesSeparateExactBodyAndKey",
+      "source": "dev/src/client/protocol/devicecontrol/blind_execution_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T024",
+      "name": "TestDeviceBlindReportKeepsLeaseSequenceAndDoesNotBecomeT1",
+      "source": "dev/src/client/protocol/devicecontrol/blind_execution_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T025",
+      "name": "TestSupervisorBlindInputRejectsZeroPublicApprovalBeforeInboxOrBackend",
+      "source": "dev/src/client/supervisor/blind_input_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "BE-T026",
+      "name": "TestNativeBlindInputRejectsMissingPrivateCapabilityBeforeProcessUse",
+      "source": "dev/src/client/adapters/llamaworker/blind_test.go",
+      "native_build_tag": false,
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "status": "SOURCE_ONLY_UNVERIFIED",
+  "annex": "docs/技术开发/附录-加密执行租约与私有输入准入源码.md",
+  "source_contract": "docs/技术开发/contracts/blind-execution-admission-source-v1.json",
+  "conditional_issuer_claim_renew_stop_cleanup_source_wired": true,
+  "private_input_supervisor_native_bridge_source_wired": true,
+  "resident_host_journal_cli_private_output_sdk_jni_complete": false,
+  "private_physical_execution_or_usage_verified": false,
+  "migration_executed": false,
+  "compiled_or_executed": false,
+  "new_media_captured": false,
+  "full_development_round_complete": false,
+  "test_definition_count": 26,
+  "planned_control_operations": 134,
+  "registered_control_schemas": 176,
+  "platform_tables": 92,
+  "control_http_operations": 94,
+  "native_sdk_data_plane_operations": 3,
+  "remaining": [
+    "常驻E2E Host命令日志/恢复/配置CLI与物理组合",
+    "私有输出/delivery/签收和本机SDK受控入口",
+    "JNI/媒体/LOCAL_SEGMENTED_1/全局4MiB流控/独立计量",
+    "显式密钥/未知文件恢复与全56/222其余生产接线",
+    "全量生产及测试源码齐备后集中验证，DEV55延后/DEV32无证关闭"
+  ]
+}

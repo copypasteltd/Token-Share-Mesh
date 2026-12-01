@@ -7,7 +7,7 @@
   "source": "docs/技术开发/database/schema-draft.sql",
   "source_sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1",
   "ddl_statements": 106,
-  "catalog_statements": 343,
+  "catalog_statements": 364,
   "base_table_count": 60,
   "tables": [
     {
@@ -7106,6 +7106,13 @@
           "type": "timestamptz",
           "constraints": [],
           "source": "docs/技术开发/database/migrations/010_native_lease_claim.sql"
+        },
+        {
+          "name": "blind_admission_id",
+          "sql": "blind_admission_id p11.entity_id",
+          "type": "p11.entity_id",
+          "constraints": [],
+          "source": "docs/技术开发/database/migrations/024_blind_execution_admission.sql"
         }
       ],
       "constraints": [
@@ -7168,11 +7175,34 @@
           "columns": [],
           "deferrable": false,
           "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": "blind_execution_admission_fk",
+          "sql": "CONSTRAINT blind_execution_admission_fk FOREIGN KEY (blind_admission_id) REFERENCES p11.blind_execution_leases (id) DEFERRABLE INITIALLY DEFERRED",
+          "columns": [
+            "blind_admission_id"
+          ],
+          "deferrable": true,
+          "initially_deferred": true,
+          "target_table": "blind_execution_leases",
+          "target_columns": [
+            "id"
+          ]
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": "blind_execution_shape",
+          "sql": "CONSTRAINT blind_execution_shape CHECK (blind_admission_id IS NULL OR (blind_admission_id = id AND admission_profile = 'UNBOUND_LEASE' AND issuer_key_id IS NULL AND execution_manifest IS NULL))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
         }
       ],
       "alter_sources": [
         "docs/技术开发/database/migrations/009_native_input_execution_admission.sql",
-        "docs/技术开发/database/migrations/010_native_lease_claim.sql"
+        "docs/技术开发/database/migrations/010_native_lease_claim.sql",
+        "docs/技术开发/database/migrations/024_blind_execution_admission.sql"
       ]
     },
     {
@@ -26016,6 +26046,776 @@
           "initially_deferred": false
         }
       ]
+    },
+    {
+      "name": "blind_execution_leases",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/024_blind_execution_admission.sql",
+      "columns": [
+        {
+          "name": "id",
+          "sql": "id p11.entity_id PRIMARY KEY REFERENCES p11.execution_leases (id) DEFERRABLE INITIALLY DEFERRED",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.execution_leases (id)",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "execution_leases",
+              "target_columns": [
+                "id"
+              ]
+            },
+            {
+              "kind": "CONSTR_ATTR_DEFERRABLE",
+              "name": null,
+              "sql": "DEFERRABLE",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_ATTR_DEFERRED",
+              "name": null,
+              "sql": "INITIALLY DEFERRED",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "profile",
+          "sql": "profile text NOT NULL CHECK (profile = 'P11_E2E_TEXT_ADMISSION_1')",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "profile"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (profile = 'P11_E2E_TEXT_ADMISSION_1')",
+              "columns": [
+                "profile"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "call_id",
+          "sql": "call_id p11.entity_id NOT NULL UNIQUE REFERENCES p11.blind_calls (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "call_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_UNIQUE",
+              "name": null,
+              "sql": "UNIQUE",
+              "columns": [
+                "call_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.blind_calls (id)",
+              "columns": [
+                "call_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "blind_calls",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "issuer_key_id",
+          "sql": "issuer_key_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "issuer_key_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "manifest_raw",
+          "sql": "manifest_raw bytea NOT NULL CHECK (octet_length(manifest_raw) BETWEEN 1024 AND 32768)",
+          "type": "bytea",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "manifest_raw"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (octet_length(manifest_raw) BETWEEN 1024 AND 32768)",
+              "columns": [
+                "manifest_raw"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "manifest_hash",
+          "sql": "manifest_hash p11.sha256_hex NOT NULL CHECK (manifest_hash = encode(sha256(convert_to('P11/E2E/EXECUTION/MANIFEST', 'UTF8') || decode('00', 'hex') || manifest_raw), 'hex'))",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "manifest_hash"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (manifest_hash = encode(sha256(convert_to('P11/E2E/EXECUTION/MANIFEST', 'UTF8') || decode('00', 'hex') || manifest_raw), 'hex'))",
+              "columns": [
+                "manifest_hash"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "input_object_id",
+          "sql": "input_object_id p11.entity_id NOT NULL REFERENCES p11.blind_objects (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "input_object_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.blind_objects (id)",
+              "columns": [
+                "input_object_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "blind_objects",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "input_manifest_hash",
+          "sql": "input_manifest_hash p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "input_manifest_hash"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "original_payload",
+          "sql": "original_payload jsonb NOT NULL CHECK (jsonb_typeof(original_payload) = 'object')",
+          "type": "jsonb",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "original_payload"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (jsonb_typeof(original_payload) = 'object')",
+              "columns": [
+                "original_payload"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "local_generation",
+          "sql": "local_generation numeric(20, 0) CHECK (local_generation BETWEEN 1 AND 18446744073709551615)",
+          "type": "numeric(20, 0)",
+          "constraints": [
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (local_generation BETWEEN 1 AND 18446744073709551615)",
+              "columns": [
+                "local_generation"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "claim_device_id",
+          "sql": "claim_device_id p11.entity_id REFERENCES p11.devices (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.devices (id)",
+              "columns": [
+                "claim_device_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "devices",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "claim_key_hash",
+          "sql": "claim_key_hash p11.sha256_hex",
+          "type": "p11.sha256_hex",
+          "constraints": []
+        },
+        {
+          "name": "claim_body_hash",
+          "sql": "claim_body_hash p11.sha256_hex",
+          "type": "p11.sha256_hex",
+          "constraints": []
+        },
+        {
+          "name": "claim_device_version",
+          "sql": "claim_device_version bigint",
+          "type": "bigint",
+          "constraints": []
+        },
+        {
+          "name": "claimed_at",
+          "sql": "claimed_at timestamptz",
+          "type": "timestamptz",
+          "constraints": []
+        },
+        {
+          "name": "created_at",
+          "sql": "created_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "created_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (claim_device_id, claim_key_hash)",
+          "columns": [
+            "claim_device_id",
+            "claim_key_hash"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK ((claim_device_id IS NULL AND claim_key_hash IS NULL AND claim_body_hash IS NULL AND claim_device_version IS NULL AND claimed_at IS NULL) OR (claim_device_id IS NOT NULL AND claim_key_hash IS NOT NULL AND claim_body_hash IS NOT NULL AND claim_device_version > 0 AND claimed_at IS NOT NULL))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
+    },
+    {
+      "name": "blind_execution_reports",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/024_blind_execution_admission.sql",
+      "columns": [
+        {
+          "name": "id",
+          "sql": "id p11.entity_id PRIMARY KEY",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "lease_id",
+          "sql": "lease_id p11.entity_id NOT NULL REFERENCES p11.blind_execution_leases (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "lease_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.blind_execution_leases (id)",
+              "columns": [
+                "lease_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "blind_execution_leases",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "sequence",
+          "sql": "sequence bigint NOT NULL CHECK (sequence > 0)",
+          "type": "bigint",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "sequence"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (sequence > 0)",
+              "columns": [
+                "sequence"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "request_hash",
+          "sql": "request_hash p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "request_hash"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "request_raw",
+          "sql": "request_raw bytea NOT NULL CHECK (octet_length(request_raw) BETWEEN 64 AND 4096 AND request_hash = encode(sha256(request_raw), 'hex'))",
+          "type": "bytea",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "request_raw"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (octet_length(request_raw) BETWEEN 64 AND 4096 AND request_hash = encode(sha256(request_raw), 'hex'))",
+              "columns": [
+                "request_raw"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "safe_response",
+          "sql": "safe_response bytea NOT NULL CHECK (octet_length(safe_response) BETWEEN 64 AND 16384)",
+          "type": "bytea",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "safe_response"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (octet_length(safe_response) BETWEEN 64 AND 16384)",
+              "columns": [
+                "safe_response"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "recorded_at",
+          "sql": "recorded_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "recorded_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (lease_id, sequence)",
+          "columns": [
+            "lease_id",
+            "sequence"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
+    },
+    {
+      "name": "blind_lease_revisions",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/024_blind_execution_admission.sql",
+      "columns": [
+        {
+          "name": "lease_id",
+          "sql": "lease_id p11.entity_id NOT NULL REFERENCES p11.blind_execution_leases (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "lease_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.blind_execution_leases (id)",
+              "columns": [
+                "lease_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "blind_execution_leases",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "revision",
+          "sql": "revision integer NOT NULL CHECK (revision BETWEEN 2 AND 2147483647)",
+          "type": "integer",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "revision"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (revision BETWEEN 2 AND 2147483647)",
+              "columns": [
+                "revision"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "report_id",
+          "sql": "report_id p11.entity_id NOT NULL UNIQUE REFERENCES p11.blind_execution_reports (id) DEFERRABLE INITIALLY DEFERRED",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "report_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_UNIQUE",
+              "name": null,
+              "sql": "UNIQUE",
+              "columns": [
+                "report_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.blind_execution_reports (id)",
+              "columns": [
+                "report_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "blind_execution_reports",
+              "target_columns": [
+                "id"
+              ]
+            },
+            {
+              "kind": "CONSTR_ATTR_DEFERRABLE",
+              "name": null,
+              "sql": "DEFERRABLE",
+              "columns": [
+                "report_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_ATTR_DEFERRED",
+              "name": null,
+              "sql": "INITIALLY DEFERRED",
+              "columns": [
+                "report_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "previous_payload",
+          "sql": "previous_payload jsonb NOT NULL",
+          "type": "jsonb",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "previous_payload"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "signed_payload",
+          "sql": "signed_payload jsonb NOT NULL",
+          "type": "jsonb",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "signed_payload"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "issued_at",
+          "sql": "issued_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "issued_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "expires_at",
+          "sql": "expires_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "expires_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_PRIMARY",
+          "name": null,
+          "sql": "PRIMARY KEY (lease_id, revision)",
+          "columns": [
+            "lease_id",
+            "revision"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (expires_at > issued_at AND expires_at - issued_at <= CAST('45 seconds' AS interval))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
     }
   ],
   "foreign_keys": [
@@ -29564,6 +30364,126 @@
       "target_columns": [
         "id"
       ]
+    },
+    {
+      "table": "blind_execution_leases",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.execution_leases (id)",
+      "columns": [
+        "id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "execution_leases",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_execution_leases",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.blind_calls (id)",
+      "columns": [
+        "call_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "blind_calls",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_execution_leases",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.blind_objects (id)",
+      "columns": [
+        "input_object_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "blind_objects",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_execution_leases",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.devices (id)",
+      "columns": [
+        "claim_device_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "devices",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "execution_leases",
+      "kind": "CONSTR_FOREIGN",
+      "name": "blind_execution_admission_fk",
+      "sql": "CONSTRAINT blind_execution_admission_fk FOREIGN KEY (blind_admission_id) REFERENCES p11.blind_execution_leases (id) DEFERRABLE INITIALLY DEFERRED",
+      "columns": [
+        "blind_admission_id"
+      ],
+      "deferrable": true,
+      "initially_deferred": true,
+      "target_table": "blind_execution_leases",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_execution_reports",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.blind_execution_leases (id)",
+      "columns": [
+        "lease_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "blind_execution_leases",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_lease_revisions",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.blind_execution_leases (id)",
+      "columns": [
+        "lease_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "blind_execution_leases",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "blind_lease_revisions",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.blind_execution_reports (id)",
+      "columns": [
+        "report_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "blind_execution_reports",
+      "target_columns": [
+        "id"
+      ]
     }
   ],
   "indexes": [
@@ -30154,6 +31074,35 @@
         "CreateFunctionStmt",
         "CreateTrigStmt",
         "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt"
+      ],
+      "runtime_validation_in_this_build": "NOT_EXECUTED"
+    },
+    {
+      "source": "docs/技术开发/database/migrations/024_blind_execution_admission.sql",
+      "source_sha256": "043b0e0dd7b03897236c0134c79c966b1cedce4fb37f70c29938c539f8247f72",
+      "statement_count": 21,
+      "statement_types": [
+        "VariableSetStmt",
+        "AlterTableStmt",
+        "CreateStmt",
+        "AlterTableStmt",
+        "AlterTableStmt",
+        "CreateStmt",
+        "CreateStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
         "CreateTrigStmt",
         "CreateFunctionStmt",
         "CreateTrigStmt",

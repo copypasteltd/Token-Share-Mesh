@@ -12062,6 +12062,326 @@
         },
         "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie requests"
       }
+    },
+    "/blind-calls/{call_id}/execution": {
+      "post": {
+        "operationId": "issueOriginalBlindExecution",
+        "tags": [
+          "BlindTextExecution"
+        ],
+        "summary": "issueOriginalBlindExecution",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BE源码未编译运行/024未迁移。独立子档位与既有JOB/attempt/resource_locks共门闩；原密文、公钥与本机批准仍必需。初始/续期最多45秒，不因到期自动释放物理资源或预算；原设备完整清理后才可复用。提供端常驻Host/私有输出/SDK/JNI等仍未完成。",
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "原E2E执行的当前条件性权限或停止/清理状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlindTextExecutionDelivery"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlindTextExecutionIssue"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF for Cookie writes"
+      },
+      "get": {
+        "operationId": "getOriginalBlindExecution",
+        "tags": [
+          "BlindTextExecution"
+        ],
+        "summary": "getOriginalBlindExecution",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "call_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BE源码未编译运行/024未迁移。独立子档位与既有JOB/attempt/resource_locks共门闩；原密文、公钥与本机批准仍必需。初始/续期最多45秒，不因到期自动释放物理资源或预算；原设备完整清理后才可复用。提供端常驻Host/私有输出/SDK/JNI等仍未完成。",
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          },
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "原E2E执行的当前条件性权限或停止/清理状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlindTextExecutionDelivery"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/runner/blind-leases/claim": {
+      "post": {
+        "operationId": "claimOriginalBlindExecution",
+        "tags": [
+          "BlindTextExecution"
+        ],
+        "summary": "claimOriginalBlindExecution",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BE源码未编译运行/024未迁移。独立子档位与既有JOB/attempt/resource_locks共门闩；原密文、公钥与本机批准仍必需。初始/续期最多45秒，不因到期自动释放物理资源或预算；原设备完整清理后才可复用。提供端常驻Host/私有输出/SDK/JNI等仍未完成。",
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "原E2E执行的当前条件性权限或停止/清理状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlindTextExecutionDelivery"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeaseClaimWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF for Cookie writes"
+      }
+    },
+    "/runner/blind-leases/{lease_id}/reports": {
+      "post": {
+        "operationId": "reportOriginalBlindExecution",
+        "tags": [
+          "BlindTextExecution"
+        ],
+        "summary": "reportOriginalBlindExecution",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lease_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "BE源码未编译运行/024未迁移。独立子档位与既有JOB/attempt/resource_locks共门闩；原密文、公钥与本机批准仍必需。初始/续期最多45秒，不因到期自动释放物理资源或预算；原设备完整清理后才可复用。提供端常驻Host/私有输出/SDK/JNI等仍未完成。",
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "cipher:transfer"
+        ],
+        "x-response-max-bytes": 65536,
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "原E2E执行的当前条件性权限或停止/清理状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlindTextExecutionAck"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlindTextExecutionReport"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin/session-bound CSRF for Cookie writes"
+      }
     }
   },
   "components": {
@@ -21758,6 +22078,341 @@
           "state",
           "execution_cleanup_and_budget_resolution"
         ]
+      },
+      "BlindTextExecutionManifest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "execution_manifest_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "call_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "order_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "buyer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "seller_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "device_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "resource_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "capability_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "attempt_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "kernel_environment_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "local_policy_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "public_model": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "contract_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "kernel_environment_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "model_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "recipe_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "profile_id": {
+            "const": "P11_E2E_TEXT_MANIFEST_1"
+          },
+          "fencing_token": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$",
+            "maxLength": 20
+          },
+          "resource_lock_generation": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$",
+            "maxLength": 20
+          },
+          "engine_kind": {
+            "const": "LLAMA_CPP_NATIVE"
+          },
+          "engine_release": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128
+          },
+          "protocol_profile_id": {
+            "type": "string",
+            "enum": [
+              "P11_CHAT_TEXT_NATIVE_1",
+              "P11_RESPONSES_TEXT_NATIVE_1",
+              "P11_MESSAGES_TEXT_NATIVE_1"
+            ]
+          },
+          "input_token_limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1048576
+          },
+          "output_token_limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32768
+          },
+          "original_input": {
+            "$ref": "#/components/schemas/OriginalBlindObject"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "original_hard_deadline": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "execution_manifest_ref",
+          "call_id",
+          "order_id",
+          "buyer_id",
+          "seller_id",
+          "device_id",
+          "resource_id",
+          "capability_id",
+          "attempt_id",
+          "kernel_environment_ref",
+          "local_policy_id",
+          "public_model",
+          "contract_hash",
+          "kernel_environment_digest",
+          "model_digest",
+          "recipe_digest",
+          "profile_id",
+          "fencing_token",
+          "resource_lock_generation",
+          "engine_kind",
+          "engine_release",
+          "protocol_profile_id",
+          "input_token_limit",
+          "output_token_limit",
+          "original_input",
+          "created_at",
+          "original_hard_deadline"
+        ],
+        "description": "原公开输入和物理generation的独立E2E执行清单；真实prompt/实际max_tokens/stream留密文；需独立本机批准、私有END/原请求检查和实际资源门闩。"
+      },
+      "BlindTextExecutionDelivery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_E2E_TEXT_ADMISSION_1"
+          },
+          "call_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ISSUED",
+              "ACKED",
+              "REVOKED",
+              "EXPIRED",
+              "CLOSED"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "STOP_REQUIRED",
+              "EXECUTION_REQUIRES_PRIVATE_INPUT_AND_LOCAL_POLICY"
+            ]
+          },
+          "lease": {
+            "$ref": "#/components/schemas/Lease"
+          },
+          "original_manifest": {
+            "$ref": "#/components/schemas/BlindTextExecutionManifest"
+          },
+          "issuer_key_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "profile_id",
+          "call_id",
+          "state",
+          "action",
+          "replayed"
+        ]
+      },
+      "BlindTextExecutionCleanup": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "manifest_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "work_stopped": {
+            "const": true
+          },
+          "tokens_revoked": {
+            "const": true
+          },
+          "workspace_cleared": {
+            "const": true
+          }
+        },
+        "required": [
+          "request_id",
+          "manifest_hash",
+          "work_stopped",
+          "tokens_revoked",
+          "workspace_cleared"
+        ]
+      },
+      "BlindTextExecutionReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lease_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "lease_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "sequence": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$",
+            "maxLength": 20
+          },
+          "local_generation": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$",
+            "maxLength": 20
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "ACKED",
+              "RUNNING",
+              "CLEANED"
+            ]
+          },
+          "cleanup": {
+            "$ref": "#/components/schemas/BlindTextExecutionCleanup"
+          }
+        },
+        "required": [
+          "lease_id",
+          "lease_revision",
+          "sequence",
+          "local_generation",
+          "phase"
+        ]
+      },
+      "BlindTextExecutionAck": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_E2E_TEXT_ADMISSION_1"
+          },
+          "lease_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "sequence": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,19}$",
+            "maxLength": 20
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "CONTINUE",
+              "STOP",
+              "CLEANED"
+            ]
+          },
+          "lease": {
+            "$ref": "#/components/schemas/Lease"
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "profile_id",
+          "lease_id",
+          "sequence",
+          "action",
+          "replayed"
+        ]
+      },
+      "BlindTextExecutionIssue": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
       }
     },
     "responses": {

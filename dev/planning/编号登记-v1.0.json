@@ -131,7 +131,11 @@
     "putOriginalBlindChunk": "INT-127",
     "getOriginalBlindChunk": "INT-128",
     "sealOriginalBlindObject": "INT-129",
-    "revokeOriginalBlindCall": "INT-130"
+    "revokeOriginalBlindCall": "INT-130",
+    "issueOriginalBlindExecution": "INT-131",
+    "getOriginalBlindExecution": "INT-132",
+    "claimOriginalBlindExecution": "INT-133",
+    "reportOriginalBlindExecution": "INT-134"
   },
   "tables": {
     "acceptances": "DATA-001",
@@ -222,6 +226,9 @@
     "endpoint_public_key_claims": "DATA-086",
     "blind_calls": "DATA-087",
     "blind_objects": "DATA-088",
-    "blind_chunks": "DATA-089"
+    "blind_chunks": "DATA-089",
+    "blind_execution_leases": "DATA-090",
+    "blind_execution_reports": "DATA-091",
+    "blind_lease_revisions": "DATA-092"
   }
 }

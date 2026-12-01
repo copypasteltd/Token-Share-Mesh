@@ -76,7 +76,12 @@ func SeedNativeRentalOffer(t *testing.T, ctx context.Context, db *persistence.DB
 	return seedOfferProfile(t, ctx, db, "GPU_RENTAL", region, newBuyer(t, ctx, db), protocol, true)
 }
 
-func seedOfferProfile(t *testing.T, ctx context.Context, db *persistence.DB, mode, region string, p identity.Principal, protocol string, native bool) Offer {
+// SeedNativeBlindDesktopOffer is a synthetic bounded desktop text fixture. It
+// does not qualify real hardware, native ABI, keys, channel payment or privacy.
+func SeedNativeBlindDesktopOffer(t *testing.T, ctx context.Context, db *persistence.DB, region, protocol string) Offer {
+	return seedOfferProfile(t, ctx, db, "E2E", region, newBuyer(t, ctx, db), protocol, true, true)
+}
+func seedOfferProfile(t *testing.T, ctx context.Context, db *persistence.DB, mode, region string, p identity.Principal, protocol string, native bool, desktop ...bool) Offer {
 	t.Helper()
 	f := Offer{Seller: p, ID: ids.New("lst"), Device: ids.New("dev"), Resource: ids.New("res"), Capability: ids.New("cap"), Gate: ids.New("gate"), Release: ids.New("rel")}
 	execDB(t, ctx, db, `INSERT INTO p11.role_grants(id,user_id,role_code,scope_ref,granted_by) VALUES($1,$2,'SELLER','self',$2)`, ids.New("grant"), f.Seller.UserID)
@@ -106,6 +111,14 @@ func seedOfferProfile(t *testing.T, ctx context.Context, db *persistence.DB, mod
 			f.Terms.Policy.Privacy = "PLATFORM_BLIND"
 			kinds = append(kinds, "CRYPTO")
 		}
+	}
+	if len(desktop) == 1 && desktop[0] {
+		platform, kind, engine = "WINDOWS", "GPU_DEVICE", "LLAMA_CPP_NATIVE"
+		f.Terms.Devices[0].ModelName = "RTX 4090 24GB"
+		f.Terms.Spec.InputTokenLimit = 128
+		f.Terms.Spec.OutputTokenLimit = 32
+		f.Terms.Price.InputRate = &pricing.Rate{NumeratorFen: 80, DenominatorUnits: 1000000}
+		f.Terms.Price.OutputRate = &pricing.Rate{NumeratorFen: 160, DenominatorUnits: 1000000}
 	}
 	if native {
 		pub, key, err := ed25519.GenerateKey(rand.Reader)

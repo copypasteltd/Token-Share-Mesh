@@ -44,6 +44,14 @@ func (s *Server) loadRoutes() bool {
 }
 func (s *Server) handlerNamed(name string) handler {
 	switch name {
+	case "issueOriginalBlindExecution":
+		return s.issueOriginalBlindExecution
+	case "getOriginalBlindExecution":
+		return s.getOriginalBlindExecution
+	case "claimOriginalBlindExecution":
+		return s.claimOriginalBlindExecution
+	case "reportOriginalBlindExecution":
+		return s.reportOriginalBlindExecution
 	case "prepareOriginalBlindCall":
 		return s.prepareOriginalBlindCall
 	case "getOriginalBlindCall":

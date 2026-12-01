@@ -936,7 +936,7 @@ def extend_endpoint_directory_contracts(api: dict) -> dict:
 
 
 def make_openapi() -> dict:
-    return extend_blind_transfer_contracts(_make_openapi_before_blind_transfer())
+    return extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer()))
 
 
 def extend_blind_transfer_contracts(api: dict) -> dict:
@@ -1010,6 +1010,55 @@ def extend_blind_transfer_contracts(api: dict) -> dict:
             item['requestBody'] = {'required': True, 'content': {'application/json': {'schema': ref(request)}}}
             item['x-browser-csrf'] = 'Exact Origin and session-bound X-CSRF-Token for Cookie requests'
         paths.setdefault(path, {})[method] = item
+    return api
+
+
+def extend_blind_execution_contracts(api: dict) -> dict:
+    """BE source contracts; no native, database or test execution."""
+    s, paths = api['components']['schemas'], api['paths']
+    counter = {'type': 'string', 'pattern': '^[1-9][0-9]{0,19}$', 'maxLength': 20}
+    fields = {key: ID for key in ['execution_manifest_ref','call_id','order_id','buyer_id','seller_id','device_id',
+        'resource_id','capability_id','attempt_id','kernel_environment_ref','local_policy_id','public_model']}
+    fields.update({key: HASH for key in ['contract_hash','kernel_environment_digest','model_digest','recipe_digest']})
+    fields.update({'profile_id': {'const': 'P11_E2E_TEXT_MANIFEST_1'}, 'fencing_token': counter,
+        'resource_lock_generation': counter, 'engine_kind': {'const': 'LLAMA_CPP_NATIVE'},
+        'engine_release': {'type':'string','minLength':3,'maxLength':128},
+        'protocol_profile_id': enum('P11_CHAT_TEXT_NATIVE_1','P11_RESPONSES_TEXT_NATIVE_1','P11_MESSAGES_TEXT_NATIVE_1'),
+        'input_token_limit': {'type':'integer','minimum':1,'maximum':1048576},
+        'output_token_limit': {'type':'integer','minimum':1,'maximum':32768},
+        'original_input': ref('OriginalBlindObject'), 'created_at': TIME, 'original_hard_deadline': TIME})
+    s['BlindTextExecutionManifest'] = obj(fields,
+        description='原公开输入和物理generation的独立E2E执行清单；真实prompt/实际max_tokens/stream留密文；需独立本机批准、私有END/原请求检查和实际资源门闩。')
+    fields = {'profile_id': {'const':'P11_E2E_TEXT_ADMISSION_1'},'call_id':ID,
+        'state':enum('ISSUED','ACKED','REVOKED','EXPIRED','CLOSED'),
+        'action':enum('STOP_REQUIRED','EXECUTION_REQUIRES_PRIVATE_INPUT_AND_LOCAL_POLICY'),
+        'lease':ref('Lease'),'original_manifest':ref('BlindTextExecutionManifest'),'issuer_key_id':ID,'replayed':{'type':'boolean'}}
+    s['BlindTextExecutionDelivery'] = obj(fields,[k for k in fields if k not in ('lease','original_manifest','issuer_key_id')])
+    s['BlindTextExecutionCleanup'] = obj({'request_id':ID,'manifest_hash':HASH,
+        'work_stopped':{'const':True},'tokens_revoked':{'const':True},'workspace_cleared':{'const':True}})
+    s['BlindTextExecutionReport'] = obj({'lease_id':ID,'lease_revision':{**VERSION,'maximum':2147483647},
+        'sequence':counter,'local_generation':counter,'phase':enum('ACKED','RUNNING','CLEANED'),
+        'cleanup':ref('BlindTextExecutionCleanup')},['lease_id','lease_revision','sequence','local_generation','phase'])
+    s['BlindTextExecutionAck'] = obj({'profile_id':{'const':'P11_E2E_TEXT_ADMISSION_1'},'lease_id':ID,
+        'sequence':counter,'action':enum('CONTINUE','STOP','CLEANED'),'lease':ref('Lease'),'replayed':{'type':'boolean'}},
+        ['profile_id','lease_id','sequence','action','replayed'])
+    s['BlindTextExecutionIssue'] = obj({})
+    rows = [
+        ('/blind-calls/{call_id}/execution','post','issueOriginalBlindExecution','BlindTextExecutionIssue','BlindTextExecutionDelivery','201'),
+        ('/blind-calls/{call_id}/execution','get','getOriginalBlindExecution',None,'BlindTextExecutionDelivery','200'),
+        ('/runner/blind-leases/claim','post','claimOriginalBlindExecution','LeaseClaimWrite','BlindTextExecutionDelivery','200'),
+        ('/runner/blind-leases/{lease_id}/reports','post','reportOriginalBlindExecution','BlindTextExecutionReport','BlindTextExecutionAck','200')]
+    for path,method,operation,request,response,success in rows:
+        params=[{'in':'path','name':key,'required':True,'schema':ID} for key in __import__('re').findall(r'\{([^}]+)\}',path)]
+        if method=='post':params.append({'in':'header','name':'Idempotency-Key','required':True,'schema':{'type':'string','minLength':8,'maxLength':128}})
+        item={'operationId':operation,'tags':['BlindTextExecution'],'summary':operation,'parameters':params,
+            'description':'BE源码未编译运行/024未迁移。独立子档位与既有JOB/attempt/resource_locks共门闩；原密文、公钥与本机批准仍必需。初始/续期最多45秒，不因到期自动释放物理资源或预算；原设备完整清理后才可复用。提供端常驻Host/私有输出/SDK/JNI等仍未完成。',
+            'x-source-status':'SOURCE_ONLY_UNCOMPILED_UNEXECUTED','x-required-scopes':['cipher:transfer'],
+            'x-response-max-bytes':65536,'security':([{'DeviceProof':[]}] if '/runner/' in path else [{'BrowserCookie':[]},{'BearerAuth':[]}]+([{'DeviceProof':[]}] if method=='get' else [])),
+            'responses':{success:{'description':'原E2E执行的当前条件性权限或停止/清理状态','content':{'application/json':{'schema':ref(response)}}},
+                **{str(code):{'$ref':'#/components/responses/'+str(code)} for code in [400,401,403,404,409,429,503]}}}
+        if request:item['requestBody']={'required':True,'content':{'application/json':{'schema':ref(request)}}};item['x-browser-csrf']='Exact Origin/session-bound CSRF for Cookie writes'
+        paths.setdefault(path,{})[method]=item
     return api
 
 

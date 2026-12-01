@@ -91,7 +91,7 @@ func expected(o blindwire.Object) (cipherwire.Expected, error) {
 	if o.Context.Direction == "SELLER_TO_BUYER" {
 		sender, receiver = receiver, sender
 	}
-	signer, e := sender.Identity.Bytes("ED25519")
+	signer, e := sender.Identity.Bytes("Ed25519")
 	public, pe := receiver.Content.Bytes("X25519_SEALED_BOX")
 	limits, le := o.Limits.Parse(o.Context.Purpose)
 	if e != nil || pe != nil || le != nil {

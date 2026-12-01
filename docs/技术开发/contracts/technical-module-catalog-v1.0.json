@@ -179,7 +179,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "application_services": [
         "Admission",

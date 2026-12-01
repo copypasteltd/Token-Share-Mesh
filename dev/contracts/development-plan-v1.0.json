@@ -478,7 +478,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "application_services": [
         "Admission",
@@ -4073,7 +4076,9 @@
         "CON-046"
       ],
       "operation_ids": [
-        "createJob"
+        "createJob",
+        "issueOriginalBlindExecution",
+        "getOriginalBlindExecution"
       ],
       "conditional_branch": false,
       "milestone_id": "MS-03"
@@ -4187,7 +4192,8 @@
         "claimLease",
         "getExecutionManifest",
         "getExecutionInput",
-        "recordAttemptProgress"
+        "recordAttemptProgress",
+        "claimOriginalBlindExecution"
       ],
       "conditional_branch": false,
       "milestone_id": "MS-03"
@@ -4417,7 +4423,8 @@
       ],
       "operation_ids": [
         "cancelJob",
-        "recordAttemptCleanup"
+        "recordAttemptCleanup",
+        "reportOriginalBlindExecution"
       ],
       "conditional_branch": false,
       "milestone_id": "MS-03"
@@ -17672,6 +17679,295 @@
         "evidence_authority": "dev/progress/implementation-status.json"
       },
       "id": "INT-130"
+    },
+    {
+      "operation_id": "issueOriginalBlindExecution",
+      "method": "POST",
+      "path": "/blind-calls/{call_id}/execution",
+      "summary": "issueOriginalBlindExecution",
+      "module_id": "MOD-06",
+      "task_id": "DEV-17",
+      "planned_handler": "dev/src/api/internal/http/mod_06/issueOriginalBlindExecution.go",
+      "required_scopes": [
+        "cipher:transfer"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/BlindTextExecutionIssue"
+      },
+      "response_codes": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F10",
+        "P11-F11",
+        "P11-F33",
+        "P11-F34",
+        "P11-F36",
+        "P11-F54"
+      ],
+      "acceptance_ids": [
+        "P11-T10",
+        "P11-T11",
+        "P11-T33",
+        "P11-T34",
+        "P11-T36",
+        "P11-T54"
+      ],
+      "source_documents": [
+        "docs/技术开发/06-调度资源锁与执行租约.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "a60fa2f5300b61305bc999b7bed5e3d7bac595839de48fdcefd84e44b665ebf2",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "issueOriginalBlindExecution",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-131"
+    },
+    {
+      "operation_id": "getOriginalBlindExecution",
+      "method": "GET",
+      "path": "/blind-calls/{call_id}/execution",
+      "summary": "getOriginalBlindExecution",
+      "module_id": "MOD-06",
+      "task_id": "DEV-17",
+      "planned_handler": "dev/src/api/internal/http/mod_06/getOriginalBlindExecution.go",
+      "required_scopes": [
+        "cipher:transfer"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        },
+        {
+          "DeviceProof": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F10",
+        "P11-F11",
+        "P11-F33",
+        "P11-F34",
+        "P11-F36",
+        "P11-F54"
+      ],
+      "acceptance_ids": [
+        "P11-T10",
+        "P11-T11",
+        "P11-T33",
+        "P11-T34",
+        "P11-T36",
+        "P11-T54"
+      ],
+      "source_documents": [
+        "docs/技术开发/06-调度资源锁与执行租约.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "8e3f97c3921ebac61d074d753d7f84e751318ba9ea6fddf9216408c234d22136",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getOriginalBlindExecution",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-132"
+    },
+    {
+      "operation_id": "claimOriginalBlindExecution",
+      "method": "POST",
+      "path": "/runner/blind-leases/claim",
+      "summary": "claimOriginalBlindExecution",
+      "module_id": "MOD-06",
+      "task_id": "DEV-18",
+      "planned_handler": "dev/src/api/internal/http/mod_06/claimOriginalBlindExecution.go",
+      "required_scopes": [
+        "cipher:transfer"
+      ],
+      "security": [
+        {
+          "DeviceProof": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/LeaseClaimWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F05",
+        "P11-F10",
+        "P11-F11",
+        "P11-F41",
+        "P11-F64"
+      ],
+      "acceptance_ids": [
+        "P11-T05",
+        "P11-T10",
+        "P11-T11",
+        "P11-T41",
+        "P11-T64"
+      ],
+      "source_documents": [
+        "docs/技术开发/06-调度资源锁与执行租约.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md",
+        "docs/技术开发/附录-低开销隐私执行完整方案.md",
+        "docs/技术开发/08-端到端加密协议与密钥实现设计.md"
+      ],
+      "canonical_operation_sha256": "1b9fa11a07aeffc47ebb2b0c32708d79bb7efb23ffd6f61a2185731c7e1d709a",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "claimOriginalBlindExecution",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-133"
+    },
+    {
+      "operation_id": "reportOriginalBlindExecution",
+      "method": "POST",
+      "path": "/runner/blind-leases/{lease_id}/reports",
+      "summary": "reportOriginalBlindExecution",
+      "module_id": "MOD-06",
+      "task_id": "DEV-20",
+      "planned_handler": "dev/src/api/internal/http/mod_06/reportOriginalBlindExecution.go",
+      "required_scopes": [
+        "cipher:transfer"
+      ],
+      "security": [
+        {
+          "DeviceProof": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/BlindTextExecutionReport"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F05",
+        "P11-F17",
+        "P11-F22",
+        "P11-F47",
+        "P11-F52",
+        "P11-F59"
+      ],
+      "acceptance_ids": [
+        "P11-T05",
+        "P11-T17",
+        "P11-T22",
+        "P11-T47",
+        "P11-T52",
+        "P11-T59"
+      ],
+      "source_documents": [
+        "docs/技术开发/06-调度资源锁与执行租约.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md",
+        "docs/技术开发/附录-供给端内核封装与替换规范.md"
+      ],
+      "canonical_operation_sha256": "4a4c6a5f5f5993e3a6554fb6c2399d4da96124e1fe13f2f274e9d1cebe190da1",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "reportOriginalBlindExecution",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-134"
     }
   ],
   "tables": [
@@ -17803,6 +18099,36 @@
       "column_count": 4,
       "foreign_key_count": 1,
       "source_document": "docs/技术开发/database/migrations/023_original_blind_transfer.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-090",
+      "name": "blind_execution_leases",
+      "schema": "p11",
+      "module_id": "MOD-06",
+      "column_count": 16,
+      "foreign_key_count": 4,
+      "source_document": "docs/技术开发/database/migrations/024_blind_execution_admission.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-091",
+      "name": "blind_execution_reports",
+      "schema": "p11",
+      "module_id": "MOD-06",
+      "column_count": 7,
+      "foreign_key_count": 1,
+      "source_document": "docs/技术开发/database/migrations/024_blind_execution_admission.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-092",
+      "name": "blind_lease_revisions",
+      "schema": "p11",
+      "module_id": "MOD-06",
+      "column_count": 7,
+      "foreign_key_count": 2,
+      "source_document": "docs/技术开发/database/migrations/024_blind_execution_admission.sql",
       "runtime_validation": "NOT_EXECUTED"
     },
     {
@@ -18000,8 +18326,8 @@
       "name": "execution_leases",
       "schema": "p11",
       "module_id": "MOD-06",
-      "column_count": 28,
-      "foreign_key_count": 3,
+      "column_count": 29,
+      "foreign_key_count": 4,
       "source_document": "docs/技术开发/database/schema-draft.sql",
       "runtime_validation": "NOT_EXECUTED"
     },
@@ -18700,7 +19026,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/09-Windows与Linux原生客户端设计.md",
@@ -18798,7 +19127,9 @@
         "getExecutionManifest",
         "getExecutionInput",
         "recordAttemptProgress",
-        "recordAttemptCleanup"
+        "recordAttemptCleanup",
+        "claimOriginalBlindExecution",
+        "reportOriginalBlindExecution"
       ],
       "tables": [
         "devices",
@@ -18814,6 +19145,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "seller_profiles",
         "seller_applications",
         "listings",
@@ -19074,7 +19408,10 @@
         "claimLease",
         "getExecutionManifest",
         "getExecutionInput",
-        "recordAttemptProgress"
+        "recordAttemptProgress",
+        "issueOriginalBlindExecution",
+        "getOriginalBlindExecution",
+        "claimOriginalBlindExecution"
       ],
       "tables": [
         "devices",
@@ -19089,7 +19426,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/06-调度资源锁与执行租约.md",
@@ -19129,7 +19469,10 @@
         "claimLease",
         "getExecutionManifest",
         "getExecutionInput",
-        "recordAttemptProgress"
+        "recordAttemptProgress",
+        "issueOriginalBlindExecution",
+        "getOriginalBlindExecution",
+        "claimOriginalBlindExecution"
       ],
       "tables": [
         "devices",
@@ -19145,6 +19488,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -19281,6 +19627,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "trade_qualifications",
         "ledger_accounts",
         "journal_transactions",
@@ -19407,6 +19756,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "quotes",
         "orders",
         "route_contracts",
@@ -19469,7 +19821,8 @@
         "listRefundReviews",
         "getRefundReview",
         "decideRefundReview",
-        "revokeRefundReview"
+        "revokeRefundReview",
+        "reportOriginalBlindExecution"
       ],
       "tables": [
         "payments",
@@ -19495,6 +19848,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -19801,7 +20157,8 @@
         "listResults",
         "createRentalExport",
         "recordRentalCleanup",
-        "recordAttemptCleanup"
+        "recordAttemptCleanup",
+        "reportOriginalBlindExecution"
       ],
       "tables": [
         "assets",
@@ -19830,6 +20187,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "rental_sessions",
         "rental_renewals",
         "rental_access_grants",
@@ -20030,7 +20390,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/06-调度资源锁与执行租约.md",
@@ -20402,7 +20765,9 @@
         "getOriginalBlindCall",
         "beginOriginalBlindObject",
         "putOriginalBlindChunk",
-        "sealOriginalBlindObject"
+        "sealOriginalBlindObject",
+        "issueOriginalBlindExecution",
+        "getOriginalBlindExecution"
       ],
       "tables": [
         "recipient_keys",
@@ -20425,7 +20790,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
@@ -20478,7 +20846,9 @@
         "putOriginalBlindChunk",
         "getOriginalBlindChunk",
         "sealOriginalBlindObject",
-        "revokeOriginalBlindCall"
+        "revokeOriginalBlindCall",
+        "issueOriginalBlindExecution",
+        "getOriginalBlindExecution"
       ],
       "tables": [
         "recipient_keys",
@@ -20502,6 +20872,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "cipher_channels",
         "assets",
         "transfer_grants",
@@ -20588,6 +20961,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "cipher_channels"
       ],
       "technical_documents": [
@@ -20644,7 +21020,9 @@
         "getOwnEndpointBundle",
         "rotateEndpointBundle",
         "revokeEndpointBundle",
-        "getOrderEndpointBundle"
+        "getOrderEndpointBundle",
+        "issueOriginalBlindExecution",
+        "getOriginalBlindExecution"
       ],
       "tables": [
         "recipient_keys",
@@ -20667,7 +21045,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
@@ -20851,6 +21232,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "cipher_channels",
         "reviews",
         "disputes",
@@ -20979,7 +21363,8 @@
         "claimLease",
         "getExecutionManifest",
         "getExecutionInput",
-        "recordAttemptProgress"
+        "recordAttemptProgress",
+        "claimOriginalBlindExecution"
       ],
       "tables": [
         "rental_sessions",
@@ -21001,7 +21386,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/12-显卡租赁与可用时间计量.md",
@@ -21334,7 +21722,8 @@
         "cancelJob",
         "createRentalExport",
         "recordRentalCleanup",
-        "recordAttemptCleanup"
+        "recordAttemptCleanup",
+        "reportOriginalBlindExecution"
       ],
       "tables": [
         "rental_sessions",
@@ -21356,7 +21745,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/12-显卡租赁与可用时间计量.md",
@@ -21621,7 +22013,8 @@
         "listResults",
         "createRentalExport",
         "recordRentalCleanup",
-        "recordAttemptCleanup"
+        "recordAttemptCleanup",
+        "reportOriginalBlindExecution"
       ],
       "tables": [
         "assets",
@@ -21650,6 +22043,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "rental_sessions",
         "rental_renewals",
         "rental_access_grants",
@@ -21784,7 +22180,9 @@
         "createJob",
         "listRouteContracts",
         "createRouteContract",
-        "getRouteContract"
+        "getRouteContract",
+        "issueOriginalBlindExecution",
+        "getOriginalBlindExecution"
       ],
       "tables": [
         "quotes",
@@ -21803,7 +22201,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/07-统一协议网关与Sub2API改造.md",
@@ -22029,7 +22430,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/11-引擎与授权上游适配器设计.md",
@@ -22101,7 +22505,8 @@
       ],
       "operation_ids": [
         "cancelJob",
-        "recordAttemptCleanup"
+        "recordAttemptCleanup",
+        "reportOriginalBlindExecution"
       ],
       "tables": [
         "devices",
@@ -22116,7 +22521,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/09-Windows与Linux原生客户端设计.md",
@@ -22322,7 +22730,8 @@
         "claimLease",
         "getExecutionManifest",
         "getExecutionInput",
-        "recordAttemptProgress"
+        "recordAttemptProgress",
+        "claimOriginalBlindExecution"
       ],
       "tables": [
         "devices",
@@ -22337,7 +22746,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/06-调度资源锁与执行租约.md",
@@ -22398,7 +22810,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/09-Windows与Linux原生客户端设计.md",
@@ -22468,7 +22883,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/10-Android与LMA工程设计.md",
@@ -23512,11 +23930,11 @@
   "source_manifest": [
     {
       "path": "AGENTS.md",
-      "sha256": "028e9e91b74c9c48e2c084ea5a58b41504f49b89d1b889eb535a97d8f2d17bea"
+      "sha256": "433688fde834fbee0086cbeda475ef2ece00cf45ae6962327142442e9c484315"
     },
     {
       "path": "dev/AGENTS.md",
-      "sha256": "ea6ef91cec0eb9ca85bd3e97d01f44959d18742bbe93d07dc5a19706df6b8e9e"
+      "sha256": "f61818e2cf5dfba1eff5a04ef6614154ffd055e9641f6599a9ec0c58ab8b47fc"
     },
     {
       "path": "dev/planning/开发细则源数据.py",
@@ -23524,11 +23942,11 @@
     },
     {
       "path": "dev/planning/编号登记-v1.0.json",
-      "sha256": "2b32cc0d132328bfa0fdcc002bdbef95d6dcb7b9645479a32ecf0d93287b6c6b"
+      "sha256": "fa561ba960c30cc94d2d75a6458ce716be942fb31f49259f07b2e53e897cdb22"
     },
     {
       "path": "dev/src/api/internal/http/routes.json",
-      "sha256": "59df11dcf876dea689c3cb19ea453415f33a2dc4c949d7bd52cdb1d06916e68f"
+      "sha256": "89626081cac7a74ab303f0b7df2c71e9067fd36ff8e3d162f0e623955a0fab34"
     },
     {
       "path": "dev/tools/构建开发细则.py",
@@ -23564,7 +23982,7 @@
     },
     {
       "path": "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
-      "sha256": "4bb105d8c5f23d956c3ffa4cf34260ec64b0fce1f2398843e02f318a330d94fd"
+      "sha256": "96efafbf81eba25f5d5c3a2a6d6a117b71f39b7f42a38525704bd4a8969df9cd"
     },
     {
       "path": "docs/技术开发/09-Windows与Linux原生客户端设计.md",
@@ -23620,11 +24038,11 @@
     },
     {
       "path": "docs/技术开发/contracts/api-implementation-map-v1.0.json",
-      "sha256": "17698b7904bef9532cc77b0b00dfa8092cec0d8934c4016987411e511582d762"
+      "sha256": "0cec4fdddc5b613f0e3179cda726a0928dbaa4e46c09774913d987ed102932b3"
     },
     {
       "path": "docs/技术开发/contracts/database-catalog-v1.0.json",
-      "sha256": "eb39c24bdf4e279e4243fd6ac30de9e527423fd4b041a580c11ff02eed7130fc"
+      "sha256": "37c88da67f13ce4487bfa583b367b55acde43bc4764dbff08cf464bbe99c2ba8"
     },
     {
       "path": "docs/技术开发/contracts/development-backlog-v1.0.json",
@@ -23632,11 +24050,11 @@
     },
     {
       "path": "docs/技术开发/contracts/requirement-technical-map-v1.0.json",
-      "sha256": "e73fbd29e02324e7fd95f338fdef74cea3bbf06d398bcf0d5acbdd5b1b5f4a02"
+      "sha256": "addba17f28a484dc6e5a66a5fbc0142733c2dc2857c1346a93cd18b77ddec14b"
     },
     {
       "path": "docs/技术开发/contracts/technical-module-catalog-v1.0.json",
-      "sha256": "ddfece05efc50310a431f57e24ea95f8fe5b06888f7722b83165a6cd8a1c7273"
+      "sha256": "72f124e031eddbf021334532b42182c554e91fa104653e342108c3cbcc471905"
     },
     {
       "path": "docs/技术开发/database/migrations/002_nb_contract_guards.sql",
@@ -23727,6 +24145,10 @@
       "sha256": "90064d05d700fd31ee32afd2695587b129d1dc7f5a1c4f8a1e2a72a2253dbe0d"
     },
     {
+      "path": "docs/技术开发/database/migrations/024_blind_execution_admission.sql",
+      "sha256": "043b0e0dd7b03897236c0134c79c966b1cedce4fb37f70c29938c539f8247f72"
+    },
+    {
       "path": "docs/技术开发/database/schema-draft.sql",
       "sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1"
     },
@@ -23780,7 +24202,7 @@
     },
     {
       "path": "docs/白皮书/contracts/openapi-control-v3.0.json",
-      "sha256": "cd89dc5ae5c8472a08caf011d5158b81c60123641a46f20d79073a4a3ffb7191"
+      "sha256": "f3b5699bbab32e5a0dd34db51b4a3bcfc811e859d3b70a34df8b1f9dcdfe793f"
     },
     {
       "path": "docs/需求推进/NB-1.0/04-计价与账单衔接.md",
@@ -23800,7 +24222,7 @@
     },
     {
       "path": "scripts/技术开发数据.py",
-      "sha256": "3436a74c97a4a388bed726f0d7aef91a65c376105ce23219cfafcff203b92774"
+      "sha256": "fb0a4afdd45e3914d6d145894c403f59d8b5a7fab40b73c03b90486658a1a499"
     },
     {
       "path": "scripts/端对端加密数据.py",
@@ -23812,8 +24234,8 @@
     "tasks": 56,
     "steps": 222,
     "constraints": 47,
-    "control_operations": 130,
-    "tables": 89,
+    "control_operations": 134,
+    "tables": 92,
     "requirements": 80,
     "acceptance_cases": 80,
     "current_tasks": 55,

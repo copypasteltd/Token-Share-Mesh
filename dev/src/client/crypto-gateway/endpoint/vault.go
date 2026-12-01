@@ -38,6 +38,7 @@ type vaultState struct {
 type keyUse struct {
 	cancel       context.CancelFunc
 	bundle, peer string
+	watch        bool
 }
 type Vault struct {
 	mu                sync.Mutex
@@ -291,7 +292,7 @@ func (m *Material) clear() {
 // lifetime; Close/revocation join it before the node can drop its OS lock.
 func (v *Vault) Use(parent context.Context, s Scope, now time.Time, fn func(context.Context, *Material) error) error {
 	v.mu.Lock()
-	if !v.readyLocked() || parent == nil || parent.Err() != nil || fn == nil || len(v.uses) >= MaximumActiveUses || v.next == ^uint64(0) {
+	if !v.readyLocked() || parent == nil || parent.Err() != nil || fn == nil || !v.useCapacityLocked(s.Purpose) || v.next == ^uint64(0) {
 		v.mu.Unlock()
 		return ErrClosed
 	}
@@ -333,7 +334,7 @@ func (v *Vault) Use(parent context.Context, s Scope, now time.Time, fn func(cont
 		m.Signing = ed25519.NewKeyFromSeed(selected.IdentitySeed)
 	case "OPEN_CONTENT":
 		m.ContentSecret = append([]byte(nil), selected.ContentSecret...)
-	case "CIPHER_CUSTODY":
+	case "CIPHER_CUSTODY", "CONTENT_LIFETIME":
 		// Public original-bundle ownership only. Ciphertext retransmission
 		// requires no content secret, receipt key or signing-key copy.
 	case "SIGN_RECEIPT":
@@ -349,7 +350,7 @@ func (v *Vault) Use(parent context.Context, s Scope, now time.Time, fn func(cont
 	ctx, cancel := context.WithDeadline(parent, until)
 	v.next++
 	id := v.next
-	v.uses[id] = keyUse{cancel: cancel, bundle: s.BundleHash, peer: s.PeerBundleHash}
+	v.uses[id] = keyUse{cancel: cancel, bundle: s.BundleHash, peer: s.PeerBundleHash, watch: s.Purpose == "CONTENT_LIFETIME"}
 	v.active.Add(1)
 	v.mu.Unlock()
 	defer func() {
@@ -364,6 +365,23 @@ func (v *Vault) Use(parent context.Context, s Scope, now time.Time, fn func(cont
 		return ErrClosed
 	}
 	return fn(ctx, m)
+}
+
+// A public-only revocation watcher carries no signing/content material and
+// cannot consume either payload crypto slot. Its own count stays bounded.
+func (v *Vault) useCapacityLocked(purpose string) bool {
+	watchers, payload := 0, 0
+	for _, use := range v.uses {
+		if use.watch {
+			watchers++
+		} else {
+			payload++
+		}
+	}
+	if purpose == "CONTENT_LIFETIME" {
+		return watchers < 32
+	}
+	return payload < MaximumActiveUses
 }
 func (v *Vault) RevokeLocal(bundleHash string) error {
 	v.mu.Lock()

@@ -1,0 +1,7 @@
+{
+  "source": "docs/技术开发/database/migrations/024_blind_execution_admission.sql",
+  "source_sha256": "043b0e0dd7b03897236c0134c79c966b1cedce4fb37f70c29938c539f8247f72",
+  "migration": "024_blind_execution_admission.sql",
+  "migration_sha256": "043b0e0dd7b03897236c0134c79c966b1cedce4fb37f70c29938c539f8247f72",
+  "policy": "024 independent E2E admission and original progress, SOURCE_ONLY/unapplied; native T1 guards retained"
+}

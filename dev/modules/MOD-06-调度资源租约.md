@@ -18,7 +18,7 @@ P11｜开发细则 v1.0｜MOD-06｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | 计划路径 | dev/src/internal/dispatch |
 | 协作模块 | [MOD-03](MOD-03-目录证据.md)、[MOD-04](MOD-04-合同订单路由预算.md)、[MOD-05](MOD-05-支付退款适配.md) |
 | 应用服务 | Admission、ResourceArbiter、AttemptLease、Fence、Continuations、CleanupRecovery |
-| 权威表 | devices、device_request_nonces、resources、resource_locks、jobs、attempts、execution_leases、deliveries、acceptances、native_execution_reports、native_lease_continuations、native_cleanup_recoveries、native_result_deliveries |
+| 权威表 | devices、device_request_nonces、resources、resource_locks、jobs、attempts、execution_leases、deliveries、acceptances、native_execution_reports、native_lease_continuations、native_cleanup_recoveries、native_result_deliveries、blind_execution_leases、blind_execution_reports、blind_lease_revisions |
 | 适用约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-002](../docs/02-表格化需求约束.md#CON-002)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-016](../docs/02-表格化需求约束.md#CON-016)、[CON-018](../docs/02-表格化需求约束.md#CON-018)、[CON-019](../docs/02-表格化需求约束.md#CON-019)、[CON-020](../docs/02-表格化需求约束.md#CON-020)、[CON-021](../docs/02-表格化需求约束.md#CON-021)、[CON-022](../docs/02-表格化需求约束.md#CON-022)、[CON-032](../docs/02-表格化需求约束.md#CON-032)、[CON-033](../docs/02-表格化需求约束.md#CON-033)、[CON-036](../docs/02-表格化需求约束.md#CON-036)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-044](../docs/02-表格化需求约束.md#CON-044)、[CON-046](../docs/02-表格化需求约束.md#CON-046) |
 | 核心规范 | [06-调度资源锁与执行租约.md](../../docs/技术开发/06-调度资源锁与执行租约.md) |
 
@@ -51,6 +51,10 @@ P11｜开发细则 v1.0｜MOD-06｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | INT-113 | getOriginalResultContent | GET /result-content/{delivery_id}/manifest | [DEV-19](../开发细则总表.md#DEV-19) | result:read-only | READ_PROJECTION / 见权威契约 |
 | INT-114 | getOriginalResultChunk | GET /result-content/{delivery_id}/chunks/{chunk_index} | [DEV-19](../开发细则总表.md#DEV-19) | result:read-only | READ_PROJECTION / 见权威契约 |
 | INT-115 | getOriginalResultUploadStatus | GET /runner/attempts/{attempt_id}/content/{delivery_id}/status | [DEV-19](../开发细则总表.md#DEV-19) | device:execute | READ_PROJECTION / 见权威契约 |
+| INT-131 | issueOriginalBlindExecution | POST /blind-calls/{call_id}/execution | [DEV-17](../开发细则总表.md#DEV-17) | cipher:transfer | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-132 | getOriginalBlindExecution | GET /blind-calls/{call_id}/execution | [DEV-17](../开发细则总表.md#DEV-17) | cipher:transfer | READ_PROJECTION / 见权威契约 |
+| INT-133 | claimOriginalBlindExecution | POST /runner/blind-leases/claim | [DEV-18](../开发细则总表.md#DEV-18) | cipher:transfer | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-134 | reportOriginalBlindExecution | POST /runner/blind-leases/{lease_id}/reports | [DEV-20](../开发细则总表.md#DEV-20) | cipher:transfer | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
 
 [完整控制面、数据表与需求追踪](../docs/04-接口数据与需求追踪.md)；请求/响应 Schema 和响应码沿用既有 OpenAPI。
 
@@ -99,7 +103,7 @@ NB-R1需求增量：NB-R001、NB-R019、NB-R020、NB-R022；[正反向验收及�
 | 实施目标 | 实现INPUT_PENDING/PREPARED和输入/封装、资金/证据/容量短事务准入。 |
 | 原完成证据 | PREPARED不执行不占GPU；输入未就绪不能签ISSUED；总deadline不因等待延长。 |
 | 门槛 | POC-05 |
-| 控制操作 | createJob |
+| 控制操作 | createJob、issueOriginalBlindExecution、getOriginalBlindExecution |
 | 需求约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-002](../docs/02-表格化需求约束.md#CON-002)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-016](../docs/02-表格化需求约束.md#CON-016)、[CON-018](../docs/02-表格化需求约束.md#CON-018)、[CON-019](../docs/02-表格化需求约束.md#CON-019)、[CON-020](../docs/02-表格化需求约束.md#CON-020)、[CON-021](../docs/02-表格化需求约束.md#CON-021)、[CON-022](../docs/02-表格化需求约束.md#CON-022)、[CON-032](../docs/02-表格化需求约束.md#CON-032)、[CON-033](../docs/02-表格化需求约束.md#CON-033)、[CON-036](../docs/02-表格化需求约束.md#CON-036)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-044](../docs/02-表格化需求约束.md#CON-044)、[CON-046](../docs/02-表格化需求约束.md#CON-046) |
 | 统一交付 | 适用 CHK-01—08；不适用项注明理由；证据规则见 DOC-06 |
 
@@ -126,7 +130,7 @@ NB-R1需求增量：NB-R001、NB-R019、NB-R020、NB-R022；[正反向验收及�
 | 实施目标 | 实现每物理资源全模式/引擎锁、job token、跨job lock_generation、签名租约与版本化续约。输入准备/结果密文交付不额外持GPU锁，编码仍用GPU则继续持锁；控制通道独立。 |
 | 原完成证据 | 并发买卖角色/引擎/自用/租赁争同卡唯一；旧资源代次/旧续约重放拒绝，失联不延硬截止。旧attempt回调不能清下一资源owner，租赁子任务不释放会话锁。 |
 | 门槛 | POC-05 |
-| 控制操作 | claimLease、getExecutionManifest、getExecutionInput、recordAttemptProgress |
+| 控制操作 | claimLease、getExecutionManifest、getExecutionInput、recordAttemptProgress、claimOriginalBlindExecution |
 | 需求约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-002](../docs/02-表格化需求约束.md#CON-002)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-016](../docs/02-表格化需求约束.md#CON-016)、[CON-018](../docs/02-表格化需求约束.md#CON-018)、[CON-019](../docs/02-表格化需求约束.md#CON-019)、[CON-020](../docs/02-表格化需求约束.md#CON-020)、[CON-021](../docs/02-表格化需求约束.md#CON-021)、[CON-022](../docs/02-表格化需求约束.md#CON-022)、[CON-032](../docs/02-表格化需求约束.md#CON-032)、[CON-033](../docs/02-表格化需求约束.md#CON-033)、[CON-036](../docs/02-表格化需求约束.md#CON-036)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-044](../docs/02-表格化需求约束.md#CON-044)、[CON-046](../docs/02-表格化需求约束.md#CON-046) |
 | 统一交付 | 适用 CHK-01—08；不适用项注明理由；证据规则见 DOC-06 |
 
@@ -184,7 +188,7 @@ NB-R1需求增量：NB-R039、NB-R040；[正反向验收及契约缺口](../../d
 | 实施目标 | 实现取消意向→撤租约→真实停止→清理ACK→释放；未知状态资源隔离。 |
 | 原完成证据 | TTL/进程崩溃不直接FREE；取消不误杀他人；离线重连补清不复活旧执行。 |
 | 门槛 | POC-05、POC-10 |
-| 控制操作 | cancelJob、recordAttemptCleanup |
+| 控制操作 | cancelJob、recordAttemptCleanup、reportOriginalBlindExecution |
 | 需求约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-002](../docs/02-表格化需求约束.md#CON-002)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-016](../docs/02-表格化需求约束.md#CON-016)、[CON-018](../docs/02-表格化需求约束.md#CON-018)、[CON-019](../docs/02-表格化需求约束.md#CON-019)、[CON-020](../docs/02-表格化需求约束.md#CON-020)、[CON-021](../docs/02-表格化需求约束.md#CON-021)、[CON-022](../docs/02-表格化需求约束.md#CON-022)、[CON-032](../docs/02-表格化需求约束.md#CON-032)、[CON-033](../docs/02-表格化需求约束.md#CON-033)、[CON-036](../docs/02-表格化需求约束.md#CON-036)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-044](../docs/02-表格化需求约束.md#CON-044)、[CON-046](../docs/02-表格化需求约束.md#CON-046) |
 | 统一交付 | 适用 CHK-01—08；不适用项注明理由；证据规则见 DOC-06 |
 

@@ -5,7 +5,9 @@ package supervisor
 import (
 	"context"
 	"errors"
+	cryptogateway "p11.local/compute/client/crypto-gateway"
 	"p11.local/compute/client/execution"
+	"p11.local/compute/client/protocol/blindexecution"
 	"p11.local/compute/client/protocol/devicecontrol"
 	"p11.local/compute/client/protocol/executionlease"
 	"p11.local/compute/shared/ids"
@@ -56,9 +58,11 @@ type InputAdapter interface {
 }
 
 type inputSubmission struct {
-	manifest executionlease.Manifest
-	body     []byte
-	binding  devicecontrol.PlaintextBinding
+	manifest      executionlease.Manifest
+	body          []byte
+	binding       devicecontrol.PlaintextBinding
+	blind         *cryptogateway.BlindInput
+	blindAccepted blindexecution.Accepted
 }
 
 type Registration struct {
@@ -258,7 +262,7 @@ func (s *Supervisor) SubmitInput(ctx context.Context, command string, accepted d
 	if e != nil {
 		return execution.Hold{}, ErrAdapter
 	}
-	return s.submit(ctx, command, accepted.Verified(), &inputSubmission{accepted.Manifest(), copy, binding})
+	return s.submit(ctx, command, accepted.Verified(), &inputSubmission{manifest: accepted.Manifest(), body: copy, binding: binding})
 }
 
 func (s *Supervisor) submit(ctx context.Context, command string, v executionlease.Verified, input *inputSubmission) (execution.Hold, error) {
@@ -276,7 +280,11 @@ func (s *Supervisor) submit(ctx context.Context, command string, v executionleas
 		return execution.Hold{}, ErrAdapter
 	}
 	if input != nil {
-		if _, ok := b.(InputAdapter); !ok {
+		if input.blind != nil {
+			if _, ok := b.(BlindInputAdapter); !ok {
+				return execution.Hold{}, ErrAdapter
+			}
+		} else if _, ok := b.(InputAdapter); !ok {
 			return execution.Hold{}, ErrAdapter
 		}
 	}
@@ -323,7 +331,7 @@ func (s *Supervisor) submit(ctx context.Context, command string, v executionleas
 	}
 	call, cancel := context.WithDeadline(run, a.Deadline)
 	defer cancel()
-	if input != nil {
+	if input != nil && input.blind == nil {
 		call = devicecontrol.WithPlaintextBinding(call, input.binding)
 	}
 	bounded, bound := context.WithTimeout(call, s.options.CallTimeout)
@@ -332,7 +340,9 @@ func (s *Supervisor) submit(ctx context.Context, command string, v executionleas
 		return h, ErrUnknown
 	}
 	var o Observation
-	if input != nil {
+	if input != nil && input.blind != nil {
+		o, e = b.(BlindInputAdapter).SubmitBlindInput(bounded, work(a), input.blindAccepted, input.blind)
+	} else if input != nil {
 		o, e = b.(InputAdapter).SubmitInput(bounded, work(a), input.manifest, input.body)
 	} else {
 		o, e = b.Submit(bounded, work(a))

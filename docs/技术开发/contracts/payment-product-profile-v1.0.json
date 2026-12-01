@@ -190,6 +190,16 @@
     "private_execution_sdk_host_jni_complete": false,
     "compiled_or_executed": false
   },
+  "blind_execution_admission_source": {
+    "status": "SOURCE_ONLY_UNVERIFIED",
+    "annex": "docs/技术开发/附录-加密执行租约与私有输入准入源码.md",
+    "source_contract": "docs/技术开发/contracts/blind-execution-admission-source-v1.json",
+    "forward_source": "024_blind_execution_admission.sql",
+    "migration_executed": false,
+    "conditional_issuer_claim_renew_cleanup_private_input_native_bridge_source_wired": true,
+    "resident_host_output_sdk_jni_complete": false,
+    "compiled_or_executed": false
+  },
   "unproven_capabilities": [
     "PERSONAL_COMPUTE_SELLER_ADMISSION",
     "C2C_COMMISSION_SPLIT",

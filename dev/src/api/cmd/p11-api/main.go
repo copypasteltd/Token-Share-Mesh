@@ -225,6 +225,13 @@ func run() error {
 	}
 	defer closeSDK()
 	blindTransfer := &blindtransfer.Service{DB: db, PaymentEnvironment: os.Getenv("P11_PAYMENT_ENVIRONMENT")}
+	blindExecution, err := configuredBlindExecution(blindTransfer)
+	if err != nil {
+		return err
+	}
+	if blindExecution != nil {
+		defer blindExecution.Close()
+	}
 	handler, err := controlhttp.New(controlhttp.Config{AllowedHosts: allowedHosts,
 		BrowserOrigin: os.Getenv("P11_BROWSER_ORIGIN"), InsecureLoopback: os.Getenv("P11_INSECURE_LOOPBACK") == "1", CursorKey: cursorKey,
 		Sessions: identity.Sessions{DB: db, Provider: provider, PepperVersion: "auth_v1", Peppers: map[string][]byte{"auth_v1": authPepper}, IdentityPepper: identityPepper, TTL: 12 * time.Hour},
@@ -241,6 +248,7 @@ func run() error {
 		Refunds:           refundService,
 		EndpointDirectory: &endpointregistry.Service{DB: db},
 		BlindTransfer:     blindTransfer,
+		BlindExecution:    blindExecution,
 		Routes:            routecontract.Service{DB: db, PaymentEnvironment: os.Getenv("P11_PAYMENT_ENVIRONMENT")}})
 	if err != nil {
 		return err
@@ -262,7 +270,9 @@ func run() error {
 	go func() { defer close(retireDone); runResultRetirement(retireCtx, resultContent) }()
 	blindRetireDone := make(chan struct{})
 	go func() { defer close(blindRetireDone); runBlindRetirement(retireCtx, blindTransfer) }()
-	defer func() { retireCancel(); <-retireDone; <-blindRetireDone }()
+	blindExecutionDone := make(chan struct{})
+	go func() { defer close(blindExecutionDone); runBlindExecutionRetirement(retireCtx, blindExecution) }()
+	defer func() { retireCancel(); <-retireDone; <-blindRetireDone; <-blindExecutionDone }()
 	done := make(chan struct{})
 	shutdownDone := make(chan struct{})
 	go func() {

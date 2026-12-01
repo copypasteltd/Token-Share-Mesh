@@ -60,6 +60,7 @@ type Config struct {
 	Refunds                          *payments.RefundService
 	EndpointDirectory                *endpointregistry.Service
 	BlindTransfer                    *blindtransfer.Service
+	BlindExecution                   *blindtransfer.Execution
 }
 type Server struct {
 	c                          Config
@@ -75,6 +76,9 @@ type actor struct {
 }
 
 func New(c Config) (*Server, error) {
+	if c.BlindExecution != nil && !c.BlindExecution.UsesTransfer(c.BlindTransfer) {
+		return nil, fault.New(fault.Unavailable, "E2E execution and original blind transport must share one service")
+	}
 	if c.BlindTransfer != nil && (!c.BlindTransfer.UsesDB(c.Sessions.DB) || !c.BlindTransfer.UsesDB(c.Keys.DB) || !c.BlindTransfer.UsesDB(c.Trade.DB)) {
 		return nil, fault.New(fault.Unavailable, "Original blind transport and identity must share the original database")
 	}

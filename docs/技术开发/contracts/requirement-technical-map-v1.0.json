@@ -137,7 +137,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/09-Windows与Linux原生客户端设计.md",
@@ -235,7 +238,9 @@
         "getExecutionManifest",
         "getExecutionInput",
         "recordAttemptProgress",
-        "recordAttemptCleanup"
+        "recordAttemptCleanup",
+        "claimOriginalBlindExecution",
+        "reportOriginalBlindExecution"
       ],
       "tables": [
         "devices",
@@ -251,6 +256,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "seller_profiles",
         "seller_applications",
         "listings",
@@ -511,7 +519,10 @@
         "claimLease",
         "getExecutionManifest",
         "getExecutionInput",
-        "recordAttemptProgress"
+        "recordAttemptProgress",
+        "issueOriginalBlindExecution",
+        "getOriginalBlindExecution",
+        "claimOriginalBlindExecution"
       ],
       "tables": [
         "devices",
@@ -526,7 +537,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/06-调度资源锁与执行租约.md",
@@ -566,7 +580,10 @@
         "claimLease",
         "getExecutionManifest",
         "getExecutionInput",
-        "recordAttemptProgress"
+        "recordAttemptProgress",
+        "issueOriginalBlindExecution",
+        "getOriginalBlindExecution",
+        "claimOriginalBlindExecution"
       ],
       "tables": [
         "devices",
@@ -582,6 +599,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -718,6 +738,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "trade_qualifications",
         "ledger_accounts",
         "journal_transactions",
@@ -844,6 +867,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "quotes",
         "orders",
         "route_contracts",
@@ -906,7 +932,8 @@
         "listRefundReviews",
         "getRefundReview",
         "decideRefundReview",
-        "revokeRefundReview"
+        "revokeRefundReview",
+        "reportOriginalBlindExecution"
       ],
       "tables": [
         "payments",
@@ -932,6 +959,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -1238,7 +1268,8 @@
         "listResults",
         "createRentalExport",
         "recordRentalCleanup",
-        "recordAttemptCleanup"
+        "recordAttemptCleanup",
+        "reportOriginalBlindExecution"
       ],
       "tables": [
         "assets",
@@ -1267,6 +1298,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "rental_sessions",
         "rental_renewals",
         "rental_access_grants",
@@ -1467,7 +1501,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/06-调度资源锁与执行租约.md",
@@ -1839,7 +1876,9 @@
         "getOriginalBlindCall",
         "beginOriginalBlindObject",
         "putOriginalBlindChunk",
-        "sealOriginalBlindObject"
+        "sealOriginalBlindObject",
+        "issueOriginalBlindExecution",
+        "getOriginalBlindExecution"
       ],
       "tables": [
         "recipient_keys",
@@ -1862,7 +1901,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
@@ -1915,7 +1957,9 @@
         "putOriginalBlindChunk",
         "getOriginalBlindChunk",
         "sealOriginalBlindObject",
-        "revokeOriginalBlindCall"
+        "revokeOriginalBlindCall",
+        "issueOriginalBlindExecution",
+        "getOriginalBlindExecution"
       ],
       "tables": [
         "recipient_keys",
@@ -1939,6 +1983,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "cipher_channels",
         "assets",
         "transfer_grants",
@@ -2025,6 +2072,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "cipher_channels"
       ],
       "technical_documents": [
@@ -2081,7 +2131,9 @@
         "getOwnEndpointBundle",
         "rotateEndpointBundle",
         "revokeEndpointBundle",
-        "getOrderEndpointBundle"
+        "getOrderEndpointBundle",
+        "issueOriginalBlindExecution",
+        "getOriginalBlindExecution"
       ],
       "tables": [
         "recipient_keys",
@@ -2104,7 +2156,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/08-端到端加密协议与密钥实现设计.md",
@@ -2288,6 +2343,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "cipher_channels",
         "reviews",
         "disputes",
@@ -2416,7 +2474,8 @@
         "claimLease",
         "getExecutionManifest",
         "getExecutionInput",
-        "recordAttemptProgress"
+        "recordAttemptProgress",
+        "claimOriginalBlindExecution"
       ],
       "tables": [
         "rental_sessions",
@@ -2438,7 +2497,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/12-显卡租赁与可用时间计量.md",
@@ -2771,7 +2833,8 @@
         "cancelJob",
         "createRentalExport",
         "recordRentalCleanup",
-        "recordAttemptCleanup"
+        "recordAttemptCleanup",
+        "reportOriginalBlindExecution"
       ],
       "tables": [
         "rental_sessions",
@@ -2793,7 +2856,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/12-显卡租赁与可用时间计量.md",
@@ -3058,7 +3124,8 @@
         "listResults",
         "createRentalExport",
         "recordRentalCleanup",
-        "recordAttemptCleanup"
+        "recordAttemptCleanup",
+        "reportOriginalBlindExecution"
       ],
       "tables": [
         "assets",
@@ -3087,6 +3154,9 @@
         "native_lease_continuations",
         "native_cleanup_recoveries",
         "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions",
         "rental_sessions",
         "rental_renewals",
         "rental_access_grants",
@@ -3221,7 +3291,9 @@
         "createJob",
         "listRouteContracts",
         "createRouteContract",
-        "getRouteContract"
+        "getRouteContract",
+        "issueOriginalBlindExecution",
+        "getOriginalBlindExecution"
       ],
       "tables": [
         "quotes",
@@ -3240,7 +3312,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/07-统一协议网关与Sub2API改造.md",
@@ -3466,7 +3541,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/11-引擎与授权上游适配器设计.md",
@@ -3538,7 +3616,8 @@
       ],
       "operation_ids": [
         "cancelJob",
-        "recordAttemptCleanup"
+        "recordAttemptCleanup",
+        "reportOriginalBlindExecution"
       ],
       "tables": [
         "devices",
@@ -3553,7 +3632,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/09-Windows与Linux原生客户端设计.md",
@@ -3759,7 +3841,8 @@
         "claimLease",
         "getExecutionManifest",
         "getExecutionInput",
-        "recordAttemptProgress"
+        "recordAttemptProgress",
+        "claimOriginalBlindExecution"
       ],
       "tables": [
         "devices",
@@ -3774,7 +3857,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/06-调度资源锁与执行租约.md",
@@ -3835,7 +3921,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/09-Windows与Linux原生客户端设计.md",
@@ -3905,7 +3994,10 @@
         "native_execution_reports",
         "native_lease_continuations",
         "native_cleanup_recoveries",
-        "native_result_deliveries"
+        "native_result_deliveries",
+        "blind_execution_leases",
+        "blind_execution_reports",
+        "blind_lease_revisions"
       ],
       "technical_documents": [
         "docs/技术开发/10-Android与LMA工程设计.md",
