@@ -1,5 +1,11 @@
 # Android / LMA 派生内核
 
+<!-- R026-ACR-CURRENT -->
+ACR在Android实际正常关闭/重启清理完成点接入原设备ASCII/LF业务签名、与Go同序JSON、原控制地址/公钥/完整scope随加密会话历史保留、发送前持久原body/key、UNKNOWN原号恢复、拒绝后明确新版本报告。报送有独立35秒单调期限、一次原网络owner/取消及真实join，服务关闭先取消再排空后关日志/身份；原会话不可重新占位，旧回执不借下一owner，回执容量预留与确定性拒绝回滚、非秘密状态投影/明确恢复选择和16项测试源码已写。平台仍169规划控制/230schema/122表/141控制HTTP，无新SQL；001—030及原端侧DDL/第三方不改。全部未编译运行/未迁移/未真机验收；设备自报不是独立物理证据或资金资格，独立证据生产/审核台、双方ready/可信小时/付费续租/预算账务及全部56任务222子项仍开放。
+
+[ACR source](../../../../docs/技术开发/附录-Android原清理签名回执与恢复源码.md)
+<!-- /R026-ACR-CURRENT -->
+
 <!-- R026-ARI-CURRENT -->
 ARI在原手机STANDARD租赁父槽内新增认证素材输入：精确请求字节/有序素材集合/原结果root的HMAC身份、INPUT_PENDING先于目录创建、最多4素材/总32MiB/16KiB块、原journal钥分域AEAD暂存、先force/close再提交水位和同原块比对重放。完整摘要与原key校验后持久领取一次RESERVED执行权，实际LocalEngine.Context.input按role读取、技术格式/recipe合同复核，取消/关闭/BOOT_COUNT恢复清理原素材路径。原pin TLS三操作/客户端及12项测试源码已写，全部未编译运行。不是公开标准SDK/跨设备relay/网络E2E、买方缓存或计费资格；全部56/222、LLM/JNI/ready/可信小时/续租/平台清理ACK及其余接线保持开放，无SQL/迁移/模型/真机/浏览器或新媒体验收。
 

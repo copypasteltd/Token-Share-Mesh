@@ -29,6 +29,7 @@ public final class MeshRentalBoundaryCases {
     }
     private static void test(File root,JSONArray rows,String id,Case action)throws Exception{File owned=new File(root,id);Files.createDirectory(owned.toPath());try{action.run(owned);rows.put(new JSONObject().put("id",id).put("status","PASS"));}catch(Exception error){rows.put(new JSONObject().put("id",id).put("status","FAIL"));throw error;}}
     private static final class Clock implements MeshRentalAuthority.Clock{Instant wall=Instant.now().truncatedTo(ChronoUnit.SECONDS);long nano=1000000000L;public Instant wall(){return wall;}public long monotonic(){return nano;}void step(long seconds){wall=wall.plusSeconds(seconds);nano=Math.addExact(nano,Math.multiplyExact(seconds,1000000000L));}}
+    static JSONObject cleanupApproval(String deviceKey)throws Exception{return new Fixture().config.put("device_public_key",deviceKey);}
     private static final class Fixture{
         final Clock clock=new Clock();final byte[] seed=new byte[32];final List<JSONObject> saved=new ArrayList<>();final String deviceKey;JSONObject config,claims,expected;
         Fixture()throws Exception{

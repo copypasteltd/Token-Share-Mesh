@@ -45,6 +45,7 @@ public final class MeshBoundaryInstrumentation extends Instrumentation {
             run(cases,"AIB-007",this::unknownReport);
             run(cases,"AIB-008",this::failedCleanupRecovery);
             new MeshRentalBoundaryCases().run(ownedRoot,cases);
+            MeshRentalCleanupCases.run(ownedRoot,cases);
             com.lma.app.MeshRentalIngressCases.run(ownedRoot,cases);
             success=true;
         }catch(Exception failure){result.putString("safe_failure",failure.getClass().getSimpleName());}

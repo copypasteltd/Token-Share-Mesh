@@ -31,6 +31,8 @@ public final class MeshProviderController implements AutoCloseable {
     private volatile MeshRentalStore rentalStore;
     private volatile MeshRentalOwner rentalOwner;
     private MeshRentalRecovery rentalRecovery;
+    private final Object rentalReportsLock=new Object();
+    private volatile MeshRentalCleanupReporter rentalReports;
     private JSONObject approved;
     public MeshProviderController(LmaApp app,EngineHost resident,Runnable changed){this.app=app;this.resident=resident;this.changed=changed;}
     private interface Action<T>{T run()throws Exception;}
@@ -84,7 +86,7 @@ public final class MeshProviderController implements AutoCloseable {
     });}
     public CompletableFuture<JSONObject> disable(){
         ownerChoice.incrementAndGet();enabled=false;MeshSharePolicy current=policy;if(current!=null)current.ownerEnabled(false);
-        MeshRentalOwner rental=rentalOwner;if(rental!=null)rental.requestStop();
+        MeshRentalOwner rental=rentalOwner;if(rental!=null)rental.requestStop();MeshRentalCleanupReporter reporter=rentalReports;if(reporter!=null)reporter.cancelInflight();
         return enqueue(()->{closeRental();if(runner!=null)runner.close();state=journal!=null&&journal.held()?"QUARANTINED":"DISABLED";return status();});
     }
     /** Called by the private control/data adapter, never by an exported Intent or a WebView bridge. */
@@ -171,19 +173,38 @@ public final class MeshProviderController implements AutoCloseable {
         MeshRentalOwner original=rentalOwner;if(closed||original==null||busy.get())throw new IOException("MESH_RENTAL_ADMISSION_NOT_READY");
         return original.readResult(invocation,offset,maximum);
     }
-    private void closeRental()throws Exception{MeshRentalOwner owner=rentalOwner;if(owner!=null){owner.close();rentalOwner=null;}}
-    public CompletableFuture<JSONObject> recoverRentalAfterReboot(){return enqueue(()->{legacyBarrier();if(enabled||busy.get()||rentalOwner!=null)throw new IOException("MESH_DISABLE_BEFORE_RECOVERY");openRental(false);if(rentalRecovery==null)rentalRecovery=new MeshRentalRecovery(app,resident,rentalStore);rentalRecovery.afterReboot(rentalStore.approval(identity.publicKey()));state="DISABLED";return rentalStore.snapshot();});}
-    public boolean keepAlive(){return enabled||busy.get()||rentalOwner!=null;}
+    private void closeRental()throws Exception{MeshRentalOwner owner=rentalOwner;if(owner!=null){owner.close();rentalOwner=null;tryReportCleanedRental();}}
+    public CompletableFuture<JSONObject> recoverRentalAfterReboot(){return enqueue(()->{legacyBarrier();if(enabled||busy.get()||rentalOwner!=null)throw new IOException("MESH_DISABLE_BEFORE_RECOVERY");openRental(false);if(rentalRecovery==null)rentalRecovery=new MeshRentalRecovery(app,resident,rentalStore);rentalRecovery.afterReboot(rentalStore.approval(identity.publicKey()));state="DISABLED";tryReportCleanedRental();return rentalStore.snapshot();});}
+    private MeshRentalCleanupReporter rentalReporter()throws Exception{
+        synchronized(rentalReportsLock){if(closed||rentalStore==null||identity==null)throw new IOException("MESH_PROVIDER_CLOSED");if(rentalReports==null)rentalReports=new MeshRentalCleanupReporter(rentalStore,identity);return rentalReports;}
+    }
+    /** A network failure never turns actual local cleanup into remote success. */
+    private void tryReportCleanedRental(){
+        if(closed||rentalStore==null)return;
+        try{JSONObject original=rentalStore.snapshot();if("CLEANED".equals(original.optString("phase")))rentalReporter().report(original.getString("session_id"),original.getString("local_generation"),false);}
+        catch(Exception pending){reason="MESH_RENTAL_CLEANUP_REPORT_PENDING";}
+    }
+    public CompletableFuture<JSONObject> rentalCleanupStatus(){return enqueue(()->{openRental(false);return rentalStore.cleanupSummary();});}
+    public CompletableFuture<JSONObject> retryRentalCleanupReports(){return enqueue(()->{
+        if(enabled||busy.get()||rentalOwner!=null)throw new IOException("MESH_DISABLE_BEFORE_RECOVERY");openRental(false);JSONObject result=rentalReporter().recoverOne();reason="";return result;
+    });}
+    public CompletableFuture<JSONObject> retryOriginalRentalCleanup(String session,String local){return enqueue(()->{
+        if(enabled||busy.get()||rentalOwner!=null)throw new IOException("MESH_DISABLE_BEFORE_RECOVERY");openRental(false);JSONObject result=rentalReporter().report(session,local,false);reason="";return result;
+    });}
+    public CompletableFuture<JSONObject> retryRejectedRentalCleanup(String session,String local){return enqueue(()->{
+        if(enabled||busy.get()||rentalOwner!=null)throw new IOException("MESH_DISABLE_BEFORE_RECOVERY");openRental(false);JSONObject result=rentalReporter().report(session,local,true);reason="";return result;
+    });}
+    public boolean keepAlive(){MeshRentalCleanupReporter reporter=rentalReports;return enabled||busy.get()||rentalOwner!=null||reporter!=null&&reporter.busy();}
     public JSONObject status(){
-        try{JSONObject result=new JSONObject().put("profile","P11_ANDROID_PROVIDER_STATUS_1").put("model_name",Build.MANUFACTURER+" "+Build.MODEL).put("state",state).put("sharing_enabled",enabled).put("busy",busy.get()).put("safe_reason_code",reason).put("content_preview_available",false).put("market_qualified",false);MeshRentalOwner rental=rentalOwner;if(rental!=null)try{JSONObject actual=rental.snapshot();result.put("rental",actual);if(!"QUARANTINED".equals(state)){if(actual.optBoolean("invocation_busy"))result.put("state","RENTAL_EXECUTING").put("busy",true);else if(actual.optBoolean("live_control"))result.put("state","RENTAL_CONTROLLED");}}catch(Exception unavailable){result.put("state","QUARANTINED").put("safe_reason_code","MESH_RENTAL_ORIGINAL_STORE_UNAVAILABLE");}return result;}
+        try{JSONObject result=new JSONObject().put("profile","P11_ANDROID_PROVIDER_STATUS_1").put("model_name",Build.MANUFACTURER+" "+Build.MODEL).put("state",state).put("sharing_enabled",enabled).put("busy",busy.get()).put("safe_reason_code",reason).put("content_preview_available",false).put("market_qualified",false);MeshRentalOwner rental=rentalOwner;if(rental!=null)try{JSONObject actual=rental.snapshot();result.put("rental",actual);if(!"QUARANTINED".equals(state)){if(actual.optBoolean("invocation_busy"))result.put("state","RENTAL_EXECUTING").put("busy",true);else if(actual.optBoolean("live_control"))result.put("state","RENTAL_CONTROLLED");}}catch(Exception unavailable){result.put("state","QUARANTINED").put("safe_reason_code","MESH_RENTAL_ORIGINAL_STORE_UNAVAILABLE");}MeshRentalStore store=rentalStore;if(store!=null)try{result.put("rental_cleanup",store.cleanupSummary());}catch(Exception pending){result.put("cleanup_status_unavailable",true);}MeshRentalCleanupReporter reporter=rentalReports;result.put("cleanup_report_busy",reporter!=null&&reporter.busy());return result;}
         catch(Exception impossible){throw new IllegalStateException("MESH_STATUS");}
     }
     private static String safeCode(Exception error){String value=error.getMessage();return value!=null&&value.matches("MESH_[A-Z0-9_]{1,96}")?value:"MESH_CONTROL_ACTION_FAILED";}
     @Override public void close(){
-        if(closed)return;closed=true;ownerChoice.incrementAndGet();enabled=false;MeshSharePolicy current=policy;if(current!=null)current.ownerEnabled(false);MeshControlClient connection=control;if(connection!=null)connection.close();
+        if(closed)return;closed=true;synchronized(rentalReportsLock){if(rentalReports!=null)rentalReports.beginClose();}ownerChoice.incrementAndGet();enabled=false;MeshSharePolicy current=policy;if(current!=null)current.ownerEnabled(false);MeshControlClient connection=control;if(connection!=null)connection.close();
         MeshRentalOwner rental=rentalOwner;if(rental!=null)rental.requestStop();
         try{worker.execute(()->{try{
-            closeRental();if(rentalStore!=null){if(rentalStore.held()){state="QUARANTINED";return;}rentalStore.close();rentalStore=null;}
+            closeRental();MeshRentalCleanupReporter reporter=rentalReports;if(reporter!=null){reporter.close();rentalReports=null;}if(rentalStore!=null){if(rentalStore.held()){state="QUARANTINED";return;}rentalStore.close();rentalStore=null;}
             if(runner!=null)runner.close();if(journal!=null&&journal.held()){state="QUARANTINED";return;}
             if(journal!=null)journal.close();if(config!=null)config.close();if(identity!=null)identity.close();state="DISABLED";
         }catch(Exception error){state="QUARANTINED";reason=safeCode(error);}finally{changed.run();}});}catch(RejectedExecutionException stopped){state="QUARANTINED";}

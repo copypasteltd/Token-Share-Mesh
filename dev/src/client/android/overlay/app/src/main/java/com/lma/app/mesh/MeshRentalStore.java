@@ -17,7 +17,9 @@ public final class MeshRentalStore implements AutoCloseable {
     private final MeshJournalGuard guard;
     private final MeshKeystore wrapping;
     private final byte[] aad;
-    private JSONObject state;
+    private static final int MAXIMUM_METADATA_BYTES=131072;
+    private static final int RESERVED_RECEIPT_JSON_BYTES=32770; // quoted bounded 16 KiB ASCII/control receipt
+    private JSONObject state,lastCommitted,cleanupProjection;
     private boolean closed,poisoned;
     public MeshRentalStore(File noBackup,boolean initialize)throws Exception{
         root=new File(noBackup,"share-mesh-rental");if(Files.isSymbolicLink(root.toPath())||!root.getCanonicalFile().equals(new File(noBackup.getCanonicalFile(),root.getName())))throw MeshRentalCodec.reject();
@@ -30,21 +32,82 @@ public final class MeshRentalStore implements AutoCloseable {
             wrapping=new MeshKeystore("p11_mesh_"+id);if(!wrapping.exists())throw new IOException("MESH_RENTAL_KEY_LOST");aad=(PROFILE+"\n"+id+"\n").getBytes(StandardCharsets.US_ASCII);
             if(fresh){state=new JSONObject().put("profile_id",PROFILE).put("installation_id",id).put("approval",JSONObject.NULL).put("local_generation","0").put("owner",JSONObject.NULL).put("history",new JSONArray());persist();}
             else{byte[] clear=wrapping.open(MeshDeviceIdentity.read(file,131100),aad);try{state=MeshJson.parse(clear,131072);}finally{Arrays.fill(clear,(byte)0);}}
-            validate(id);
+            validate(id);lastCommitted=copyMetadata(state);
         }catch(Exception error){guard.close();throw error;}
     }
     private void check()throws Exception{if(closed||poisoned)throw new IOException("MESH_RENTAL_ORIGINAL_STORE_UNAVAILABLE");}
     private void validate(String id)throws Exception{
-        MeshRentalCodec.fieldsPresent(state,"profile_id","installation_id","approval","local_generation","owner","history");if(!PROFILE.equals(state.getString("profile_id"))||!id.equals(state.getString("installation_id"))||!state.isNull("approval")&&!(state.get("approval") instanceof JSONObject)||!state.isNull("owner")&&!(state.get("owner") instanceof JSONObject))throw MeshRentalCodec.reject();long generation=MeshRentalCodec.sqlCounter(state,"local_generation",true);JSONArray rows=state.getJSONArray("history");if(rows.length()>16)throw MeshRentalCodec.reject();long prior=0;
-        for(int at=0;at<rows.length();at++){JSONObject row=rows.getJSONObject(at);validateOwner(row);long n=MeshRentalCodec.sqlCounter(row,"local_generation",false);if(n!=prior+1||!"CLEANED".equals(row.getString("phase")))throw MeshRentalCodec.reject();prior=n;}
-        JSONObject current=state.optJSONObject("owner");if(current!=null){validateOwner(current);if(MeshRentalCodec.sqlCounter(current,"local_generation",false)!=prior+1||generation!=prior+1)throw MeshRentalCodec.reject();}else if(generation!=0||prior!=0)throw MeshRentalCodec.reject();
+        MeshRentalCodec.fieldsPresent(state,"profile_id","installation_id","approval","local_generation","owner","history");if(!PROFILE.equals(state.getString("profile_id"))||!id.equals(state.getString("installation_id"))||!state.isNull("approval")&&!(state.get("approval") instanceof JSONObject)||!state.isNull("owner")&&!(state.get("owner") instanceof JSONObject))throw MeshRentalCodec.reject();long generation=MeshRentalCodec.sqlCounter(state,"local_generation",true);JSONArray rows=state.getJSONArray("history");if(rows.length()>16)throw MeshRentalCodec.reject();long prior=0;int reports=0;Set<String> sessions=new HashSet<>();
+        for(int at=0;at<rows.length();at++){JSONObject row=rows.getJSONObject(at);validateOwner(row);long n=MeshRentalCodec.sqlCounter(row,"local_generation",false);if(n!=prior+1||!"CLEANED".equals(row.getString("phase")))throw MeshRentalCodec.reject();prior=n;if(!sessions.add(row.getString("session_id")))throw MeshRentalCodec.reject();JSONArray saved=row.optJSONArray("cleanup_reports");if(saved!=null)reports+=saved.length();}
+        JSONObject current=state.optJSONObject("owner");if(current!=null){validateOwner(current);if(!sessions.add(current.getString("session_id")))throw MeshRentalCodec.reject();JSONArray saved=current.optJSONArray("cleanup_reports");if(saved!=null)reports+=saved.length();if(reports>16)throw MeshRentalCodec.reject();if(MeshRentalCodec.sqlCounter(current,"local_generation",false)!=prior+1||generation!=prior+1)throw MeshRentalCodec.reject();}else if(generation!=0||prior!=0)throw MeshRentalCodec.reject();
     }
     private static void validateOwner(JSONObject o)throws Exception{
-        MeshJson.fields(o,"session_id","resource_id","resource_lock_generation","local_generation","manifest_hash","connection_ref","physical_digest","boot_count","phase","window","cleanup_hash","invocations","active_invocation");for(String required:new String[]{"session_id","resource_id","resource_lock_generation","local_generation","manifest_hash","connection_ref","physical_digest","boot_count","phase","window","cleanup_hash"})if(!o.has(required))throw MeshRentalCodec.reject();if(!o.isNull("window")&&!(o.get("window") instanceof JSONObject))throw MeshRentalCodec.reject();
+        MeshJson.fields(o,"session_id","resource_id","resource_lock_generation","local_generation","manifest_hash","connection_ref","physical_digest","boot_count","phase","window","cleanup_hash","invocations","active_invocation","cleanup_binding","cleanup_reports");for(String required:new String[]{"session_id","resource_id","resource_lock_generation","local_generation","manifest_hash","connection_ref","physical_digest","boot_count","phase","window","cleanup_hash"})if(!o.has(required))throw MeshRentalCodec.reject();if(!o.isNull("window")&&!(o.get("window") instanceof JSONObject))throw MeshRentalCodec.reject();
         for(String name:new String[]{"session_id","resource_id","connection_ref"})MeshRentalCodec.id(o,name);for(String name:new String[]{"resource_lock_generation","local_generation"})MeshRentalCodec.sqlCounter(o,name,false);for(String name:new String[]{"manifest_hash","physical_digest"})MeshRentalCodec.hash(o,name);MeshRentalCodec.integer(o,"boot_count",0,Integer.MAX_VALUE);
         if(!Arrays.asList("PREPARED","CONTROLLED","STOPPING","CLEANED").contains(o.getString("phase")))throw MeshRentalCodec.reject();String cleanup=MeshJson.string(o,"cleanup_hash");if("CLEANED".equals(o.getString("phase"))?!cleanup.matches("[a-f0-9]{64}"):!cleanup.isEmpty())throw MeshRentalCodec.reject();
-        validateInvocations(o);
-        JSONObject window=o.optJSONObject("window");if(window!=null){MeshRentalCodec.fields(window,"profile_id","grant_id","grant_digest","session_version","requested_sequence","accepted_sequence","reply_identity","stopped");if(!"P11_ANDROID_RENTAL_WINDOW_1".equals(window.getString("profile_id")))throw MeshRentalCodec.reject();MeshRentalCodec.id(window,"grant_id");MeshRentalCodec.hash(window,"grant_digest");MeshRentalCodec.integer(window,"session_version",1,Long.MAX_VALUE);long requested=MeshRentalCodec.sqlCounter(window,"requested_sequence",true),accepted=MeshRentalCodec.sqlCounter(window,"accepted_sequence",true);String identity=MeshJson.string(window,"reply_identity");if(accepted>requested||requested-accepted>1||!(window.get("stopped") instanceof Boolean)||accepted==0&&!identity.isEmpty()||accepted>0&&!identity.matches("[a-f0-9]{64}"))throw MeshRentalCodec.reject();}
+        validateInvocations(o);validateCleanupMetadata(o);
+        JSONObject window=o.optJSONObject("window");if(window!=null){MeshRentalCodec.fields(window,"profile_id","grant_id","grant_digest","session_version","requested_sequence","accepted_sequence","reply_identity","stopped");if(!"P11_ANDROID_RENTAL_WINDOW_1".equals(window.getString("profile_id")))throw MeshRentalCodec.reject();MeshRentalCodec.id(window,"grant_id");MeshRentalCodec.hash(window,"grant_digest");MeshRentalCodec.integer(window,"session_version",1,Long.MAX_VALUE);long requested=MeshRentalCodec.sqlCounter(window,"requested_sequence",true),accepted=MeshRentalCodec.sqlCounter(window,"accepted_sequence",true);String identity=MeshJson.string(window,"reply_identity");if("CLEANED".equals(o.getString("phase"))&&!window.getBoolean("stopped"))throw MeshRentalCodec.reject();if(accepted>requested||requested-accepted>1||!(window.get("stopped") instanceof Boolean)||accepted==0&&!identity.isEmpty()||accepted>0&&!identity.matches("[a-f0-9]{64}"))throw MeshRentalCodec.reject();}
+    }
+    private static JSONObject copyMetadata(JSONObject value)throws Exception{return MeshJson.parse(value.toString().getBytes(StandardCharsets.UTF_8),131072);}
+    private static void validateCleanupMetadata(JSONObject owner)throws Exception{
+        JSONObject binding=owner.optJSONObject("cleanup_binding");
+        if(owner.has("cleanup_binding")&&binding==null)throw MeshRentalCodec.reject();
+        if(binding!=null){MeshRentalCleanup.validateBinding(binding);JSONObject scope=binding.getJSONObject("scope");for(String field:new String[]{"session_id","resource_id","resource_lock_generation"})if(!owner.getString(field).equals(scope.getString(field)))throw MeshRentalCodec.reject();if(!owner.getString("manifest_hash").equals(scope.getString("execution_manifest_hash")))throw MeshRentalCodec.reject();}
+        if(!owner.has("cleanup_reports"))return;
+        if(binding==null||!"CLEANED".equals(owner.getString("phase")))throw MeshRentalCodec.reject();JSONArray reports=owner.getJSONArray("cleanup_reports");if(reports.length()<1||reports.length()>4)throw MeshRentalCodec.reject();
+        JSONObject previous=null;Set<String> keys=new HashSet<>();
+        for(int i=0;i<reports.length();i++){
+            JSONObject report=reports.getJSONObject(i);MeshRentalCodec.fields(report,"original_key","original_body_utf8","original_receipt_utf8");String key=MeshJson.string(report,"original_key");if(!key.matches("[A-Za-z][A-Za-z0-9_-]{7,127}")||!keys.add(key))throw MeshRentalCodec.reject();
+            byte[] body=MeshRentalCodec.ascii(MeshJson.string(report,"original_body_utf8"));try{
+                JSONObject assertion=MeshRentalCleanup.verifyBody(body,binding);if(!owner.getString("cleanup_hash").equals(assertion.getString("cleanup_manifest_hash")))throw MeshRentalCodec.reject();
+                if(previous!=null){byte[] old=MeshRentalCodec.ascii(previous.getString("original_body_utf8")),receipt=previous.getString("original_receipt_utf8").getBytes(StandardCharsets.UTF_8);try{JSONObject rejected=MeshRentalCleanup.receipt(receipt,binding,old);if(!"REJECTED".equals(rejected.getString("verification_state"))||assertion.getLong("expected_version")!=rejected.getJSONObject("session").getLong("version"))throw MeshRentalCodec.reject();}finally{Arrays.fill(old,(byte)0);Arrays.fill(receipt,(byte)0);}}
+                String saved=MeshJson.string(report,"original_receipt_utf8");if(!saved.isEmpty()){byte[] raw=saved.getBytes(StandardCharsets.UTF_8);try{MeshRentalCleanup.receipt(raw,binding,body);}finally{Arrays.fill(raw,(byte)0);}}
+            }finally{Arrays.fill(body,(byte)0);}previous=report;
+        }
+    }
+    private JSONObject cleanupOwner(String session,String local)throws Exception{
+        check();if(session==null||!session.matches("[A-Za-z][A-Za-z0-9_-]{2,127}")||local==null||!local.matches("[1-9][0-9]{0,18}"))throw MeshRentalCodec.reject();
+        JSONObject current=state.optJSONObject("owner");if(current!=null&&local.equals(current.getString("local_generation"))&&session.equals(current.getString("session_id")))return requireCleaned(current);
+        JSONArray history=state.getJSONArray("history");for(int i=0;i<history.length();i++){JSONObject row=history.getJSONObject(i);if(local.equals(row.getString("local_generation"))&&session.equals(row.getString("session_id")))return requireCleaned(row);}throw MeshRentalCodec.reject();
+    }
+    private static JSONObject requireCleaned(JSONObject row)throws Exception{validateOwner(row);if(!"CLEANED".equals(row.getString("phase"))||!row.has("cleanup_binding"))throw new IOException("MESH_RENTAL_CLEANUP_SCOPE_UNAVAILABLE");return row;}
+    /** Safe recovery metadata from retained original rows, never current owner authority. */
+    public synchronized JSONObject cleanupOriginal(String session,String local)throws Exception{return copyMetadata(cleanupOwner(session,local));}
+    public synchronized JSONArray cleanupOwners()throws Exception{
+        check();JSONArray out=new JSONArray(),history=state.getJSONArray("history");for(int i=0;i<history.length();i++){JSONObject row=history.getJSONObject(i);out.put(new JSONObject().put("session_id",row.getString("session_id")).put("local_generation",row.getString("local_generation")));}
+        JSONObject current=state.optJSONObject("owner");if(current!=null&&"CLEANED".equals(current.getString("phase")))out.put(new JSONObject().put("session_id",current.getString("session_id")).put("local_generation",current.getString("local_generation")));return out;
+    }
+    private List<JSONObject> cleanupReferences()throws Exception{
+        List<JSONObject> rows=new ArrayList<>();JSONArray history=state.getJSONArray("history");for(int i=0;i<history.length();i++)rows.add(history.getJSONObject(i));JSONObject current=state.optJSONObject("owner");if(current!=null)rows.add(current);return rows;
+    }
+    /** UI projection contains no signature, request body, endpoint or credentials. */
+    public synchronized JSONObject cleanupSummary()throws Exception{
+        check();if(cleanupProjection!=null)return copyMetadata(cleanupProjection);JSONArray out=new JSONArray();for(JSONObject owner:cleanupReferences()){
+            if(!"CLEANED".equals(owner.getString("phase")))continue;
+            String verification=owner.has("cleanup_binding")?"NOT_REPORTED":"LEGACY_SCOPE_UNAVAILABLE";JSONObject receipt=null;JSONArray saved=owner.optJSONArray("cleanup_reports");
+            if(saved!=null){JSONObject report=saved.getJSONObject(saved.length()-1);verification="UNKNOWN";String raw=report.getString("original_receipt_utf8");if(!raw.isEmpty()){byte[] body=MeshRentalCodec.ascii(report.getString("original_body_utf8")),wire=raw.getBytes(StandardCharsets.UTF_8);try{receipt=MeshRentalCleanup.receipt(wire,owner.getJSONObject("cleanup_binding"),body);verification=receipt.getString("verification_state");}finally{Arrays.fill(body,(byte)0);Arrays.fill(wire,(byte)0);}}}
+            JSONObject row=new JSONObject().put("session_id",owner.getString("session_id")).put("local_generation",owner.getString("local_generation")).put("verification_state",verification).put("physical_released",receipt!=null&&receipt.getBoolean("physical_released")).put("budget_released",false).put("report_count",saved==null?0:saved.length());if(receipt!=null)row.put("report_id",receipt.getString("report_id"));out.put(row);
+        }
+        cleanupProjection=new JSONObject().put("profile_id","P11_ANDROID_RENTAL_CLEANUP_STATUS_1").put("items",out).put("billing_authority",false);return copyMetadata(cleanupProjection);
+    }
+    public synchronized JSONObject cleanupReport(String session,String local)throws Exception{JSONObject owner=cleanupOwner(session,local);JSONArray rows=owner.optJSONArray("cleanup_reports");return rows==null?null:copyMetadata(rows.getJSONObject(rows.length()-1));}
+    private void commitCleanupReports(JSONObject owner,JSONArray next)throws Exception{
+        Object previous=owner.has("cleanup_reports")?owner.get("cleanup_reports"):null;owner.put("cleanup_reports",next);
+        try{validate(state.getString("installation_id"));byte[] raw=state.toString().getBytes(StandardCharsets.UTF_8);try{metadataCapacity(raw.length);MeshJson.parse(raw,131072);}finally{Arrays.fill(raw,(byte)0);}}
+        catch(Exception rejected){if(previous==null)owner.remove("cleanup_reports");else owner.put("cleanup_reports",previous);throw rejected;}
+        persist();
+    }
+    public synchronized void saveCleanupReport(String session,String local,String key,byte[] exactBody,boolean retryRejected)throws Exception{
+        JSONObject owner=cleanupOwner(session,local),binding=owner.getJSONObject("cleanup_binding");JSONObject assertion=MeshRentalCleanup.verifyBody(exactBody,binding);if(!owner.getString("cleanup_hash").equals(assertion.getString("cleanup_manifest_hash"))||key==null||!key.matches("[A-Za-z][A-Za-z0-9_-]{7,127}"))throw MeshRentalCodec.reject();
+        JSONArray rows=owner.optJSONArray("cleanup_reports"),next=new JSONArray();if(rows!=null){if(!retryRejected||rows.length()>=4)throw MeshRentalCodec.reject();JSONObject prior=rows.getJSONObject(rows.length()-1);byte[] original=MeshRentalCodec.ascii(prior.getString("original_body_utf8")),receipt=prior.getString("original_receipt_utf8").getBytes(StandardCharsets.UTF_8);try{JSONObject decision=MeshRentalCleanup.receipt(receipt,binding,original);if(!"REJECTED".equals(decision.getString("verification_state"))||assertion.getLong("expected_version")!=decision.getJSONObject("session").getLong("version"))throw MeshRentalCodec.reject();}finally{Arrays.fill(original,(byte)0);Arrays.fill(receipt,(byte)0);}for(int i=0;i<rows.length();i++)next.put(copyMetadata(rows.getJSONObject(i)));}else if(retryRejected)throw MeshRentalCodec.reject();
+        int count=0;JSONArray all=state.getJSONArray("history");for(int i=0;i<all.length();i++)count+=all.getJSONObject(i).optJSONArray("cleanup_reports")==null?0:all.getJSONObject(i).getJSONArray("cleanup_reports").length();JSONObject current=state.optJSONObject("owner");if(current!=null&&current.optJSONArray("cleanup_reports")!=null)count+=current.getJSONArray("cleanup_reports").length();if(count>=16)throw new IOException("MESH_RENTAL_HISTORY_LIMIT");
+        next.put(new JSONObject().put("original_key",key).put("original_body_utf8",new String(exactBody,StandardCharsets.US_ASCII)).put("original_receipt_utf8",""));commitCleanupReports(owner,next);
+    }
+    public synchronized void saveCleanupReceipt(String session,String local,String key,byte[] body,byte[] raw)throws Exception{
+        JSONObject owner=cleanupOwner(session,local),binding=owner.getJSONObject("cleanup_binding");JSONObject receipt=MeshRentalCleanup.receipt(raw,binding,body);JSONArray rows=owner.getJSONArray("cleanup_reports"),next=new JSONArray();
+        for(int i=0;i<rows.length();i++)next.put(copyMetadata(rows.getJSONObject(i)));JSONObject report=next.getJSONObject(next.length()-1);
+        if(!key.equals(report.getString("original_key"))||!Arrays.equals(body,MeshRentalCodec.ascii(report.getString("original_body_utf8"))))throw MeshRentalCodec.reject();String prior=report.getString("original_receipt_utf8");if(!prior.isEmpty()){byte[] saved=prior.getBytes(StandardCharsets.UTF_8);try{MeshRentalCleanup.progression(MeshRentalCleanup.receipt(saved,binding,body),receipt);}finally{Arrays.fill(saved,(byte)0);}}
+        report.put("original_receipt_utf8",new String(raw,StandardCharsets.UTF_8));commitCleanupReports(owner,next);
     }
     private static void validateInvocations(JSONObject o)throws Exception{
         boolean rowsPresent=o.has("invocations"),activePresent=o.has("active_invocation");if(rowsPresent!=activePresent)throw MeshRentalCodec.reject();if(!rowsPresent)return;
@@ -71,17 +134,38 @@ public final class MeshRentalStore implements AutoCloseable {
         JSONObject received=upload.getJSONObject("received");if(received.length()!=inputs.descriptors().length())throw MeshRentalCodec.reject();
         for(java.util.Iterator<String> it=received.keys();it.hasNext();){String id=it.next();JSONObject asset=inputs.asset(id);long n=MeshRentalCodec.integer(received,id,0,asset.getLong("bytes"));if(n!=asset.getLong("bytes")&&n%MeshRentalInputs.CHUNK!=0||n>0&&!upload.getBoolean("request_ready"))throw MeshRentalCodec.reject();}
     }
+    /** Reserve worst escaped bounded receipt space for every unresolved report.
+     * Later invocations/approvals cannot consume the recovery reservation. */
+    private void metadataCapacity(int bytes)throws Exception{
+        long reserved=bytes;
+        for(JSONObject owner:cleanupReferences()){
+            JSONArray reports=owner.optJSONArray("cleanup_reports");if(reports==null)continue;JSONObject binding=owner.getJSONObject("cleanup_binding");
+            for(int i=0;i<reports.length();i++){
+                JSONObject report=reports.getJSONObject(i);String saved=report.getString("original_receipt_utf8");boolean unresolved=saved.isEmpty();
+                if(!unresolved){byte[] body=MeshRentalCodec.ascii(report.getString("original_body_utf8")),wire=saved.getBytes(StandardCharsets.UTF_8);try{unresolved="PENDING".equals(MeshRentalCleanup.receipt(wire,binding,body).getString("verification_state"));}finally{Arrays.fill(body,(byte)0);Arrays.fill(wire,(byte)0);}}
+                if(unresolved)reserved=Math.addExact(reserved,Math.max(0,RESERVED_RECEIPT_JSON_BYTES-JSONObject.quote(saved).getBytes(StandardCharsets.UTF_8).length));
+            }
+        }
+        if(reserved>MAXIMUM_METADATA_BYTES)throw new IOException("MESH_RENTAL_HISTORY_LIMIT");
+    }
     private void persist()throws Exception{
-        check();byte[] clear=null;try{validate(state.getString("installation_id"));clear=state.toString().getBytes(StandardCharsets.UTF_8);if(clear.length>131072)throw MeshRentalCodec.reject();MeshJson.parse(clear,131072);MeshDeviceIdentity.write(file,wrapping.seal(clear,aad));}catch(Exception error){poisoned=true;throw new IOException("MESH_RENTAL_UNKNOWN_COMMIT_RETAINED");}finally{if(clear!=null)Arrays.fill(clear,(byte)0);}
+        check();byte[] clear=null;JSONObject next;
+        try{
+            validate(state.getString("installation_id"));clear=state.toString().getBytes(StandardCharsets.UTF_8);metadataCapacity(clear.length);next=MeshJson.parse(clear,131072);
+        }catch(Exception rejected){if(clear!=null)Arrays.fill(clear,(byte)0);cleanupProjection=null;if(lastCommitted!=null)state=copyMetadata(lastCommitted);throw rejected;}
+        try{MeshDeviceIdentity.write(file,wrapping.seal(clear,aad));lastCommitted=next;cleanupProjection=null;}
+        catch(Exception unknown){poisoned=true;throw new IOException("MESH_RENTAL_UNKNOWN_COMMIT_RETAINED");}
+        finally{Arrays.fill(clear,(byte)0);}
     }
     public synchronized boolean held(){if(poisoned)return true;JSONObject o=state.optJSONObject("owner");return o!=null&&!"CLEANED".equals(o.optString("phase"));}
     public synchronized void approve(byte[] raw,String deviceKey)throws Exception{check();if(held())throw new IOException("MESH_RENTAL_ORIGINAL_OWNER_REQUIRES_RECOVERY");MeshRentalPreparation p=new MeshRentalPreparation(raw,deviceKey);p.prepareAt(InstantNow.wall());JSONObject prior=state.optJSONObject("owner");if(prior!=null&&state.getJSONArray("history").length()>=16)throw new IOException("MESH_RENTAL_HISTORY_LIMIT");state.put("approval",p.config());persist();}
     public synchronized MeshRentalPreparation approval(String deviceKey)throws Exception{check();JSONObject approval=state.optJSONObject("approval");if(approval==null)throw new IOException("MESH_RENTAL_NOT_APPROVED");return new MeshRentalPreparation(approval.toString().getBytes(StandardCharsets.UTF_8),deviceKey);}
     public synchronized String reserve(MeshRentalPreparation p,int boot)throws Exception{
         check();p.prepareAt(InstantNow.wall());if(boot<0||held()||state.optJSONObject("approval")==null||!MeshRentalCodec.same(state.getJSONObject("approval"),p.config()))throw MeshRentalCodec.reject();
-        JSONObject prior=state.optJSONObject("owner");if(prior!=null){JSONArray history=state.getJSONArray("history");if(history.length()>=16)throw new IOException("MESH_RENTAL_HISTORY_LIMIT");history.put(MeshJson.copy(prior));}
+        for(JSONObject ref:cleanupReferences())if(p.session.equals(ref.getString("session_id")))throw new IOException("MESH_RENTAL_ORIGINAL_SESSION_ALREADY_RESERVED");
+        JSONObject prior=state.optJSONObject("owner");if(prior!=null){JSONArray history=state.getJSONArray("history");if(history.length()>=16)throw new IOException("MESH_RENTAL_HISTORY_LIMIT");history.put(copyMetadata(prior));}
         long generation=Math.addExact(MeshRentalCodec.sqlCounter(state,"local_generation",true),1);String local=Long.toString(generation);
-        state.put("owner",new JSONObject().put("session_id",p.session).put("resource_id",p.resource).put("resource_lock_generation",p.generation).put("local_generation",local).put("manifest_hash",p.manifestHash).put("connection_ref",p.connection).put("physical_digest",p.physicalHash).put("boot_count",boot).put("phase","PREPARED").put("window",JSONObject.NULL).put("cleanup_hash",""));state.put("local_generation",local);persist();return local;
+        state.put("owner",new JSONObject().put("session_id",p.session).put("resource_id",p.resource).put("resource_lock_generation",p.generation).put("local_generation",local).put("manifest_hash",p.manifestHash).put("connection_ref",p.connection).put("physical_digest",p.physicalHash).put("boot_count",boot).put("phase","PREPARED").put("window",JSONObject.NULL).put("cleanup_hash","").put("cleanup_binding",MeshRentalCleanup.binding(p)));state.put("local_generation",local);persist();return local;
     }
     private JSONObject owner(MeshRentalPreparation p,String local)throws Exception{check();JSONObject o=state.optJSONObject("owner");if(o==null||!p.session.equals(o.getString("session_id"))||!p.resource.equals(o.getString("resource_id"))||!p.generation.equals(o.getString("resource_lock_generation"))||!p.manifestHash.equals(o.getString("manifest_hash"))||!local.equals(o.getString("local_generation")))throw MeshRentalCodec.reject();return o;}
     public synchronized void current(MeshRentalPreparation p,String local)throws Exception{JSONObject o=owner(p,local);if(!Arrays.asList("PREPARED","CONTROLLED").contains(o.getString("phase")))throw MeshRentalCodec.reject();}
@@ -91,7 +175,7 @@ public final class MeshRentalStore implements AutoCloseable {
     }
     public synchronized void controlled(MeshRentalPreparation p,String local)throws Exception{JSONObject o=owner(p,local);if(!"PREPARED".equals(o.getString("phase"))||o.optJSONObject("window")==null||o.getJSONObject("window").getBoolean("stopped"))throw MeshRentalCodec.reject();o.put("phase","CONTROLLED");persist();}
     public synchronized void stopping(MeshRentalPreparation p,String local)throws Exception{JSONObject o=owner(p,local);if("CLEANED".equals(o.getString("phase")))return;o.put("phase","STOPPING");JSONObject window=o.optJSONObject("window");if(window!=null)window.put("stopped",true);persist();}
-    public synchronized void cleaned(MeshRentalPreparation p,String local,String hash)throws Exception{JSONObject o=owner(p,local);if(!"STOPPING".equals(o.getString("phase"))||!hash.matches("[a-f0-9]{64}"))throw MeshRentalCodec.reject();invocationCleanupSummary(p,local);o.put("cleanup_hash",hash).put("phase","CLEANED");persist();}
+    public synchronized void cleaned(MeshRentalPreparation p,String local,String hash)throws Exception{JSONObject o=owner(p,local);if(!"STOPPING".equals(o.getString("phase"))||!hash.matches("[a-f0-9]{64}"))throw MeshRentalCodec.reject();invocationCleanupSummary(p,local);if(!o.has("cleanup_binding")){if(!MeshRentalCodec.same(state.getJSONObject("approval"),p.config()))throw MeshRentalCodec.reject();o.put("cleanup_binding",MeshRentalCleanup.binding(p));}o.put("cleanup_hash",hash).put("phase","CLEANED");persist();}
     /** Original-session inbox. HMAC binds request bytes and the receiver-owned
      * result key inside encrypted metadata; no request hash is published. */
     private JSONObject invocations(JSONObject owner)throws Exception{

@@ -1,0 +1,308 @@
+{
+  "schema": "p11.android-rental-cleanup-source/1",
+  "authority": "docs/技术开发/附录-Android原清理签名回执与恢复源码.md",
+  "phase": "CODE_FIRST",
+  "upstream_commit": "0ca9445b1196ebd808b7c186ceda6ca79ffe0831",
+  "requirements": [
+    {
+      "id": "ACR-001",
+      "title": "原scope",
+      "constraint": "同原session/order/双方/device/resource/remote generation/environment与执行清单；不是新执行权",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-002",
+      "title": "分离摘要",
+      "constraint": "真实cleanup hash独立于execution manifest hash；本机CLEANED事实才可签名",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-003",
+      "title": "固定签名",
+      "constraint": "逐原ASCII/LF字段与末尾LF同Go；独立设备Ed25519钥而非grant或TLS钥",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-004",
+      "title": "稳定正文",
+      "constraint": "CleanupWrite固定Go字段顺序、true事实、canonical generation/signature；排版不改变业务消息",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-005",
+      "title": "独立控制源",
+      "constraint": "沿本人批准control origin/原设备公钥，通过原签名设备GET stopped context",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-006",
+      "title": "旧scope不借新配置",
+      "constraint": "cleanup_binding在reserve时保存，保留原transport与scope随owner/history",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-007",
+      "title": "旧数据保守",
+      "constraint": "旧无binding历史显示LEGACY_SCOPE_UNAVAILABLE，不取新approval补造过去范围",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-008",
+      "title": "旧活动恢复",
+      "constraint": "原STOPPING完成清理时只在现存approval精确相同前提补binding",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-009",
+      "title": "原历史查询",
+      "constraint": "按原session+local_generation读CLEANED历史，绝不查询/取消/更改下一物理owner",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-010",
+      "title": "不复活同会话",
+      "constraint": "同session已有owner或history时reserve拒绝，不给旧grant第二次占位",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-011",
+      "title": "先持久后POST",
+      "constraint": "cleanup_reports中的原key/exact ASCII正文先原日志AEAD持久，再发送",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-012",
+      "title": "未知重传",
+      "constraint": "网络失败/503/截断不换key/body/version，不获取新context或重推理",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-013",
+      "title": "已收件查询",
+      "constraint": "保留PENDING回执后GET最新原报告决定，终态本地只读，不重建POST",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-014",
+      "title": "拒绝后重报",
+      "constraint": "保留原REJECTED及其version后显式重报，旧报告/拒绝不可变，最多4版",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-015",
+      "title": "完整回执",
+      "constraint": "scope/report/digest/hash/time/会话状态版本/预算字段与原请求绑定，false authority字段仍必填",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-016",
+      "title": "不算资金",
+      "constraint": "PENDING无physical release，CONFIRMED只原槽，budget_released=false，usage/charge字段拒绝",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-017",
+      "title": "单向进度",
+      "constraint": "同原PENDING可到原CONFIRMED/REJECTED；已保存终态不能被迟到回包改写",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-018",
+      "title": "串行有主I/O",
+      "constraint": "一个report/recoverOne完整use，包括本机历史扫描；关闭不能漏掉前置阶段",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-019",
+      "title": "单调期限",
+      "constraint": "每完整use固定35秒总期限，独立deadline worker取消原HTTP，不随分块/重试延长",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-020",
+      "title": "真实关闭",
+      "constraint": "beginClose先挡新操作/取消，再等待use与deadline executor终止，最后关原journal/identity",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-021",
+      "title": "设备原身份",
+      "constraint": "发送和读原终态前都核当前identity公钥等于原binding，不因换钥恢复旧签名权",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-022",
+      "title": "真实完成点",
+      "constraint": "控制器closeRental实际owner.close完成后、afterReboot实际清理后尝试报送；失败保留原报告",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-023",
+      "title": "不影响本机事实",
+      "constraint": "远端未知不伪造成功，不将实际已清理事实回绕成执行，不释放平台预算",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-024",
+      "title": "有界日志",
+      "constraint": "16报告全局/4每会话/131072元数据；未知提交poison保守关闭",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-025",
+      "title": "回执容量",
+      "constraint": "未完成报告预留32770序列化字节；后续approval/inbox不能挤占恢复空间",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-026",
+      "title": "确定性拒绝",
+      "constraint": "校验/配额拒绝在I/O前回到lastCommitted；实际写入不确定仍保留原owner/poison",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-027",
+      "title": "安全投影",
+      "constraint": "状态只含原session/local代数/report id/verification与false资金，不展示签名正文/endpoint/密钥",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-028",
+      "title": "恢复选择",
+      "constraint": "先恢复UNKNOWN/未报，再PENDING；另有逐原报告选择，避免待审核条目阻塞后续补报",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-029",
+      "title": "明确重报UI",
+      "constraint": "本人选择原REJECTED并确认后新增报告；普通同步不自动进入新报告",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-030",
+      "title": "源码测试",
+      "constraint": "16项签名/篡改/AEAD重开/旧历史/拒绝链/真实HTTP截断/关闭join/容量/UNKNOWN定义未运行",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-031",
+      "title": "历史未篡改",
+      "constraint": "原RLC与AR/ARI合同是历史时点；本ACR增量覆盖Android清理报告未接通描述，不重跑旧作者",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ACR-032",
+      "title": "完整范围",
+      "constraint": "同一R026全56/222保留ACTIVE；独立证据/ready/可信小时/续租/资金仍待，CF02后统一验证",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    }
+  ],
+  "tests": [
+    {
+      "id": "ACR-001",
+      "name": "fixedMessageAndWire",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-002",
+      "name": "allScopeBound",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-003",
+      "name": "strictReceipt",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-004",
+      "name": "encryptedOriginalReopen",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-005",
+      "name": "rejectedVersionChain",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-006",
+      "name": "historyNotNextOwner",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-007",
+      "name": "onlyLocalCleaned",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-008",
+      "name": "lostReplyOriginalNetwork",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-009",
+      "name": "closeCancelsAndJoins",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-010",
+      "name": "legacyScopeUnavailable",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-011",
+      "name": "capacityRetainsHealthyJournal",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-012",
+      "name": "sameSessionCannotReadmit",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-013",
+      "name": "immutableTerminalReceipt",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-014",
+      "name": "invalidContextAndUnknownJournal",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-015",
+      "name": "reservedReceiptSpace",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ACR-016",
+      "name": "retryUnknownUsesOriginalReport",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalCleanupCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "remaining": [
+    "独立物理停工/残留证据实际生产、审核和撤销工作台；设备自报和测试SQL不代替独立核验",
+    "双方ready生产、独立可用区间/可信小时、付费续租及其资金与原条款应用",
+    "预算/计量资格/累计账务/含费退款/个人卖家佣金到账对账与恢复；物理FREE不代表资金关闭",
+    "Android同启动周期崩溃、旧无binding清理历史/丢钥/路径冲突/未知root/证书轮换等明确受控恢复",
+    "标准媒体SDK与跨设备原会话relay/独立买方配对、Android LLM/音频/3D/JNI E2E及分段缓存",
+    "完整低权限原生运行包/LM Studio兼容与跨平台、全局内存磁盘背压及其余全56/222生产和测试源码",
+    "CF02全量源码齐备后集中构建测试修复/适用真机真实渠道密码性能验收/新媒体及最终源码交付"
+  ],
+  "product_validation": "NOT_RUN"
+}

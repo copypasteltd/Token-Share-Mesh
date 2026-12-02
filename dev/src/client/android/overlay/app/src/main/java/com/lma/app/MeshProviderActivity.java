@@ -60,6 +60,9 @@ public final class MeshProviderActivity extends Activity {
         button("准备原小时租赁",Color.rgb(217,255,102),()->withControl(c->observe(c.prepareRental(),value->show("已保留原租赁准备，等待就绪确认"))));
         button("同步原租赁状态",Color.WHITE,()->withControl(c->observe(c.refreshRentalControl(),value->show("已同步原租赁状态"))));
         button("重启后恢复原租赁",Color.WHITE,()->withControl(c->observe(c.recoverRentalAfterReboot(),value->show("原租赁准备已清理"))));
+        button("同步原租赁清理回执",Color.WHITE,()->withControl(c->observe(c.retryRentalCleanupReports(),this::showCleanupRecovery)));
+        button("选择原清理报告恢复",Color.WHITE,()->withControl(c->observe(c.rentalCleanupStatus(),this::chooseOriginalCleanup)));
+        button("拒绝后重新报告清理",Color.WHITE,()->withControl(c->observe(c.rentalCleanupStatus(),this::chooseRejectedCleanup)));
         button("重新提交原执行回执",Color.WHITE,()->withControl(c->observe(c.retryReports(),value->show("已处理可恢复的原执行回执"))));
         button("重试原任务清理",Color.WHITE,()->withControl(c->observe(c.retryOwnedCleanup(),value->show("原任务已清理，请重新检查共享条件"))));
         button("设备重启后恢复",Color.WHITE,()->withControl(c->observe(c.recoverAfterReboot(),value->show("已恢复原设备占用记录，请重新开启共享"))));
@@ -75,7 +78,10 @@ public final class MeshProviderActivity extends Activity {
     private void refresh(){if(controller==null||status==null)return;JSONObject state=controller.status();String phase=state.optString("state");
         String label="DISABLED".equals(phase)?"共享已关闭":"APPROVED".equals(phase)?"配置已批准":"READY".equals(phase)?"本机已准备":"EXECUTING".equals(phase)?"正在执行原任务":"QUARANTINED".equals(phase)?"原任务需要恢复":"正在处理";
         if("RENTAL_APPROVED".equals(phase))label="小时租赁配置已批准";if("RENTAL_PREPARED".equals(phase))label="原租赁已保留准备";if("RENTAL_CONTROLLED".equals(phase))label="原租赁状态已确认";if("RENTAL_EXECUTING".equals(phase))label="正在执行原会话调用";
-        status.setText(label+"\n"+state.optString("model_name")+"\n"+(state.optBoolean("market_qualified")?"设备资格已确认":"市场接单尚未开放"));
+        JSONObject cleanup=state.optJSONObject("rental_cleanup");org.json.JSONArray reports=cleanup==null?null:cleanup.optJSONArray("items");String cleanupText="";
+        if(reports!=null&&reports.length()>0){JSONObject last=reports.optJSONObject(reports.length()-1);if(last!=null)cleanupText="\n租赁清理："+cleanupLabel(last.optString("verification_state"))+"\n清理回执不代表费用或到账确认";}
+        if(state.optBoolean("cleanup_report_busy"))cleanupText="\n正在同步原清理回执；不会重新执行";
+        status.setText(label+"\n"+state.optString("model_name")+"\n"+(state.optBoolean("market_qualified")?"设备资格已确认":"市场接单尚未开放")+cleanupText);
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);if(request!=IMPORT_APPROVAL&&request!=IMPORT_RENTAL||result!=RESULT_OK||data==null)return;Uri uri=data.getData();final boolean rental=request==IMPORT_RENTAL;
@@ -95,8 +101,45 @@ public final class MeshProviderActivity extends Activity {
             });
         }catch(Exception error){main.post(()->{if(!destroyed)show("配置未导入，请检查文件是否完整");});}finally{if(raw!=null)Arrays.fill(raw,(byte)0);}});
     }
+    private static String cleanupLabel(String state){
+        if("PENDING".equals(state))return "等待独立核验";
+        if("CONFIRMED".equals(state))return "原物理槽已独立确认";
+        if("REJECTED".equals(state))return "核验未通过，原报告保留";
+        if("UNKNOWN".equals(state))return "回执未知，可恢复原请求";
+        if("LEGACY_SCOPE_UNAVAILABLE".equals(state))return "旧范围需受控恢复";
+        return "本机已清理，报告尚未确认";
+    }
+    private void showCleanupRecovery(JSONObject result){
+        JSONObject receipt=result.optJSONObject("receipt");
+        if(receipt!=null)show(cleanupLabel(receipt.optString("verification_state"))+"；不代表计费或到账");
+        else show(result.optInt("legacy_scope_unavailable",0)>0?"旧清理记录缺原范围，不能自动补报":"暂无可自动恢复的原清理报告");
+    }
+    private void chooseOriginalCleanup(JSONObject result){
+        org.json.JSONArray rows=result.optJSONArray("items");java.util.List<JSONObject> originals=new java.util.ArrayList<>();java.util.List<String> labels=new java.util.ArrayList<>();
+        if(rows!=null)for(int i=0;i<rows.length();i++){JSONObject row=rows.optJSONObject(i);if(row!=null&&java.util.Arrays.asList("PENDING","UNKNOWN","NOT_REPORTED").contains(row.optString("verification_state"))){originals.add(row);labels.add(row.optString("session_id")+" / "+cleanupLabel(row.optString("verification_state")));}}
+        if(originals.isEmpty()){show("没有待恢复的原清理报告");return;}
+        new AlertDialog.Builder(this).setTitle("恢复原报告，不重新执行").setItems(labels.toArray(new String[0]),(dialog,index)->{JSONObject row=originals.get(index);withControl(c->observe(c.retryOriginalRentalCleanup(row.optString("session_id"),row.optString("local_generation")),value->show(cleanupLabel(value.optString("verification_state"))+"；资金仍单独核实")));}).setNegativeButton("取消",null).show();
+    }
+    private void chooseRejectedCleanup(JSONObject result){
+        org.json.JSONArray rows=result.optJSONArray("items");
+        java.util.List<JSONObject> rejected=new java.util.ArrayList<>();java.util.List<String> labels=new java.util.ArrayList<>();
+        if(rows!=null)for(int i=0;i<rows.length();i++){
+            JSONObject row=rows.optJSONObject(i);
+            if(row!=null&&"REJECTED".equals(row.optString("verification_state"))){rejected.add(row);labels.add(row.optString("session_id")+" / 本机代次 "+row.optString("local_generation"));}
+        }
+        if(rejected.isEmpty()){show("没有已保存的独立拒绝回执；未知结果请先同步原报告");return;}
+        new AlertDialog.Builder(this).setTitle("选择原清理报告").setItems(labels.toArray(new String[0]),(dialog,index)->{
+            JSONObject row=rejected.get(index);
+            new AlertDialog.Builder(this).setTitle("确认重新报告原清理")
+                .setMessage("仅为同一已清理会话追加新版本签名报告，旧拒绝记录仍保留。不会启动模型、自动批准核验、收费或释放预算。")
+                .setPositiveButton("确认重新报告",(d,w)->withControl(c->observe(c.retryRejectedRentalCleanup(row.optString("session_id"),row.optString("local_generation")),value->show(cleanupLabel(value.optString("verification_state"))+"；预算仍待单独核实"))))
+                .setNegativeButton("取消",null).show();
+        }).setNegativeButton("取消",null).show();
+    }
     private String friendly(Throwable error){
         Throwable cause=error;while(cause.getCause()!=null)cause=cause.getCause();String code=cause.getMessage();
+        if(code!=null&&code.contains("CLEANUP_REPORT_PENDING"))return "原清理回执尚未确认；请稍后恢复原请求，不会重新执行";
+        if(code!=null&&code.contains("CLEANUP_SCOPE_UNAVAILABLE"))return "旧清理记录缺少原批准范围，请保留记录并进行受控恢复";
         if(code!=null&&code.contains("REBOOT_REQUIRED"))return "请先重启手机，再恢复原任务；不会强行清空占用";
         if(code!=null&&(code.contains("DISABLE_BEFORE")||code.contains("DISABLE_AND_CLEAN")))return "请先暂停共享，并完成原任务清理";
         if(code!=null&&code.contains("RENTAL_TLS_NOT_INITIALIZED"))return "请先显式初始化本机数据通道证书，再独立核对指纹并导入配置";
