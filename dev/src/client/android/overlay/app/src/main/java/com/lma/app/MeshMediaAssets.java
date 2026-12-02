@@ -15,17 +15,20 @@ public final class MeshMediaAssets {
     private final Map<String,File> roles=new HashMap<>();
     private final JSONArray receipts=new JSONArray();
     public MeshMediaAssets(MeshLease lease,File privateWork,Source source,Check check,Ownership owner)throws Exception{
-        if(!lease.inputs.isEmpty()&&source==null)throw new IOException("MESH_PRIVATE_ASSET_SOURCE_REQUIRED");
+        this(lease.inputs,privateWork,source,check,owner);
+    }
+    public MeshMediaAssets(java.util.List<MeshLease.InputAsset> assets,File privateWork,Source source,Check check,Ownership owner)throws Exception{
+        if(!assets.isEmpty()&&source==null)throw new IOException("MESH_PRIVATE_ASSET_SOURCE_REQUIRED");
         byte[] buffer=new byte[65536];
         try{
-            for(MeshLease.InputAsset asset:lease.inputs){
+            for(MeshLease.InputAsset asset:assets){
                 check.run();File output=new File(privateWork,"input-"+UUID.randomUUID()+".bin");MessageDigest digest=MessageDigest.getInstance("SHA-256");long bytes=0;
                 InputStream opened=source.openOriginal(asset.id);
                 if(opened==null)throw new IOException("MESH_INPUT_STREAM_MISSING");
-                try(InputStream input=opened;FileOutputStream target=new FileOutputStream(output)){
+                try(InputStream input=opened;java.nio.channels.FileChannel target=java.nio.channels.FileChannel.open(output.toPath(),java.nio.file.StandardOpenOption.CREATE_NEW,java.nio.file.StandardOpenOption.WRITE,java.nio.file.LinkOption.NOFOLLOW_LINKS)){
                     owner.opened(input);int n;
-                    while((n=input.read(buffer))!=-1){check.run();bytes=Math.addExact(bytes,n);if(bytes>asset.bytes)throw new IOException("MESH_INPUT_BYTES");target.write(buffer,0,n);digest.update(buffer,0,n);}
-                    target.getFD().sync();
+                    while((n=input.read(buffer))!=-1){check.run();if(n==0)throw new IOException("MESH_INPUT_NO_PROGRESS");bytes=Math.addExact(bytes,n);if(bytes>asset.bytes)throw new IOException("MESH_INPUT_BYTES");java.nio.ByteBuffer block=java.nio.ByteBuffer.wrap(buffer,0,n);while(block.hasRemaining()){check.run();target.write(block);}digest.update(buffer,0,n);Arrays.fill(buffer,0,n,(byte)0);}
+                    target.force(true);
                 }finally{owner.closed(opened);}
                 if(bytes!=asset.bytes)throw new IOException("MESH_INPUT_TRUNCATED");
                 StringBuilder sha=new StringBuilder(64);for(byte b:digest.digest())sha.append(String.format(Locale.ROOT,"%02x",b&255));

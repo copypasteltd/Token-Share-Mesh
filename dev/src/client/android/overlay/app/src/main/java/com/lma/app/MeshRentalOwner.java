@@ -81,6 +81,11 @@ public final class MeshRentalOwner implements AutoCloseable {
     public JSONObject submit(byte[] bearer,String invocation,byte[] request,byte[] key)throws Exception{
         try{authenticate(bearer,"INVOKE");authenticate(bearer,"QUEUE_SELF");authenticate(bearer,"EXPORT_SELF");MeshRentalMediaRunner m=media;if(m==null)throw MeshRentalCodec.reject();return m.submit(invocation,request,key);}finally{if(key!=null)Arrays.fill(key,(byte)0);}
     }
+    public JSONObject prepareInputs(byte[] bearer,String invocation,byte[] body,byte[] key,MeshRentalInputs inputs)throws Exception{
+        try{authenticate(bearer,"INVOKE");authenticate(bearer,"QUEUE_SELF");authenticate(bearer,"EXPORT_SELF");MeshRentalMediaRunner m=media;if(m==null)throw MeshRentalCodec.reject();return m.prepareInputs(invocation,body,key,inputs);}finally{if(key!=null)Arrays.fill(key,(byte)0);}
+    }
+    public JSONObject inputChunk(byte[] bearer,String invocation,String asset,long offset,byte[] body)throws Exception{authenticate(bearer,"INVOKE");MeshRentalMediaRunner m=media;if(m==null)throw MeshRentalCodec.reject();return m.inputChunk(invocation,asset,offset,body);}
+    public JSONObject commitInputs(byte[] bearer,String invocation,byte[] key)throws Exception{try{authenticate(bearer,"INVOKE");authenticate(bearer,"QUEUE_SELF");authenticate(bearer,"EXPORT_SELF");MeshRentalMediaRunner m=media;if(m==null)throw MeshRentalCodec.reject();return m.commitInputs(invocation,key);}finally{if(key!=null)Arrays.fill(key,(byte)0);}}
     public JSONObject invocationStatus(byte[] bearer,String invocation)throws Exception{authenticate(bearer,"QUEUE_SELF");MeshRentalMediaRunner m=media;if(m==null)throw MeshRentalCodec.reject();return m.status(invocation);}
     public JSONObject cancelInvocation(byte[] bearer,String invocation)throws Exception{authenticate(bearer,"CANCEL_SELF");MeshRentalMediaRunner m=media;if(m==null)throw MeshRentalCodec.reject();return m.cancelInvocation(invocation);}
     public byte[] readResult(byte[] bearer,String invocation,long offset,int maximum)throws Exception{authenticate(bearer,"EXPORT_SELF");return readResult(invocation,offset,maximum);}

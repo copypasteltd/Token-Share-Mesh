@@ -50,17 +50,26 @@ public final class MeshRentalStore implements AutoCloseable {
         boolean rowsPresent=o.has("invocations"),activePresent=o.has("active_invocation");if(rowsPresent!=activePresent)throw MeshRentalCodec.reject();if(!rowsPresent)return;
         JSONObject rows=o.getJSONObject("invocations");String active=MeshJson.string(o,"active_invocation");if(rows.length()>16||!active.isEmpty()&&!rows.has(active))throw MeshRentalCodec.reject();
         for(java.util.Iterator<String> it=rows.keys();it.hasNext();){String id=it.next();if(!id.matches("[A-Za-z][A-Za-z0-9_-]{2,127}"))throw MeshRentalCodec.reject();JSONObject r=rows.getJSONObject(id);
-            MeshJson.fields(r,"phase","input_identity","private_directory","engine_workspaces","result_name","ciphertext_sha256","ciphertext_bytes","plaintext_bytes","cleanup_hash","path_conflict","cancel_requested");
+            MeshJson.fields(r,"phase","input_identity","private_directory","engine_workspaces","result_name","ciphertext_sha256","ciphertext_bytes","plaintext_bytes","cleanup_hash","path_conflict","cancel_requested","input_upload");
             for(String name:new String[]{"phase","input_identity","private_directory","engine_workspaces","result_name","ciphertext_sha256","ciphertext_bytes","plaintext_bytes","cleanup_hash","path_conflict"})if(!r.has(name)||r.isNull(name))throw MeshRentalCodec.reject();
             if(!MeshJson.string(r,"input_identity").matches("[A-Za-z0-9_-]{43}")||!MeshJson.string(r,"private_directory").matches("[a-f0-9-]{36}")||!MeshJson.string(r,"result_name").matches("[a-f0-9]{32}\\.aead"))throw MeshRentalCodec.reject();
             if(!(r.get("path_conflict") instanceof Boolean)||r.has("cancel_requested")&&!(r.get("cancel_requested") instanceof Boolean))throw MeshRentalCodec.reject();
-            String phase=MeshJson.string(r,"phase");boolean terminal=Arrays.asList("SUCCEEDED","FAILED","RETIRED").contains(phase);if(!terminal&&!Arrays.asList("RESERVED","RUNNING","RESULT_WRITTEN").contains(phase)||terminal&&id.equals(active)||!terminal&&!id.equals(active))throw MeshRentalCodec.reject();
+            String phase=MeshJson.string(r,"phase");boolean terminal=Arrays.asList("SUCCEEDED","FAILED","RETIRED").contains(phase);if(!terminal&&!Arrays.asList("INPUT_PENDING","RESERVED","RUNNING","RESULT_WRITTEN").contains(phase)||terminal&&id.equals(active)||!terminal&&!id.equals(active))throw MeshRentalCodec.reject();
             if(terminal?!MeshJson.string(r,"cleanup_hash").matches("[a-f0-9]{64}"):!MeshJson.string(r,"cleanup_hash").isEmpty())throw MeshRentalCodec.reject();if(terminal&&r.getBoolean("path_conflict"))throw MeshRentalCodec.reject();
             boolean result=Arrays.asList("RESULT_WRITTEN","SUCCEEDED").contains(phase);long cipher=MeshRentalCodec.integer(r,"ciphertext_bytes",0,65L*1024*1024),plain=MeshRentalCodec.integer(r,"plaintext_bytes",0,64L*1024*1024);String hash=MeshJson.string(r,"ciphertext_sha256");
             if(result?cipher<1||plain<1||!hash.matches("[a-f0-9]{64}"):cipher!=0||plain!=0||!hash.isEmpty())throw MeshRentalCodec.reject();
             JSONArray paths=r.getJSONArray("engine_workspaces");if(paths.length()>32)throw MeshRentalCodec.reject();Set<String> seen=new HashSet<>();for(int i=0;i<paths.length();i++){String path=paths.getString(i);if(!path.matches("work-[a-f0-9-]{36}")||!seen.add(path))throw MeshRentalCodec.reject();}
+            if(r.has("input_upload")){JSONObject upload=r.getJSONObject("input_upload");validateUpload(upload);if(Arrays.asList("RESERVED","RUNNING","RESULT_WRITTEN","SUCCEEDED").contains(phase)){if(!upload.getBoolean("request_ready"))throw MeshRentalCodec.reject();MeshRentalInputs inputs=new MeshRentalInputs(upload.getJSONArray("assets"));for(java.util.Iterator<String> names=upload.getJSONObject("received").keys();names.hasNext();){String name=names.next();if(upload.getJSONObject("received").getLong(name)!=inputs.asset(name).getLong("bytes"))throw MeshRentalCodec.reject();}}}else if("INPUT_PENDING".equals(phase))throw MeshRentalCodec.reject();
             if("CLEANED".equals(o.getString("phase"))&&!Arrays.asList("FAILED","RETIRED").contains(phase))throw MeshRentalCodec.reject();
         }
+    }
+    private static void validateUpload(JSONObject upload)throws Exception{
+        MeshRentalCodec.fields(upload,"profile_id","directory","request_bytes","assets","received","request_ready","directory_created","reserved_bytes","key_identity");
+        if(!MeshRentalInputs.PROFILE.equals(upload.getString("profile_id"))||!MeshJson.string(upload,"directory").matches("[a-f0-9-]{36}")||!(upload.get("request_ready") instanceof Boolean)||!(upload.get("directory_created") instanceof Boolean)||upload.getBoolean("request_ready")&&!upload.getBoolean("directory_created"))throw MeshRentalCodec.reject();
+        if(!MeshJson.string(upload,"key_identity").matches("[A-Za-z0-9_-]{43}"))throw MeshRentalCodec.reject();
+        MeshRentalInputs inputs=new MeshRentalInputs(upload.getJSONArray("assets"));int request=(int)MeshRentalCodec.integer(upload,"request_bytes",1,8192);if(MeshRentalCodec.integer(upload,"reserved_bytes",1,MeshRentalInputs.MAXIMUM_BYTES+131072)!=inputs.encryptedBytes(request))throw MeshRentalCodec.reject();
+        JSONObject received=upload.getJSONObject("received");if(received.length()!=inputs.descriptors().length())throw MeshRentalCodec.reject();
+        for(java.util.Iterator<String> it=received.keys();it.hasNext();){String id=it.next();JSONObject asset=inputs.asset(id);long n=MeshRentalCodec.integer(received,id,0,asset.getLong("bytes"));if(n!=asset.getLong("bytes")&&n%MeshRentalInputs.CHUNK!=0||n>0&&!upload.getBoolean("request_ready"))throw MeshRentalCodec.reject();}
     }
     private void persist()throws Exception{
         check();byte[] clear=null;try{validate(state.getString("installation_id"));clear=state.toString().getBytes(StandardCharsets.UTF_8);if(clear.length>131072)throw MeshRentalCodec.reject();MeshJson.parse(clear,131072);MeshDeviceIdentity.write(file,wrapping.seal(clear,aad));}catch(Exception error){poisoned=true;throw new IOException("MESH_RENTAL_UNKNOWN_COMMIT_RETAINED");}finally{if(clear!=null)Arrays.fill(clear,(byte)0);}
@@ -101,7 +110,11 @@ public final class MeshRentalStore implements AutoCloseable {
     }
     /** Must precede ACK, file creation and the first model submit. A replay is
      * read-only; unfinished prior work never implicitly resubmits a model. */
-    public synchronized JSONObject reserveInvocation(MeshRentalPreparation p,String local,String id,byte[] body,byte[] resultKey)throws Exception{
+    public synchronized JSONObject reserveInvocation(MeshRentalPreparation p,String local,String id,byte[] body,byte[] resultKey)throws Exception{return reserveRecord(p,local,id,body,resultKey,null);}
+    public synchronized JSONObject reserveInputInvocation(MeshRentalPreparation p,String local,String id,byte[] body,byte[] resultKey,MeshRentalInputs inputs)throws Exception{
+        byte[] bound=inputs.identity(body);try{return reserveRecord(p,local,id,bound,resultKey,inputs.upload(body.length));}finally{Arrays.fill(bound,(byte)0);}
+    }
+    private JSONObject reserveRecord(MeshRentalPreparation p,String local,String id,byte[] body,byte[] resultKey,JSONObject upload)throws Exception{
         current(p,local);JSONObject o=owner(p,local);if(!"CONTROLLED".equals(o.getString("phase"))||id==null||!id.matches("[A-Za-z][A-Za-z0-9_-]{2,127}"))throw MeshRentalCodec.reject();
         JSONObject rows=invocations(o);String identity=fingerprint(body,resultKey);JSONObject prior=rows.optJSONObject(id);
         if(prior!=null){if(!identity.equals(prior.getString("input_identity")))throw new IOException("MESH_RENTAL_ORIGINAL_REQUEST_CHANGED");return MeshJson.copy(prior).put("new_submission",false);}
@@ -112,7 +125,46 @@ public final class MeshRentalStore implements AutoCloseable {
         String directory=UUID.randomUUID().toString(),result=UUID.randomUUID().toString().replace("-","")+".aead";
         JSONObject record=new JSONObject().put("phase","RESERVED").put("input_identity",identity).put("private_directory",directory).put("engine_workspaces",new JSONArray()).put("result_name",result)
                 .put("ciphertext_sha256","").put("ciphertext_bytes",0).put("plaintext_bytes",0).put("cleanup_hash","").put("path_conflict",false).put("cancel_requested",false);
+        if(upload!=null){upload.put("key_identity",keyIdentity(resultKey,identity));record.put("input_upload",upload).put("phase","INPUT_PENDING");}
         rows.put(id,record);o.put("active_invocation",id);persist();return MeshJson.copy(record).put("new_submission",true);
+    }
+    private static String keyIdentity(byte[] key,String inputIdentity)throws Exception{
+        if(key==null||key.length!=32)throw MeshRentalCodec.reject();javax.crypto.Mac mac=javax.crypto.Mac.getInstance("HmacSHA256");mac.init(new javax.crypto.spec.SecretKeySpec(key,"HmacSHA256"));return MeshDeviceIdentity.encoded(mac.doFinal(("P11_ANDROID_RENTAL_INPUT_KEY_1\n"+inputIdentity+"\n").getBytes(StandardCharsets.US_ASCII)));
+    }
+    public synchronized JSONObject matchInputKey(MeshRentalPreparation p,String local,String id,byte[] key)throws Exception{
+        current(p,local);JSONObject r=invocation(p,local,id);if(!r.has("input_upload")||!keyIdentity(key,r.getString("input_identity")).equals(r.getJSONObject("input_upload").getString("key_identity")))throw MeshRentalCodec.reject();return MeshJson.copy(r);
+    }
+    private JSONObject liveUpload(MeshRentalPreparation p,String local,String id)throws Exception{
+        current(p,local);JSONObject r=invocation(p,local,id);if(r.getBoolean("path_conflict")||r.optBoolean("cancel_requested",false)||!Arrays.asList("INPUT_PENDING","RESERVED","RUNNING").contains(r.getString("phase"))||!r.has("input_upload"))throw MeshRentalCodec.reject();return r;
+    }
+    public synchronized JSONObject pendingInputs(MeshRentalPreparation p,String local,String id)throws Exception{
+        JSONObject r=liveUpload(p,local,id);if(!"INPUT_PENDING".equals(r.getString("phase")))throw MeshRentalCodec.reject();return MeshJson.copy(r);
+    }
+    public synchronized void inputDirectoryCreated(MeshRentalPreparation p,String local,String id)throws Exception{JSONObject u=liveUpload(p,local,id).getJSONObject("input_upload");if(u.getBoolean("directory_created"))throw MeshRentalCodec.reject();u.put("directory_created",true);persist();}
+    public synchronized void inputRequestReady(MeshRentalPreparation p,String local,String id)throws Exception{JSONObject u=liveUpload(p,local,id).getJSONObject("input_upload");if(!u.getBoolean("request_ready")){u.put("request_ready",true);persist();}}
+    public synchronized void inputChunkCommitted(MeshRentalPreparation p,String local,String id,String asset,long offset,int bytes)throws Exception{
+        JSONObject r=liveUpload(p,local,id);if(!"INPUT_PENDING".equals(r.getString("phase")))throw MeshRentalCodec.reject();JSONObject u=r.getJSONObject("input_upload"),a=new MeshRentalInputs(u.getJSONArray("assets")).asset(asset),received=u.getJSONObject("received");long total=a.getLong("bytes"),prior=received.getLong(asset);
+        if(!u.getBoolean("request_ready")||!u.getBoolean("directory_created")||offset!=prior||offset%MeshRentalInputs.CHUNK!=0||bytes!=Math.min(MeshRentalInputs.CHUNK,total-prior)||bytes<1)throw MeshRentalCodec.reject();received.put(asset,Math.addExact(prior,bytes));persist();
+    }
+    public synchronized JSONObject claimInputExecution(MeshRentalPreparation p,String local,String id,byte[] body,byte[] key)throws Exception{
+        JSONObject r=liveUpload(p,local,id);if(!"INPUT_PENDING".equals(r.getString("phase")))throw MeshRentalCodec.reject();JSONObject u=r.getJSONObject("input_upload");MeshRentalInputs inputs=new MeshRentalInputs(u.getJSONArray("assets"));byte[] bound=inputs.identity(body);
+        try{if(!fingerprint(bound,key).equals(r.getString("input_identity"))||!u.getBoolean("request_ready"))throw MeshRentalCodec.reject();}finally{Arrays.fill(bound,(byte)0);}
+        JSONArray assets=inputs.descriptors();for(int i=0;i<assets.length();i++){JSONObject a=assets.getJSONObject(i);if(u.getJSONObject("received").getLong(a.getString("asset_ref"))!=a.getLong("bytes"))throw new IOException("MESH_RENTAL_INPUT_INCOMPLETE");}
+        r.put("phase","RESERVED");persist();return MeshJson.copy(r);
+    }
+    private byte[] inputAAD(MeshRentalPreparation p,String local,String id,String asset,long offset,int bytes,JSONObject row)throws Exception{
+        return ("P11_ANDROID_RENTAL_INPUT_SEGMENT_1\n"+p.order+"\n"+p.session+"\n"+p.resource+"\n"+p.generation+"\n"+local+"\n"+p.manifestHash+"\n"+id+"\n"+row.getString("input_identity")+"\n"+asset+"\n"+offset+"\n"+bytes+"\n").getBytes(StandardCharsets.US_ASCII);
+    }
+    private static void inputSegment(JSONObject row,String asset,long offset,int bytes)throws Exception{
+        JSONObject u=row.getJSONObject("input_upload");if(asset==null||offset<0||bytes<1||bytes>MeshRentalInputs.CHUNK)throw MeshRentalCodec.reject();
+        if(asset.equals("request")){if(offset!=0||bytes!=u.getInt("request_bytes"))throw MeshRentalCodec.reject();return;}
+        if(!asset.startsWith("asset:"))throw MeshRentalCodec.reject();JSONObject original=new MeshRentalInputs(u.getJSONArray("assets")).asset(asset.substring(6));long length=original.getLong("bytes");if(offset>=length||offset%MeshRentalInputs.CHUNK!=0||bytes!=Math.min(MeshRentalInputs.CHUNK,length-offset))throw MeshRentalCodec.reject();
+    }
+    public synchronized byte[] sealInput(MeshRentalPreparation p,String local,String id,String asset,long offset,byte[] body)throws Exception{
+        JSONObject r=liveUpload(p,local,id);if(body==null||body.length<1||body.length>MeshRentalInputs.CHUNK||!asset.matches("request|asset:[A-Za-z][A-Za-z0-9_-]{2,127}")||offset<0)throw MeshRentalCodec.reject();if(!"INPUT_PENDING".equals(r.getString("phase")))throw MeshRentalCodec.reject();inputSegment(r,asset,offset,body.length);return wrapping.seal(body,inputAAD(p,local,id,asset,offset,body.length,r));
+    }
+    public synchronized byte[] openInput(MeshRentalPreparation p,String local,String id,String asset,long offset,int bytes,byte[] encrypted)throws Exception{
+        JSONObject r=liveUpload(p,local,id);if(bytes<1||bytes>MeshRentalInputs.CHUNK||encrypted==null||encrypted.length!=bytes+28||!asset.matches("request|asset:[A-Za-z][A-Za-z0-9_-]{2,127}")||offset<0)throw MeshRentalCodec.reject();inputSegment(r,asset,offset,bytes);byte[] result=wrapping.open(encrypted,inputAAD(p,local,id,asset,offset,bytes,r));if(result.length!=bytes){Arrays.fill(result,(byte)0);throw MeshRentalCodec.reject();}return result;
     }
     public synchronized void invocationWorkspace(MeshRentalPreparation p,String local,String id,String name)throws Exception{
         current(p,local);JSONObject r=invocation(p,local,id);if(!"RUNNING".equals(r.getString("phase"))||!name.matches("work-[a-f0-9-]{36}"))throw MeshRentalCodec.reject();

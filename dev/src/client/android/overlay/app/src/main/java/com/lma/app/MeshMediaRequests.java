@@ -13,8 +13,11 @@ public final class MeshMediaRequests {
         return normalizeBound(app,lease.bundle,lease.task,lease.modelAlias,lease.operation,lease.maxWidth,lease.maxHeight,lease.maxFrames,lease.maxSeconds,lease.inputs,body,false,lease.backend);
     }
     public static JSONObject normalizeRental(LmaApp app,MeshRentalPreparation p,byte[] body)throws Exception{
+        return normalizeRental(app,p,body,java.util.Collections.emptyList());
+    }
+    public static JSONObject normalizeRental(LmaApp app,MeshRentalPreparation p,byte[] body,java.util.List<MeshLease.InputAsset> inputs)throws Exception{
         JSONObject k=p.kernel();
-        return normalizeBound(app,p.bundle,p.task,k.getString("model_alias"),k.getString("operation"),k.getLong("maximum_width"),k.getLong("maximum_height"),k.getLong("maximum_frames"),k.getLong("maximum_seconds"),java.util.Collections.emptyList(),body,true,k.getString("backend"));
+        return normalizeBound(app,p.bundle,p.task,k.getString("model_alias"),k.getString("operation"),k.getLong("maximum_width"),k.getLong("maximum_height"),k.getLong("maximum_frames"),k.getLong("maximum_seconds"),inputs,body,true,k.getString("backend"));
     }
     private static JSONObject normalizeBound(LmaApp app,String bundle,String task,String modelAlias,String operation,long maxWidth,long maxHeight,long maxFrames,long maxSeconds,java.util.List<MeshLease.InputAsset> inputs,byte[] body,boolean recipeDefaultsOnly,String approvedBackend)throws Exception{
         JSONObject raw=MeshJson.parse(body,65536),input,parameters;
@@ -40,12 +43,7 @@ public final class MeshMediaRequests {
             }
         }else throw new IOException("MESH_MEDIA_TASK_UNSUPPORTED");
         if(input.has("artifacts")||input.has("transcripts"))throw new IOException("MESH_PUBLIC_LMA_HISTORY_REFERENCE_FORBIDDEN");
-        java.util.Set<String> referenced=new java.util.HashSet<>();
-        if(operation.equals("OPENAI_IMAGES_EDITS_V1"))referenced.add(fileReference(raw.get("image")));
-        if(operation.equals("OPENAI_VIDEOS_V1")&&raw.has("input_reference"))referenced.add(fileReference(raw.get("input_reference")));
-        org.json.JSONArray selected=new org.json.JSONArray();
-        for(MeshLease.InputAsset asset:inputs){if(!referenced.remove(asset.id))throw new IOException("MESH_UNREFERENCED_SIGNED_ASSET");selected.put(asset.id);}
-        if(!referenced.isEmpty())throw new IOException("MESH_ORIGINAL_REFERENCE_ASSET_REQUIRED");
+        org.json.JSONArray selected=references(operation,raw,inputs);
         if(selected.length()>0)input.put("artifacts",selected);
         String prompt=input.getString("prompt");if(prompt.trim().isEmpty()||prompt.length()>16000||prompt.indexOf(0)>=0)throw new IOException("MESH_PROMPT_LIMIT");
         JSONObject defaults=recipeDefaultsOnly?new JSONObject():app.bundles.settings(bundle).getJSONObject("values");
@@ -68,6 +66,22 @@ public final class MeshMediaRequests {
         }
         JSONObject request=new JSONObject().put("bundleId",bundle).put("type",task).put("input",input).put("parameters",values).put("allowUnmeasured",false);
         return TaskInput.validate(request);
+    }
+    /** Exact internal normalized file_id binding, with no URL/path/history
+     * fallback. The public compatibility layer must first validate its dialect. */
+    public static org.json.JSONArray references(String operation,JSONObject raw,java.util.List<MeshLease.InputAsset> inputs)throws Exception{
+        if(!java.util.Arrays.asList("OPENAI_IMAGES_GENERATIONS_V1","OPENAI_IMAGES_EDITS_V1","OPENAI_VIDEOS_V1").contains(operation))throw new IOException("MESH_REFERENCE_OPERATION");
+        java.util.Set<String> referenced=new java.util.HashSet<>();
+        if(operation.equals("OPENAI_IMAGES_EDITS_V1"))reference(raw.get("image"),referenced);
+        if(operation.equals("OPENAI_VIDEOS_V1")&&raw.has("input_reference"))reference(raw.get("input_reference"),referenced);
+        if(operation.equals("OPENAI_IMAGES_GENERATIONS_V1")&&(raw.has("image")||raw.has("input_reference")))throw new IOException("MESH_UNDECLARED_REFERENCE_OPERATION");
+        org.json.JSONArray selected=new org.json.JSONArray();java.util.Set<String> roles=new java.util.HashSet<>();
+        for(MeshLease.InputAsset asset:inputs){if(!referenced.remove(asset.id)||!roles.add(asset.role))throw new IOException("MESH_UNREFERENCED_SIGNED_ASSET");selected.put(asset.id);}
+        if(!referenced.isEmpty())throw new IOException("MESH_ORIGINAL_REFERENCE_ASSET_REQUIRED");return selected;
+    }
+    private static void reference(Object raw,java.util.Set<String> referenced)throws Exception{
+        org.json.JSONArray values=raw instanceof org.json.JSONArray?(org.json.JSONArray)raw:new org.json.JSONArray().put(raw);if(values.length()<1||values.length()>4)throw new IOException("MESH_REFERENCE_LIMIT");
+        for(int i=0;i<values.length();i++)if(!referenced.add(fileReference(values.get(i))))throw new IOException("MESH_DUPLICATE_REFERENCE");
     }
     private static String fileReference(Object value)throws Exception{
         if(!(value instanceof JSONObject))throw new IOException("MESH_NORMALIZED_OPENAI_FILE_ID_REQUIRED");

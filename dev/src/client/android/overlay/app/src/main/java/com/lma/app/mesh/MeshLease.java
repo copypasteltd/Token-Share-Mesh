@@ -21,6 +21,8 @@ public final class MeshLease {
     public static final class InputAsset {
         public final String id,role,payloadSha256;
         public final long bytes;
+        /** Descriptor only; caller must supply original authentication and scope. */
+        public static InputAsset parse(JSONObject value)throws Exception{return new InputAsset(value);}
         private InputAsset(JSONObject value)throws Exception{
             MeshJson.fields(value,"asset_ref","role","payload_sha256","bytes");id=identifier(value,"asset_ref");role=MeshJson.string(value,"role");payloadSha256=digest(value,"payload_sha256");bytes=MeshJson.integer(value,"bytes",1,64L*1024*1024);
             if(!role.matches("[a-z][a-z0-9_]{0,31}"))throw new IOException("MESH_INPUT_ROLE");

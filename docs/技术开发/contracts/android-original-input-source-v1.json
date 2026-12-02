@@ -1,0 +1,310 @@
+{
+  "schema": "p11.android-original-input-source/1",
+  "authority": "docs/技术开发/附录-Android原租赁素材分块与完整输入源码.md",
+  "upstream_commit": "0ca9445b1196ebd808b7c186ceda6ca79ffe0831",
+  "phase": "CODE_FIRST",
+  "requirements": [
+    {
+      "id": "ARI-001",
+      "title": "原范围",
+      "constraint": "GPU_RENTAL/STANDARD，原buyer/seller/order/session/resource/双代数；不伪造T1或租内收费",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-002",
+      "title": "独立入口",
+      "constraint": "沿AGI本人批准127.0.0.1 TLS证书pin和原Bearer，不扩LAN或添加匿名监听",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-003",
+      "title": "原身份",
+      "constraint": "精确原request UTF8+有序asset描述以独立输入前缀HMAC绑定原32byte结果root",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-004",
+      "title": "素材描述",
+      "constraint": "asset_ref/role/payload_sha256/bytes固定字段，ID和role唯一，不允许URL/path/历史引用",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-005",
+      "title": "有界容量",
+      "constraint": "request<=8192、1至4素材/总<=32MiB；最坏密文空间先登记；不是全局实测预算",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-006",
+      "title": "父槽",
+      "constraint": "待输入也在已取得的原租赁父槽内；不申请第二物理代数",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-007",
+      "title": "持久待输入",
+      "constraint": "原INPUT_PENDING持久先于目录/文件创建及HTTP接收应答",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-008",
+      "title": "精确目录",
+      "constraint": "随机目录名先登记；创建后再保存directory_created；未知已有路径保留隔离",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-009",
+      "title": "原请求密文",
+      "constraint": "request.aead原journal钥AEAD；不将prompt或原结果钥落入元数据",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-010",
+      "title": "分域AAD",
+      "constraint": "绑定order/session/resource/远本地代数/manifest/invocation/HMAC身份/asset/offset/length",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-011",
+      "title": "块边界",
+      "constraint": "16KiB对齐、仅最后块可短，原长度/role/asset复核；不接受空块或跳水位",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-012",
+      "title": "首写",
+      "constraint": "CREATE_NEW/NOFOLLOW，force/真实close后才提交原received水位",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-013",
+      "title": "原块重放",
+      "constraint": "已落盘未记水位时只认证并比对原块；已提交块丢失不补造，不覆盖重加密",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-014",
+      "title": "旧幂等",
+      "constraint": "同原调用改body/key/描述冲突；完整后原请求仅查原状态，不新推理",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-015",
+      "title": "完整屏障",
+      "constraint": "全部块与完整每素材SHA/字节通过后才提交执行；HTTP成功不代替输入核验",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-016",
+      "title": "原结果key",
+      "constraint": "独立key_identity HMAC与原输入identity；提交换key拒绝，原key不持久",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-017",
+      "title": "一次执行",
+      "constraint": "INPUT_PENDING→RESERVED仅一次；RESERVED/RUNNING后提交只读返回，不补派",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-018",
+      "title": "真实内核",
+      "constraint": "复用已装LocalEngine原recipe/后端和Context.input(role)，不接公共历史仓",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-019",
+      "title": "完整引用",
+      "constraint": "图编辑/视频参考的file_id集合等于原描述集合；漏余/重复/未知role不丢弃",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-020",
+      "title": "输入技术检查",
+      "constraint": "私有独占明文文件落盘关闭后检查摘要/MediaInspector/InputSpec；完整后才generate",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-021",
+      "title": "序列不降档",
+      "constraint": "mask/未声明adapters/混合正文/后端切换拒绝，不把素材失败当prompt-only",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-022",
+      "title": "本机上传",
+      "constraint": "prepare-inputs严格JSON封装；inputs/{asset}?offset明确二进制；commit-inputs空正文+原结果key",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-023",
+      "title": "逐权限",
+      "constraint": "INVOKE及准备/提交所需QUEUE_SELF/EXPORT_SELF逐原Bearer复核，写应答前再复核",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-024",
+      "title": "本机客户端",
+      "constraint": "明确prepare/chunk/commit，无自动重试支付或新号；原状态输入水位严格解析",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-025",
+      "title": "原进度",
+      "constraint": "只公开request_ready及每asset已提交bytes；不公开路径/摘要/plaintext/key",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-026",
+      "title": "取消持久",
+      "constraint": "cancel先持久，待输入安排原cleanup；晚到块/commit不复活",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-027",
+      "title": "输入流归属",
+      "constraint": "原stream登记/关闭；读取和close同步，实际join后清理终态",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-028",
+      "title": "父关闭",
+      "constraint": "待输入/调用/stop工作者实际join，精确素材目录清理后才本地父槽释放",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-029",
+      "title": "原重启恢复",
+      "constraint": "BOOT_COUNT必须前进且原tuple一致；精确登记输入路径清理，绝不重推理",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-030",
+      "title": "未知保留",
+      "constraint": "未知根、路径冲突、丢钥、提交不明保持原owner；不凭TTL清空",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-031",
+      "title": "旧数据",
+      "constraint": "无input_upload旧调用仍可读；旧SQL/端侧DDL/第三方源原字节不改",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "ARI-032",
+      "title": "未验证",
+      "constraint": "ARI12测试定义全未编译运行；全量CF-02后统一构建验收，不授可售/计量/资金资格",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    }
+  ],
+  "tests": [
+    {
+      "id": "ARI-001",
+      "name": "inputDescriptors",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ARI-002",
+      "name": "inputChunks",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ARI-003",
+      "name": "inputOneExecution",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ARI-004",
+      "name": "inputMissingAndChanged",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ARI-005",
+      "name": "inputCancelAndReopen",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ARI-006",
+      "name": "inputPathConflict",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ARI-007",
+      "name": "clientInputUpload",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/MeshRentalIngressCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ARI-008",
+      "name": "inputHttpShape",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/MeshRentalIngressCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ARI-009",
+      "name": "referenceBindings",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ARI-010",
+      "name": "privateMediaInput",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ARI-011",
+      "name": "diskBeforeInputJournal",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "ARI-012",
+      "name": "inputCipherScope",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "local_dispatch": [
+    {
+      "method": "POST",
+      "path": "/v1/p11/local/rental-sessions/{session}/invocations/{invocation}/prepare-inputs",
+      "scope": "ORIGINAL_INVOKE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/p11/local/rental-sessions/{session}/invocations/{invocation}/inputs/{asset}?offset={offset}",
+      "scope": "ORIGINAL_INVOKE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/p11/local/rental-sessions/{session}/invocations/{invocation}/commit-inputs",
+      "scope": "ORIGINAL_INVOKE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "limits": {
+    "request_bytes": 8192,
+    "assets": 4,
+    "total_asset_bytes": 33554432,
+    "chunk_bytes": 16384,
+    "complete_result_budget_bytes": 67108864
+  },
+  "remaining": [
+    "公开标准SDK媒体兼容和买方UI、跨设备原会话relay及独立配对；当前为明确本机内部dispatch与客户端库",
+    "Android LLM/音频/3D实际profile、媒体mask/更全标准协议字段、JNI网络E2E/独立身份与本地分段加密缓存",
+    "双方ready/实际可用区间/独立可信小时、付费续租资金与平台独立停工/清理ACK及预算释放",
+    "同启动周期崩溃、路径冲突/未知根/丢钥、证书到期轮换及历史归档的明确受控恢复",
+    "全局内存磁盘背压/实际低权限封装/所有内核真实运行包及其余56任务222子项生产/测试源码",
+    "CF-02全部代码齐备后集中编译测试修复/真机/密码/性能/真实可用渠道/截图录屏和最终源码交付"
+  ],
+  "product_validation": "NOT_RUN"
+}

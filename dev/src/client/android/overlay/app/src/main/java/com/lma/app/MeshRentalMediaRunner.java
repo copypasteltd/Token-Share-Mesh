@@ -43,6 +43,11 @@ public final class MeshRentalMediaRunner implements AutoCloseable {
         final AtomicBoolean canceled=new AtomicBoolean(),cancelQueued=new AtomicBoolean();
         byte[] body,key;
         boolean newSubmission;
+        volatile boolean awaitingInputs;
+        final AtomicBoolean pendingCleanupQueued=new AtomicBoolean();
+        MeshRentalInputs inputDescriptors;
+        MeshRentalInputStorage inputStorage;
+        final Set<Closeable> inputs=new HashSet<>();
         volatile Exception stopFailure;
         final CountDownLatch done=new CountDownLatch(1),stopDone=new CountDownLatch(1);
         volatile boolean finalizing;
@@ -64,10 +69,11 @@ public final class MeshRentalMediaRunner implements AutoCloseable {
         }
         void cancel(){
             canceled.set(true);List<Process> owned;synchronized(this){owned=new ArrayList<>(children);}
-            for(Process p:owned)p.destroy();
+            for(Process p:owned)p.destroy();List<Closeable> sources;synchronized(this){sources=new ArrayList<>(inputs);}for(Closeable source:sources)try{source.close();}catch(IOException ignored){}
         }
         void stopChildren()throws Exception{
             List<Process> owned;synchronized(this){owned=new ArrayList<>(children);}
+            List<Closeable> sources;synchronized(this){sources=new ArrayList<>(inputs);}for(Closeable source:sources)source.close();
             for(Process p:owned)ProcessControl.stop(p);
             for(Process p:owned)if(p.isAlive())throw new IOException("MESH_RENTAL_CHILD_EXIT_UNKNOWN");
         }
@@ -105,19 +111,69 @@ public final class MeshRentalMediaRunner implements AutoCloseable {
             catch(java.util.concurrent.RejectedExecutionException stopped){run.cancel();Arrays.fill(run.body,(byte)0);Arrays.fill(run.key,(byte)0);try{cleanup(run);run.cleanupDone=true;}finally{run.done.countDown();if(run.cleanupDone)active.compareAndSet(run,null);}throw new IOException("MESH_RENTAL_INVOCATION_CLOSED");}}
         authority.run("INVOKE");return receipt(invocation,store.invocationRecord(prepared,local,invocation));
     }
+    /** Original media input is prepared without submitting a model. Only one
+     * pending original can occupy this session inbox; retries keep its identity. */
+    public synchronized JSONObject prepareInputs(String id,byte[] input,byte[] resultKey,MeshRentalInputs descriptors)throws Exception{
+        byte[] body=null,key=null;Active run=null;boolean reserved=false;
+        try{
+            if(input==null||input.length<1||input.length>8192||resultKey==null||resultKey.length!=32||descriptors==null)throw MeshRentalCodec.reject();body=input.clone();key=resultKey.clone();
+            authority.run("INVOKE");if(closing.get())throw new IOException("MESH_RENTAL_STOP_REQUIRED");
+            MeshMediaRequests.normalizeRental(app,prepared,body,descriptors.media());
+            Active prior=active.get();if(prior!=null&&!prior.id.equals(id))throw new IOException("MESH_RENTAL_INVOCATION_BUSY");
+            JSONObject record=store.reserveInputInvocation(prepared,local,id,body,key,descriptors);
+            if(!record.getBoolean("new_submission")){
+                if(prior!=null&&prior.awaitingInputs){prior.check();prior.inputStorage.request(body);}
+                return receipt(id,store.invocationRecord(prepared,local,id));
+            }
+            run=new Active(id);run.record=record;run.awaitingInputs=true;run.inputDescriptors=descriptors;active.set(run);reserved=true;final Active original=run;
+            run.inputStorage=new MeshRentalInputStorage(app.getNoBackupFilesDir(),store,prepared,local,id,original::check);run.check();run.inputStorage.request(body);run.check();return receipt(id,store.invocationRecord(prepared,local,id));
+        }catch(Exception failure){if(reserved&&run!=null){run.cancel();finishPending(run);}throw failure;}
+        finally{if(body!=null)Arrays.fill(body,(byte)0);if(key!=null)Arrays.fill(key,(byte)0);if(resultKey!=null)Arrays.fill(resultKey,(byte)0);}
+    }
+    public synchronized JSONObject inputChunk(String id,String asset,long offset,byte[] body)throws Exception{
+        Active run=active.get();if(run==null||!run.awaitingInputs||!id.equals(run.id)||run.inputStorage==null)throw new IOException("MESH_RENTAL_ORIGINAL_INPUT_NOT_PENDING");run.check();run.inputStorage.chunk(asset,offset,body);run.check();return receipt(id,store.invocationRecord(prepared,local,id));
+    }
+    public synchronized JSONObject commitInputs(String id,byte[] resultKey)throws Exception{
+        byte[] key=null,body=null;boolean transferred=false;
+        try{
+            if(resultKey==null||resultKey.length!=32)throw MeshRentalCodec.reject();key=resultKey.clone();authority.run("INVOKE");if(closing.get())throw new IOException("MESH_RENTAL_STOP_REQUIRED");
+            JSONObject record=store.matchInputKey(prepared,local,id,key);Active run=active.get();
+            if(!"INPUT_PENDING".equals(record.getString("phase")))return receipt(id,record);
+            if(run==null||!run.id.equals(id)||!run.awaitingInputs||run.inputStorage==null)throw new IOException("MESH_RENTAL_ORIGINAL_INPUT_NOT_RESUMED");run.check();body=run.inputStorage.request();
+            MeshMediaRequests.normalizeRental(app,prepared,body,run.inputDescriptors.media());run.inputStorage.verifyAll();run.check();record=store.claimInputExecution(prepared,local,id,body,key);
+            run.record=record;run.awaitingInputs=false;run.body=body;run.key=key;run.newSubmission=true;transferred=true;
+            try{invocations.execute(()->{try{perform(run);}catch(Exception failed){/* Original inbox retains the real terminal or cleanup-unknown state. */}});}
+            catch(java.util.concurrent.RejectedExecutionException stopped){Arrays.fill(body,(byte)0);Arrays.fill(key,(byte)0);run.cancel();finishPending(run);throw new IOException("MESH_RENTAL_INVOCATION_CLOSED");}
+            return receipt(id,store.invocationRecord(prepared,local,id));
+        }finally{if(!transferred){if(key!=null)Arrays.fill(key,(byte)0);if(body!=null)Arrays.fill(body,(byte)0);}if(resultKey!=null)Arrays.fill(resultKey,(byte)0);}
+    }
+    private void finishPending(Active run)throws Exception{
+        try{cleanup(run);run.cleanupDone=true;run.awaitingInputs=false;}finally{run.done.countDown();if(run.cleanupDone)active.compareAndSet(run,null);}
+    }
+    private void stopPending(Active run){
+        if(!run.pendingCleanupQueued.compareAndSet(false,true))return;
+        try{invocations.execute(()->{synchronized(MeshRentalMediaRunner.this){try{if(run.awaitingInputs)finishPending(run);}catch(Exception unknown){/* Original owner remains held. */}}});}
+        catch(java.util.concurrent.RejectedExecutionException closed){run.pendingCleanupQueued.set(false);}
+    }
     private JSONObject perform(Active run)throws Exception{
         String invocation=run.id;byte[] body=run.body,key=run.key;Exception failure=null;
         try{
             run.check();MeshRentalOwner.installed(app,prepared);policy.admit();
-            JSONObject request=MeshMediaRequests.normalizeRental(app,prepared,body);
+            java.util.List<MeshLease.InputAsset> descriptors=run.inputDescriptors==null?java.util.Collections.emptyList():run.inputDescriptors.media();
+            JSONObject request=MeshMediaRequests.normalizeRental(app,prepared,body,descriptors);
             LocalEngine engine=app.localEngines.require(model.bundle,prepared.task);
-            engine.inputs(model.bundle,prepared.task).validate(new JSONArray(),request.getJSONObject("input"));
-            JSONObject frozen=MeshJson.copy(engine.prepare(model.bundle,request));
-            for(String field:new String[]{"bundleId","type","input","parameters"})if(!MeshJson.canonical(frozen.get(field)).equals(MeshJson.canonical(request.get(field))))throw new IOException("MESH_RENTAL_FROZEN_INPUT_CHANGED");
             run.directory=new File(workRoot,run.record.getString("private_directory"));
             if(Files.exists(run.directory.toPath(),LinkOption.NOFOLLOW_LINKS)){store.invocationPathConflict(prepared,local,invocation);throw new IOException("MESH_RENTAL_WORKSPACE_ALREADY_EXISTS");}
             Files.createDirectory(run.directory.toPath());run.workspaceOwned=true;store.invocationStarted(prepared,local,invocation);run.check();
-            final File privateWork=run.directory;File output;
+            final File privateWork=run.directory;
+            final MeshMediaAssets privateInputs=new MeshMediaAssets(descriptors,privateWork,run.inputStorage==null?null:run.inputStorage::asset,run::check,new MeshMediaAssets.Ownership(){
+                public void opened(Closeable stream)throws Exception{synchronized(run){run.check();run.inputs.add(stream);}}
+                public void closed(Closeable stream){synchronized(run){run.inputs.remove(stream);}}
+            });
+            engine.inputs(model.bundle,prepared.task).validate(privateInputs.receipts(),request.getJSONObject("input"));
+            JSONObject frozen=MeshJson.copy(engine.prepare(model.bundle,request));
+            for(String field:new String[]{"bundleId","type","input","parameters"})if(!MeshJson.canonical(frozen.get(field)).equals(MeshJson.canonical(request.get(field))))throw new IOException("MESH_RENTAL_FROZEN_INPUT_CHANGED");
+            File output;
             try(MeshWorkspaceOwnership ownership=MeshWorkspaceOwnership.bind(planned->{
                 run.check();Path root=new File(app.getFilesDir(),"engine-work").getCanonicalFile().toPath(),path=planned.toPath().toAbsolutePath().normalize();
                 if(!root.equals(path.getParent())||Files.isSymbolicLink(path)||Files.exists(path,LinkOption.NOFOLLOW_LINKS))throw new IOException("MESH_RENTAL_ENGINE_WORKSPACE_OWNER");
@@ -125,6 +181,7 @@ public final class MeshRentalMediaRunner implements AutoCloseable {
             })){
                 output=engine.generate(new LocalEngine.Context(){
                     @Override public BundleStore.Lease model(){return model;}
+                    @Override public File input(String role)throws Exception{check();return privateInputs.file(role);}
                     @Override public JSONObject request(){try{return MeshJson.copy(frozen);}catch(Exception e){throw new IllegalStateException("MESH_RENTAL_REQUEST_COPY");}}
                     @Override public File output(String suffix)throws Exception{
                         check();if(suffix==null||!suffix.matches("[A-Za-z0-9][A-Za-z0-9_.-]{0,31}")||suffix.contains(".."))throw new IOException("MESH_RENTAL_OUTPUT_SUFFIX");
@@ -170,14 +227,23 @@ public final class MeshRentalMediaRunner implements AutoCloseable {
         if(!run.successful){File result=run.result!=null?run.result:new File(resultRoot,run.record.getString("result_name"));if(Files.exists(result.toPath(),LinkOption.NOFOLLOW_LINKS)&&!run.resultOwned){store.invocationPathConflict(prepared,local,run.id);throw new IOException("MESH_RENTAL_UNKNOWN_RESULT_RETAINED");}if(run.resultOwned)removeResult(result);}
         if(run.directory!=null){if(Files.exists(run.directory.toPath(),LinkOption.NOFOLLOW_LINKS)&&!run.workspaceOwned){store.invocationPathConflict(prepared,local,run.id);throw new IOException("MESH_RENTAL_UNKNOWN_WORKSPACE_RETAINED");}if(run.workspaceOwned)MeshMediaRunner.removeOwnedTree(run.directory.toPath(),workRoot.toPath());}
         for(Path path:run.workspaces)MeshMediaRunner.removeOwnedTree(path,new File(app.getFilesDir(),"engine-work").toPath());
+        cleanupInputs(run.id,current);
         String hash=MeshJournal.sha(("P11_ANDROID_RENTAL_INVOCATION_CLEANUP_1\n"+prepared.session+"\n"+prepared.resource+"\n"+prepared.generation+"\n"+local+"\n"+run.id+"\nSTOPPED\nCLEARED\n").getBytes(StandardCharsets.US_ASCII));
         store.invocationCleaned(prepared,local,run.id,hash,run.successful);
         }
     }
+    private void cleanupInputs(String id,JSONObject record)throws Exception{
+        if(!record.has("input_upload"))return;JSONObject upload=record.getJSONObject("input_upload");File root=new File(app.getNoBackupFilesDir(),"share-mesh-rental-inputs"),exact=new File(root,upload.getString("directory"));
+        if(Files.isSymbolicLink(root.toPath())||Files.isSymbolicLink(exact.toPath()))throw new IOException("MESH_RENTAL_INPUT_PATH_UNKNOWN");
+        if(Files.exists(exact.toPath(),LinkOption.NOFOLLOW_LINKS)&&!upload.getBoolean("directory_created")){store.invocationPathConflict(prepared,local,id);throw new IOException("MESH_RENTAL_INPUT_PATH_UNKNOWN");}
+        if(Files.exists(root.toPath(),LinkOption.NOFOLLOW_LINKS))MeshMediaRunner.removeOwnedTree(exact.toPath(),root.toPath());
+    }
     private static String safe(Exception error){String code=error.getMessage();return code!=null&&code.matches("MESH_[A-Z0-9_]{1,96}")?code:"MESH_RENTAL_INVOCATION_FAILED";}
     private JSONObject receipt(String id,JSONObject record)throws Exception{
-        return new JSONObject().put("profile_id","P11_ANDROID_RENTAL_INVOCATION_RECEIPT_1").put("order_id",prepared.order).put("session_id",prepared.session).put("resource_id",prepared.resource).put("resource_lock_generation",prepared.generation).put("local_generation",local).put("manifest_hash",prepared.manifestHash).put("invocation_id",id).put("phase",record.getString("phase"))
+        JSONObject response=new JSONObject().put("profile_id","P11_ANDROID_RENTAL_INVOCATION_RECEIPT_1").put("order_id",prepared.order).put("session_id",prepared.session).put("resource_id",prepared.resource).put("resource_lock_generation",prepared.generation).put("local_generation",local).put("manifest_hash",prepared.manifestHash).put("invocation_id",id).put("phase",record.getString("phase"))
                 .put("ciphertext_sha256",record.getString("ciphertext_sha256")).put("ciphertext_bytes",record.getLong("ciphertext_bytes")).put("cancel_requested",record.optBoolean("cancel_requested",false)).put("billing_authority",false).put("acceptance_authority",false);
+        if(record.has("input_upload")){JSONObject u=record.getJSONObject("input_upload");response.put("input_progress",new JSONObject().put("request_ready",u.getBoolean("request_ready")).put("received",MeshJson.copy(u.getJSONObject("received"))));}
+        return response;
     }
     private File verifyResult(JSONObject r)throws Exception{
         File f=new File(resultRoot,r.getString("result_name"));if(Files.isSymbolicLink(f.toPath())||!f.isFile()||f.length()!=r.getLong("ciphertext_bytes"))throw new IOException("MESH_RENTAL_RESULT_UNAVAILABLE");
@@ -224,7 +290,7 @@ public final class MeshRentalMediaRunner implements AutoCloseable {
         if(closing.get())throw new IOException("MESH_RENTAL_STOP_REQUIRED");authority.run("CANCEL_SELF");JSONObject row=store.cancelInvocation(prepared,local,id);Active run=active.get();if(row.optBoolean("cancel_requested",false)&&run!=null&&id.equals(run.id))stopRun(run);return receipt(id,row);
     }
     private void stopRun(Active run){
-        run.cancel();synchronized(run){if(run.finalizing||!run.cancelQueued.compareAndSet(false,true))return;}
+        run.cancel();if(run.awaitingInputs)stopPending(run);synchronized(run){if(run.finalizing||!run.cancelQueued.compareAndSet(false,true))return;}
         try{stopper.execute(()->{try{run.stopChildren();}catch(Exception error){run.stopFailure=error;}finally{run.stopDone.countDown();}});}catch(java.util.concurrent.RejectedExecutionException stopped){run.stopFailure=stopped;run.stopDone.countDown();}
     }
     public boolean busy(){return active.get()!=null;}
@@ -236,7 +302,7 @@ public final class MeshRentalMediaRunner implements AutoCloseable {
         cancel();
         // Wait for any admission that entered before closing. Do not retain
         // the admission monitor while joining its cleanup callback.
-        synchronized(this){}
+        synchronized(this){Active run=active.get();if(run!=null&&run.awaitingInputs&&!run.pendingCleanupQueued.get())stopPending(run);}
         invocations.shutdown();stopper.shutdown();
         if(!stopper.awaitTermination(12,TimeUnit.SECONDS))throw new IOException("MESH_RENTAL_STOP_WORKER_OWNER_RETAINED");
         Active run=active.get();if(run!=null){if(!run.done.await(12,TimeUnit.SECONDS))throw new IOException("MESH_RENTAL_INVOCATION_OWNER_RETAINED");

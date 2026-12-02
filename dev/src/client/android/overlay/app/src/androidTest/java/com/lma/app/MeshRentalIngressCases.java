@@ -31,6 +31,8 @@ public final class MeshRentalIngressCases {
         item(root,rows,"AIG-010",MeshRentalIngressCases::originalTlsRoot);
         item(root,rows,"AIG-011",MeshRentalIngressCases::clientResultReceive);
         item(root,rows,"AIG-012",MeshRentalIngressCases::clientCloseDuringRead);
+        item(root,rows,"ARI-007",MeshRentalIngressCases::clientInputUpload);
+        item(root,rows,"ARI-008",MeshRentalIngressCases::inputHttpShape);
     }
     private static void item(File root,JSONArray rows,String id,Case test)throws Exception{
         File scratch=new File(root,id);Files.createDirectory(scratch.toPath());
@@ -48,6 +50,9 @@ public final class MeshRentalIngressCases {
         public JSONObject activate(String grant,byte[] token)throws Exception{credential(token);require(grant.equals("grant_original"));activates.incrementAndGet();return new JSONObject().put("live_control",true).put("market_qualified",false);}
         public void authenticate(byte[] token,String scope)throws Exception{credential(token);require(Arrays.asList("INVOKE","QUEUE_SELF","CANCEL_SELF","EXPORT_SELF").contains(scope));}
         public JSONObject submit(byte[] token,String id,byte[] body,byte[] key)throws Exception{authenticate(token,"INVOKE");require(id.equals("invoke_original")&&body.length>1&&key.length==32);submits.incrementAndGet();return new JSONObject().put("phase","RESERVED").put("invocation_id",id).put("billing_authority",false);}
+        public JSONObject prepareInputs(byte[] token,String id,byte[] body,byte[] key,MeshRentalInputs inputs)throws Exception{throw new IOException("SYNTHETIC_INPUT_PROFILE_UNAVAILABLE");}
+        public JSONObject inputChunk(byte[] token,String id,String asset,long offset,byte[] body)throws Exception{throw new IOException("SYNTHETIC_INPUT_PROFILE_UNAVAILABLE");}
+        public JSONObject commitInputs(byte[] token,String id,byte[] key)throws Exception{throw new IOException("SYNTHETIC_INPUT_PROFILE_UNAVAILABLE");}
         public JSONObject status(byte[] token,String id)throws Exception{authenticate(token,"QUEUE_SELF");require(id.equals("invoke_original"));statuses.incrementAndGet();return new JSONObject().put("phase","RUNNING").put("invocation_id",id);}
         public JSONObject cancel(byte[] token,String id)throws Exception{authenticate(token,"CANCEL_SELF");require(id.equals("invoke_original"));cancels.incrementAndGet();return new JSONObject().put("cancel_requested",true).put("billing_authority",false);}
         public byte[] read(byte[] token,String id,long offset,int maximum)throws Exception{authenticate(token,"EXPORT_SELF");require(id.equals("invoke_original")&&offset==3&&maximum==4);reads.incrementAndGet();return new byte[]{10,11,12,13};}
@@ -175,6 +180,37 @@ public final class MeshRentalIngressCases {
             MeshRentalLocalClient client=new MeshRentalLocalClient(policy(port),clientScope(),"synthetic.original.token".getBytes(StandardCharsets.US_ASCII),()->{});Thread worker=new Thread(()->{try{client.status();error.set(new IOException("SYNTHETIC_LATE_SUCCESS"));}catch(Exception expected){}finally{finished.countDown();}},"original-client-read-fixture");worker.start();
             try{require(entered.await(5,TimeUnit.SECONDS));client.close();require(finished.await(1,TimeUnit.SECONDS)&&error.get()==null);}
             finally{client.cancelLocal();allow.countDown();worker.join(6000);require(!worker.isAlive());client.close();}
+        }
+    }
+    private static void clientInputUpload(File scratch)throws Exception{
+        int port=port();byte[] original=new byte[MeshRentalInputs.CHUNK+9],resultKey=new byte[32];new Random(268031L).nextBytes(original);Arrays.fill(resultKey,(byte)31);
+        MeshRentalInputs descriptor=new MeshRentalInputs(new JSONArray().put(new JSONObject().put("asset_ref","asset_original").put("role","image").put("payload_sha256",MeshJournal.sha(original)).put("bytes",original.length)));
+        class Upload extends Original {
+            long received;String phase="INPUT_PENDING";byte[] exact;int commits;
+            JSONObject progress()throws Exception{return receipt(phase).put("input_progress",new JSONObject().put("request_ready",true).put("received",new JSONObject().put("asset_original",received)));}
+            @Override public JSONObject prepareInputs(byte[] token,String id,byte[] body,byte[] key,MeshRentalInputs inputs)throws Exception{
+                authenticate(token,"INVOKE");require(id.equals("invoke_original")&&Arrays.equals(key,resultKey)&&MeshRentalCodec.same(new JSONObject().put("v",inputs.descriptors()),new JSONObject().put("v",descriptor.descriptors())));if(exact==null)exact=body.clone();else require(Arrays.equals(body,exact));return progress();
+            }
+            @Override public JSONObject inputChunk(byte[] token,String id,String asset,long offset,byte[] body)throws Exception{
+                authenticate(token,"INVOKE");require(phase.equals("INPUT_PENDING")&&id.equals("invoke_original")&&asset.equals("asset_original")&&offset<=received&&Arrays.equals(body,Arrays.copyOfRange(original,(int)offset,(int)offset+body.length)));received=Math.max(received,offset+body.length);return progress();
+            }
+            @Override public JSONObject commitInputs(byte[] token,String id,byte[] key)throws Exception{authenticate(token,"INVOKE");require(Arrays.equals(key,resultKey)&&received==original.length&&id.equals("invoke_original"));if(phase.equals("INPUT_PENDING")){commits++;phase="RUNNING";}return progress();}
+            @Override public JSONObject status(byte[] token,String id)throws Exception{authenticate(token,"QUEUE_SELF");return progress();}
+        }
+        Upload upload=new Upload();try(MeshRentalLocalGateway server=new MeshRentalLocalGateway("session_original",policy(port),FIXTURE.get().context(),upload);MeshRentalLocalClient client=new MeshRentalLocalClient(policy(port),clientScope(),"synthetic.original.token".getBytes(StandardCharsets.US_ASCII),()->{})){
+            byte[] body="{\"model\":\"m\",\"prompt\":\"reference\",\"image\":{\"file_id\":\"asset_original\"}}".getBytes(StandardCharsets.US_ASCII);require(client.prepareInputs(body,resultKey,descriptor).getString("phase").equals("INPUT_PENDING"));
+            byte[] first=Arrays.copyOf(original,MeshRentalInputs.CHUNK);client.inputChunk("asset_original",0,first);client.inputChunk("asset_original",0,first);require(client.status().getJSONObject("input_progress").getJSONObject("received").getLong("asset_original")==MeshRentalInputs.CHUNK);
+            client.inputChunk("asset_original",MeshRentalInputs.CHUNK,Arrays.copyOfRange(original,MeshRentalInputs.CHUNK,original.length));require(client.commitInputs(resultKey).getString("phase").equals("RUNNING"));client.commitInputs(resultKey);require(upload.commits==1&&upload.submits.get()==0);require(client.prepareInputs(body,resultKey,descriptor).getString("phase").equals("RUNNING"));
+        }finally{Arrays.fill(resultKey,(byte)0);Arrays.fill(original,(byte)0);if(upload.exact!=null)Arrays.fill(upload.exact,(byte)0);}
+    }
+    private static void inputHttpShape(File scratch)throws Exception{
+        int port=port();AtomicInteger calls=new AtomicInteger();Original original=new Original(){@Override public JSONObject inputChunk(byte[] token,String id,String asset,long offset,byte[] body)throws Exception{calls.incrementAndGet();return receipt("INPUT_PENDING");}};
+        try(MeshRentalLocalGateway server=new MeshRentalLocalGateway("session_original",policy(port),FIXTURE.get().context(),original)){
+            String path=BASE+"/invocations/invoke_original/inputs/asset_original";
+            status(exchange(port,"POST",path+"?offset=0",headers("Content-Type","application/json"),new byte[]{1}),400);
+            status(exchange(port,"POST",path+"?offset=0&unknown=1",headers("Content-Type","application/octet-stream"),new byte[]{1}),400);
+            status(exchange(port,"POST",path+"?offset=0",headers("Content-Type","application/octet-stream","X-P11-Result-Key",MeshDeviceIdentity.encoded(new byte[32])),new byte[]{1}),400);
+            status(exchange(port,"POST",BASE+"/invocations/invoke_original/commit-inputs",headers("Idempotency-Key","other"),new byte[0]),400);require(calls.get()==0);
         }
     }
     private static void duplicateHeader(File scratch)throws Exception{
