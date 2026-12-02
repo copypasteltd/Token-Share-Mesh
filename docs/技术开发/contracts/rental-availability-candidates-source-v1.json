@@ -1,0 +1,476 @@
+{
+  "schema": "p11.rental-availability-candidates-source/1",
+  "authority": "docs/技术开发/附录-原租赁采样时段候选与原报告恢复源码.md",
+  "phase": "CODE_FIRST",
+  "requirements": [
+    {
+      "id": "RAC-001",
+      "title": "设备候选",
+      "constraint": "设备签名只认证原采样声明，不建立独立可信持续可用时长",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-002",
+      "title": "固定签名域",
+      "constraint": "P11_RENTAL_DEVICE_SAMPLED_INTERVAL_ED25519_1固定ASCII/LF，末尾LF，不依赖JSON排版",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-003",
+      "title": "完整原范围",
+      "constraint": "原session/order/双方/device/resource/remote generation/environment/manifest不变",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-004",
+      "title": "原准备绑定",
+      "constraint": "本机generation/physical/local approval须与原独立准备归档相同，不能拿别的准备记录补",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-005",
+      "title": "原控制",
+      "constraint": "只使用实际已提交本机guard的原签名ALLOW，平台核exact原control history与grant issue snapshot",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-006",
+      "title": "仅历史验签",
+      "constraint": "VerifyControlRecord不返回VerifiedControl，不能恢复Window/执行授权或延长期限",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-007",
+      "title": "分离公钥寿命",
+      "constraint": "独立pin clone只有公钥，原control关闭不会提前损毁等待保存的候选验签材料",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-008",
+      "title": "采样周期",
+      "constraint": "原进程每200ms采样，观测不是远程硬件证明；当前native支持llama.cpp/Comfy",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-009",
+      "title": "运行时有效",
+      "constraint": "实际握手成功进程alive/原watchdog未退出/原门闩AUTHORIZED/原INVOKE scope均核对",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-010",
+      "title": "独立停工",
+      "constraint": "候选采集I/O和网络不在独立stop-watchdog路径，不延长原控制或paid cutoff",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-011",
+      "title": "忙闲一致",
+      "constraint": "实际受权子调用忙碌和可接单空闲均可成为设备候选，不重复按件收费",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-012",
+      "title": "相邻缺口",
+      "constraint": "大于1秒gap或失权、错误、原control/local cutoff变化立即分段，不跨未知边",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-013",
+      "title": "报告上限",
+      "constraint": "单span墙钟与单调钟均1ms..10s、2..128采样、最大gap<=1秒",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-014",
+      "title": "时钟精度",
+      "constraint": "canonical UTC微秒或更粗，局部与累计偏差<=2500us；异常本capture粘性关闭",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-015",
+      "title": "最后样本",
+      "constraint": "停止/故障发现时点不扩展报告，只截到最后有效采样，单样本不生成区间",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-016",
+      "title": "无重启回填",
+      "constraint": "每capture本机单调origin独立，重开不复原old ALLOW/capture/进程，不补崩溃空档",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-017",
+      "title": "报告链",
+      "constraint": "session连续1..65536 sequence、精确上一报告sha、同原tuple、非重叠墙钟",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-018",
+      "title": "capture序",
+      "constraint": "每session最多64capture，已跳过的capture不可重用；同capture单调/墙钟gap联合校验",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-019",
+      "title": "序号不复用",
+      "constraint": "签名及seq/body/key网络前持久写入，不从服务端成功外观改原报告",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-020",
+      "title": "有界队列",
+      "constraint": "本机最多8待传/8会话锚，预留待确认head/cleanup/ready容量，满额不删旧未知报告",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-021",
+      "title": "原锚前移",
+      "constraint": "只有严格原CLAIMED回执才CAS移出待传并保存原body/receipt为高水锚",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-022",
+      "title": "确定拒绝",
+      "constraint": "结构/容量/错pin/错receipt确定拒绝不毒化健康queue，写盘或替换未知保守关闭",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-023",
+      "title": "网络原请求",
+      "constraint": "设备proof逐次新nonce，原key/body不变；禁proxy/redirect和state-changing自动GetBody重传",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-024",
+      "title": "上传失败",
+      "constraint": "未知回包保留原报告，停止并join采集，显式原恢复；不自动采样或重探",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-025",
+      "title": "原恢复命令",
+      "constraint": "p11-node rental-availability-recover仅最老原报告一次，绝对原root/pins与有界stdin",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-026",
+      "title": "I/O先登记",
+      "constraint": "capture/recovery在journal I/O前归父节点owner，慢磁盘不占nativeMu阻断取消",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-027",
+      "title": "真实汇合",
+      "constraint": "parent先取消所有owner，实际请求/采样/journal I/O退出后才放原OS锁/主钥",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-028",
+      "title": "观察清理分离",
+      "constraint": "collector未知既不制造清理证明，也不否认已证明真实停工；保留单独metadata状态",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-029",
+      "title": "归档待核",
+      "constraint": "availability_intervals CLAimed/原report bytes/safe event同事务，回执明确false/false",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-030",
+      "title": "当前身份",
+      "constraint": "每次读取或旧key恢复重核当前原账户/SELLER/设备签名身份，不借旧proof跳过撤权",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-031",
+      "title": "历史授权",
+      "constraint": "按原grant authority_session_version读immutable ACTIVE snapshot，精确原terms/deadline，不授当前执行权",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-032",
+      "title": "新入库界限",
+      "constraint": "新报告不得超server now/原started/paid cutoff/stop/revoke/后续STOP",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-033",
+      "title": "回执历史",
+      "constraint": "已归档候选后续stop/revoke仍保原CLAIMED回执，历史读取不获得新可用/财务授权",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-034",
+      "title": "不可变候选",
+      "constraint": "原report/候选projection不可改或删，独立计量以后另追加，不把candidate改CONFIRMED",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-035",
+      "title": "旧事实隔离",
+      "constraint": "旧LEGACY_UNVERIFIED保原义，不能改profile或搬到新原session自造确认",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-036",
+      "title": "原子屏障",
+      "constraint": "033提交时重验原角色/identity/cutoff/report/evidence hash/event，不能只写孤projection",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-037",
+      "title": "有界查询",
+      "constraint": "GET原记录和最多20条/131072行字节数字序分页，本人或独立角色，继续原cursor",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-038",
+      "title": "费用未发明",
+      "constraint": "无meter statement/trade qualification/ledger/预算消耗或释放，不填未知usage为零",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-039",
+      "title": "测试分离",
+      "constraint": "所有Go/Fuzz/HTTP/SQL合成测试仅源码NOT_RUN，不继承真实GPU/渠道资格",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-040",
+      "title": "冻结范围",
+      "constraint": "001—032/端侧DDL/upstream原字节保留，033仅登记源码未迁移；保存后只增034+",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RAC-041",
+      "title": "完整范围",
+      "constraint": "同一R026全部56/222保持ACTIVE，DEV55延后/DEV32无证明OFF，CF02后统一验证",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    }
+  ],
+  "tests": [
+    {
+      "id": "RAC-T001",
+      "name": "TestCandidateSignatureAuthenticatesAllOriginalFieldsNotJSONLayout",
+      "source": "dev/src/client/protocol/rentalavailability/report_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T002",
+      "name": "TestCandidateRejectsBadCounterClockBoundsAndSignatureAliases",
+      "source": "dev/src/client/protocol/rentalavailability/report_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T003",
+      "name": "TestCandidateChainNeverFillsGapsOrRewindsScopeAndClock",
+      "source": "dev/src/client/protocol/rentalavailability/report_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T004",
+      "name": "TestCandidateReceiptCannotClaimBillableTimeOrReleaseBudget",
+      "source": "dev/src/client/protocol/rentalavailability/report_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T005",
+      "name": "FuzzCandidateSignedCodecAndScopeIntegrity",
+      "source": "dev/src/client/protocol/rentalavailability/report_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T006",
+      "name": "TestSamplerProducesBoundedActualSampleSpansAndCutsAtLastSample",
+      "source": "dev/src/client/protocol/rentalavailability/sampler_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T007",
+      "name": "TestSamplerNeverBridgesUnknownGapOrFailedLifecycleObservation",
+      "source": "dev/src/client/protocol/rentalavailability/sampler_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T008",
+      "name": "TestSamplerControlRefreshAndLocalCutoffChangesSplitOriginalReports",
+      "source": "dev/src/client/protocol/rentalavailability/sampler_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T009",
+      "name": "TestSamplerClockFaultIsStickyAcrossCutAndGradualSkew",
+      "source": "dev/src/client/protocol/rentalavailability/sampler_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T010",
+      "name": "TestSamplerWallSpanAndNanosecondInputNeverExceedProtocol",
+      "source": "dev/src/client/protocol/rentalavailability/sampler_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T011",
+      "name": "FuzzSamplerOutputsAreSubsetOfKnownEligibleEdges",
+      "source": "dev/src/client/protocol/rentalavailability/sampler_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T012",
+      "name": "TestCandidateTransportFreezesBodyAndKeyButRefreshesDeviceProof",
+      "source": "dev/src/client/protocol/devicecontrol/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T013",
+      "name": "TestCandidateTransportDoesNotFollowRedirectOrRetryUnknownResult",
+      "source": "dev/src/client/protocol/devicecontrol/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T014",
+      "name": "TestCandidateUnknownUploadReopensExactOriginalReportAndKeyWithoutRuntime",
+      "source": "dev/src/client/node/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T015",
+      "name": "TestCandidatePendingCapacityAndWrongReceiptPreserveHealthyOriginalState",
+      "source": "dev/src/client/node/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T016",
+      "name": "TestCandidateRetainedControlPinsCannotBeReplacedByRecovery",
+      "source": "dev/src/client/node/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T017",
+      "name": "TestCandidateCaptureRegistersBeforeBlockedJournalIO",
+      "source": "dev/src/client/node/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T018",
+      "name": "TestCandidateUploadFailureJoinsOnceAndPreservesOldestOriginalBody",
+      "source": "dev/src/client/node/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T019",
+      "name": "TestCandidateRecoveryIsTrackedBeforeOriginalJournalOpen",
+      "source": "dev/src/client/node/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T020",
+      "name": "TestCandidateParentCloseRetainsOriginalIdentityUntilSamplerActuallyJoins",
+      "source": "dev/src/client/node/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T021",
+      "name": "TestAvailabilityRecoveryCLIRejectsNonOriginalPathsAndExtraArguments",
+      "source": "dev/src/client/cmd/p11-node/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T022",
+      "name": "TestAvailabilityRecoveryCLIRejectsInjectedOriginalBodyBeforeReadingPins",
+      "source": "dev/src/client/cmd/p11-node/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T023",
+      "name": "TestAvailabilityRecoveryCLICancelledInputDoesNotOpenState",
+      "source": "dev/src/client/cmd/p11-node/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T024",
+      "name": "TestAvailabilityCandidateArchiveIsAtomicOriginalReceiptOnly",
+      "source": "dev/src/tests/integration/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T025",
+      "name": "TestAvailabilityCandidateRetainsHistoryButCannotCrossLaterStopCutoff",
+      "source": "dev/src/tests/integration/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T026",
+      "name": "TestAvailabilityCandidateOriginalSequenceHashAndCaptureCannotRewind",
+      "source": "dev/src/tests/integration/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T027",
+      "name": "TestAvailabilityCandidateForeignOrAlteredPreparedIdentityCannotEnterArchive",
+      "source": "dev/src/tests/integration/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T028",
+      "name": "TestAvailabilityCandidatePendingArchiveCannotCommitWithoutReportAndEvent",
+      "source": "dev/src/tests/integration/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T029",
+      "name": "TestAvailabilityCandidateConcurrentOriginalSequenceHasOneArchiveAndEvent",
+      "source": "dev/src/tests/integration/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T030",
+      "name": "TestAvailabilityCandidatePaginationUsesOriginalNumericSequence",
+      "source": "dev/src/tests/integration/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T031",
+      "name": "TestAvailabilityCandidateOldKeyCannotBypassCurrentDeviceSellerAuthority",
+      "source": "dev/src/tests/integration/rental_availability_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T032",
+      "name": "TestHTTPAvailabilityCandidateControlsRequireIdentityAndDisabledHostFailsClosed",
+      "source": "dev/src/api/tests/rental_availability_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T033",
+      "name": "TestHTTPAvailabilityCandidateWriteStillRequiresBrowserOriginCSRF",
+      "source": "dev/src/api/tests/rental_availability_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RAC-T034",
+      "name": "TestHTTPAvailabilityCandidateRejectsAmbiguousCursorBeforeService",
+      "source": "dev/src/api/tests/rental_availability_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "controls": [
+    "INT-071",
+    "INT-185",
+    "INT-186"
+  ],
+  "tables": [
+    "DATA-132"
+  ],
+  "remaining": [
+    "独立可用时段观察生产端/合格来源和原计量签名核验、故障扣除/撤销/原水位恢复；设备采样候选不代替它",
+    "原累计小时meter statement/本人接受资格、预算实际消耗与镜像账、退款对账；付费续租原quote/payment/addendum及本机应用",
+    "候选回传后在仍存活原runtime显式重新开始采集/运维本人操作界面；当前网络失败停止本capture，恢复命令只上传原报告，不自动重开采集",
+    "独立买方本地信任配对与真实路由/受控relay；Android对应三签名准备及候选采集/JNI E2E/音频3D与分段缓存",
+    "公开媒体SDK/流式工具转换、完整低权限可替换实际运行包/LM Studio/全局资源背压、原崩溃缺钥旧boot等其余全56/222生产接线和测试源码",
+    "真实人员/来源、物理GPU手机、密码/性能、渠道资格、旧夹具升级和CF02齐备后的统一构建测试集中修复、真实适用验收/新媒体/最终完整源包"
+  ],
+  "validation": "NOT_RUN"
+}

@@ -1,0 +1,7 @@
+{
+  "source": "docs/技术开发/database/migrations/033_rental_availability_candidates.sql",
+  "source_sha256": "e71c234b75ff112801f03269faa3a6cd210162edae2366863ad393755c6e0737",
+  "migration": "033_rental_availability_candidates.sql",
+  "migration_sha256": "e71c234b75ff112801f03269faa3a6cd210162edae2366863ad393755c6e0737",
+  "policy": "033 immutable sampled DEVICE candidate archives/CLAIMED projections/events and original sequence/capture/lifetime guards; no independent accepted hours, funds or release; SOURCE_ONLY/unapplied"
+}

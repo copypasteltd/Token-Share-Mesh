@@ -30,12 +30,14 @@ type rentalEntry struct {
 	Anchor   json.RawMessage       `json:"anchor"`
 }
 type rentalJournalState struct {
-	Profile      string                    `json:"profile_id"`
-	Binding      string                    `json:"binding_digest"`
-	Entries      []rentalEntry             `json:"anchors"`
-	Preparations []rentalPreparationRecord `json:"rental_preparations,omitempty"`
-	Cleanups     []rentalCleanupRecord     `json:"cleanup_reports,omitempty"`
-	ReadyReports []rentalReadyRecord       `json:"device_ready_reports,omitempty"`
+	Profile             string                    `json:"profile_id"`
+	Binding             string                    `json:"binding_digest"`
+	Entries             []rentalEntry             `json:"anchors"`
+	Preparations        []rentalPreparationRecord `json:"rental_preparations,omitempty"`
+	Cleanups            []rentalCleanupRecord     `json:"cleanup_reports,omitempty"`
+	ReadyReports        []rentalReadyRecord       `json:"device_ready_reports,omitempty"`
+	AvailabilityHeads   []availabilityHead        `json:"availability_heads,omitempty"`
+	AvailabilityPending []availabilityPending     `json:"availability_pending,omitempty"`
 }
 
 // RentalJournal shares the original node's OS process lock and private root;
@@ -65,6 +67,8 @@ func (s *Store) rentalBinding() string {
 // node loops/Host start. Missing/corrupt state after initialization is never
 // silently recreated. An interrupted create remains closed for manual recovery.
 func (s *Store) InitRentalJournal() (*RentalJournal, error) {
+	s.rentalJournalMu.Lock()
+	defer s.rentalJournalMu.Unlock()
 	if s.root == nil || s.poisoned || s.rentals != nil || s.s.RentalID != "" || s.s.DeviceID == "" || s.s.Config.Kind != "GPU_DEVICE" || s.s.RemoteState == "REVOKED" || s.s.Pending != nil || s.host != nil {
 		return nil, ErrRentalJournal
 	}
@@ -102,6 +106,8 @@ func (s *Store) newRentalJournal() *RentalJournal {
 // ALLOW deadline; OpenControl requires a newly verified Bearer/current context,
 // and Window.Restore requires a higher durable sequence before live control.
 func (s *Store) OpenRentalJournal() (*RentalJournal, error) {
+	s.rentalJournalMu.Lock()
+	defer s.rentalJournalMu.Unlock()
 	if s.rentals != nil {
 		return s.rentals, nil
 	}
@@ -148,7 +154,7 @@ func (s *Store) OpenRentalJournal() (*RentalJournal, error) {
 		}
 		seen[e.Expected.Grant] = true
 	}
-	if j.validateCleanupsLocked() != nil || j.validateReadyReportsLocked() != nil || !j.readySpaceLocked() {
+	if j.validateCleanupsLocked() != nil || j.validateReadyReportsLocked() != nil || j.validateAvailabilityLocked() != nil || !j.readySpaceLocked() {
 		j.Close()
 		return nil, ErrRentalJournal
 	}
@@ -160,7 +166,7 @@ func (j *RentalJournal) persistLocked() error {
 	if j.closed || j.poisoned || j.node.root == nil || len(j.s.Entries) > MaximumRentalAnchors || len(j.s.Preparations) > MaximumRentalPreparations {
 		return ErrRentalJournal
 	}
-	if j.validateCleanupsLocked() != nil || j.validateReadyReportsLocked() != nil || !j.readySpaceLocked() {
+	if j.validateCleanupsLocked() != nil || j.validateReadyReportsLocked() != nil || j.validateAvailabilityLocked() != nil || !j.readySpaceLocked() {
 		return ErrRentalJournal
 	}
 	plain, err := json.Marshal(j.s)

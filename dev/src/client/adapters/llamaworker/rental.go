@@ -94,6 +94,28 @@ func (a *RentalAdapter) PreparedAlive() bool {
 		return true
 	}
 }
+
+// AvailabilityAlive permits an admitted busy child as well as an idle runtime;
+// it is a local observation, never independently confirmed availability.
+func (a *RentalAdapter) AvailabilityAlive() bool {
+	if a == nil || a.native == nil {
+		return false
+	}
+	n := a.native
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if !n.prepared || n.closed || n.failed {
+		return false
+	}
+	select {
+	case <-n.exited:
+		return false
+	case <-n.stop:
+		return false
+	default:
+		return true
+	}
+}
 func (a *RentalAdapter) LocalInfo() LocalRuntimeInfo    { return a.native.LocalInfo() }
 func (a *RentalAdapter) Join(ctx context.Context) error { return a.native.Join(ctx) }
 func rentalNativeWork(w rentalruntime.Work) supervisor.Work {

@@ -133,6 +133,11 @@ func sendNativeBounded(ctx context.Context, client *http.Client, base *url.URL, 
 	if err != nil {
 		return reply, errors.New("invalid prepared request")
 	}
+	// Idempotency-Key is business recovery, not permission for net/http to
+	// replay a state-changing request with the same device-proof nonce.
+	if binding.Method != "GET" && binding.Method != "HEAD" {
+		r.GetBody = nil
+	}
 	r.Header.Set("Authorization", "Bearer "+credential)
 	for name, value := range map[string]string{"Idempotency-Key": binding.IdempotencyKey, "If-Match": binding.IfMatch, "Content-Type": binding.ContentType} {
 		if value != "" {

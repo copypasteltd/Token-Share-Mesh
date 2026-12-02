@@ -1073,8 +1073,10 @@
       "operation_ids": [
         "getOrderBill",
         "recordRentalAvailability",
+        "listRentalAvailabilityCandidates",
         "getRentalMeterStatement",
-        "recordAttemptUsage"
+        "recordAttemptUsage",
+        "getRentalAvailabilityCandidate"
       ],
       "tables": [
         "usage_evidence",
@@ -1119,7 +1121,8 @@
         "rental_readiness_source_revocations",
         "rental_readiness_challenges",
         "rental_readiness_observations",
-        "rental_readiness_actions"
+        "rental_readiness_actions",
+        "rental_availability_reports"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -1482,6 +1485,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -2823,6 +2827,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "devices",
         "device_request_nonces",
         "resources",
@@ -2908,6 +2913,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "payments",
         "refunds",
         "channel_requests",
@@ -2996,7 +3002,8 @@
         "rental_readiness_source_revocations",
         "rental_readiness_challenges",
         "rental_readiness_observations",
-        "rental_readiness_actions"
+        "rental_readiness_actions",
+        "rental_availability_reports"
       ],
       "technical_documents": [
         "docs/技术开发/12-显卡租赁与可用时间计量.md",
@@ -3033,8 +3040,10 @@
       "operation_ids": [
         "getOrderBill",
         "recordRentalAvailability",
+        "listRentalAvailabilityCandidates",
         "getRentalMeterStatement",
-        "recordAttemptUsage"
+        "recordAttemptUsage",
+        "getRentalAvailabilityCandidate"
       ],
       "tables": [
         "usage_evidence",
@@ -3061,7 +3070,8 @@
         "rental_readiness_source_revocations",
         "rental_readiness_challenges",
         "rental_readiness_observations",
-        "rental_readiness_actions"
+        "rental_readiness_actions",
+        "rental_availability_reports"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -3120,6 +3130,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "payments",
         "refunds",
         "channel_requests",
@@ -3171,6 +3182,7 @@
         "createRentalRenewal",
         "stopRentalSession",
         "recordRentalAvailability",
+        "listRentalAvailabilityCandidates",
         "createRentalExport",
         "recordRentalCleanup",
         "getRentalCleanup",
@@ -3207,7 +3219,8 @@
         "reviewRentalCleanupInspection",
         "revokeRentalCleanupInspection",
         "listRentalCleanupInspectionSources",
-        "revokeRentalCleanupInspectionSource"
+        "revokeRentalCleanupInspectionSource",
+        "getRentalAvailabilityCandidate"
       ],
       "tables": [
         "rental_sessions",
@@ -3228,6 +3241,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "payments",
         "refunds",
         "channel_requests",
@@ -3326,6 +3340,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "devices",
         "device_request_nonces",
         "resources",
@@ -3424,6 +3439,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "quotes",
         "orders",
         "route_contracts",
@@ -3722,6 +3738,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -4326,8 +4343,10 @@
       "operation_ids": [
         "getOrderBill",
         "recordRentalAvailability",
+        "listRentalAvailabilityCandidates",
         "getRentalMeterStatement",
-        "recordAttemptUsage"
+        "recordAttemptUsage",
+        "getRentalAvailabilityCandidate"
       ],
       "tables": [
         "usage_evidence",
@@ -4354,7 +4373,8 @@
         "rental_readiness_source_revocations",
         "rental_readiness_challenges",
         "rental_readiness_observations",
-        "rental_readiness_actions"
+        "rental_readiness_actions",
+        "rental_availability_reports"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",

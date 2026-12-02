@@ -75,6 +75,31 @@ func New(ledger *execution.Store, control Control, prepared rentalaccess.Prepare
 	}
 	return r, nil
 }
+
+// AvailabilityLive is a process-local sample, not an accepted interval.
+func (r *Runtime) AvailabilityLive() bool {
+	if r == nil {
+		return false
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if !r.authorized || r.closed || r.uncertain || r.deadline.IsZero() || !time.Now().Before(r.deadline) {
+		return false
+	}
+	select {
+	case <-r.ready:
+	case <-r.done:
+		return false
+	default:
+		return false
+	}
+	select {
+	case <-r.done:
+		return false
+	default:
+		return true
+	}
+}
 func (r *Runtime) Ready() <-chan struct{}   { return r.ready }
 func (r *Runtime) Done() <-chan struct{}    { return r.done }
 func (r *Runtime) Context() context.Context { return r.admission }

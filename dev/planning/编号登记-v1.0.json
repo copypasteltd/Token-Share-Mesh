@@ -185,7 +185,9 @@
     "reviewRentalReadinessObservation": "INT-181",
     "revokeRentalReadinessObservation": "INT-182",
     "listRentalReadinessSources": "INT-183",
-    "revokeRentalReadinessSource": "INT-184"
+    "revokeRentalReadinessSource": "INT-184",
+    "getRentalAvailabilityCandidate": "INT-185",
+    "listRentalAvailabilityCandidates": "INT-186"
   },
   "tables": {
     "acceptances": "DATA-001",
@@ -318,6 +320,7 @@
     "rental_readiness_source_revocations": "DATA-128",
     "rental_readiness_challenges": "DATA-129",
     "rental_readiness_observations": "DATA-130",
-    "rental_readiness_actions": "DATA-131"
+    "rental_readiness_actions": "DATA-131",
+    "rental_availability_reports": "DATA-132"
   }
 }

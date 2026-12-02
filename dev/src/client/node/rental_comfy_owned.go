@@ -34,6 +34,7 @@ type ComfyRental struct {
 	operations                                sync.WaitGroup
 	closeOnce                                 sync.Once
 	result                                    error
+	availability                              *availabilityCapture
 }
 
 func (r *ProviderRental) OpenComfy(ctx context.Context, plan comfyenv.Plan, selection comfyworker.RuntimeSelection, policy rentalaccess.MediaPolicy, options rentalmedia.Options) (_ *ComfyRental, answer error) {
@@ -145,9 +146,21 @@ func (r *ProviderRental) OpenComfy(ctx context.Context, plan comfyenv.Plan, sele
 		watch.RequestStop()
 		return nil, ErrRentalJournal
 	}
+	capture, e := startAvailability(r, life, session.availabilitySample)
+	if e != nil {
+		return nil, e
+	}
+	session.mu.Lock()
+	session.availability = capture
+	session.mu.Unlock()
 	watching = true
 	go func() {
 		result := watch.Run(life)
+		session.cancel()
+		capture.requestClose()
+		<-capture.Done()
+		// Candidate-observation loss neither proves nor invalidates actual
+		// cleanup. Retain its original journal/status without changing runtime proof.
 		session.requestClose()
 		session.operations.Wait()
 		_ = session.use.Join(context.Background())

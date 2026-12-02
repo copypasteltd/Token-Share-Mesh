@@ -2,7 +2,7 @@
   "version": "1.0-draft",
   "date": "2026-10-29",
   "source": "docs/白皮书/contracts/openapi-control-v3.0.json",
-  "canonical_api_sha256": "e638d9b5d9dbe9ed4c9e57569dba473987473188ce1c1a859d7061a87cd68b0c",
+  "canonical_api_sha256": "91b5cfe09aee85fe7aeaeeb902166f558b4d26f99c9943073645ee1458d85af3",
   "status": "DESIGN_UNIMPLEMENTED",
   "operations": [
     {
@@ -4420,7 +4420,7 @@
       "operation_id": "recordRentalAvailability",
       "method": "POST",
       "path": "/rental-sessions/{session_id}/availability",
-      "summary": "记录待核实可用区间",
+      "summary": "recordRentalAvailability",
       "module_id": "MOD-12",
       "task_id": "DEV-34",
       "planned_handler": "dev/src/api/internal/http/mod_12/recordRentalAvailability.go",
@@ -4430,13 +4430,10 @@
       "security": [
         {
           "BearerAuth": []
-        },
-        {
-          "BrowserCookie": []
         }
       ],
       "request_schema": {
-        "$ref": "#/components/schemas/UsageIntervalWrite"
+        "$ref": "#/components/schemas/RentalSampledIntervalCandidate"
       },
       "response_codes": [
         "200",
@@ -4445,7 +4442,6 @@
         "403",
         "404",
         "409",
-        "422",
         "429",
         "503"
       ],
@@ -4474,10 +4470,82 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "aa01d393aba19f5359a8f9bca10ed735c916df49a3436fa144326144cef3df83",
+      "canonical_operation_sha256": "7aefc47f874f4059ef416933d6ed1bbca6766f7a0f0f7ae07d385059adb8d555",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "recordRentalAvailability",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
+    },
+    {
+      "operation_id": "listRentalAvailabilityCandidates",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/availability",
+      "summary": "listRentalAvailabilityCandidates",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/listRentalAvailabilityCandidates.go",
+      "required_scopes": [
+        "rental:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "a5938077f1f036e55817975c612f166661b84d906b15160484ddded25e61117d",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listRentalAvailabilityCandidates",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
     },
     {
       "operation_id": "createRentalExport",
@@ -12714,6 +12782,72 @@
         "source": "dev/src/api/internal/http/routes.json",
         "handler_file": "dev/src/api/internal/http/server.go",
         "handler": "revokeRentalReadinessSource",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      }
+    },
+    {
+      "operation_id": "getRentalAvailabilityCandidate",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/availability/{interval_id}",
+      "summary": "getRentalAvailabilityCandidate",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/getRentalAvailabilityCandidate.go",
+      "required_scopes": [
+        "rental:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "4b9b7aac2c967af61b9a6cb6e6f63b7894934deec829d51696d65900e856940c",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getRentalAvailabilityCandidate",
         "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
         "evidence_authority": "dev/progress/implementation-status.json"
       }

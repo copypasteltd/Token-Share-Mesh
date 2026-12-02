@@ -23,6 +23,7 @@ type rentalGuard struct {
 	expected rentalaccess.Expected
 	physical string
 	allowed  bool
+	control  rentalaccess.Control
 }
 type rentalOwner struct {
 	hold                                                                      Hold
@@ -332,6 +333,7 @@ func (s *Store) ApplyRentalControl(ctx context.Context, h Hold, proof rentalacce
 		remaining := expires.Sub(stamp.Wall)
 		g.clock = guard{expires: expires, until: stamp.Elapsed + remaining, deadline: s.sampledAt.Add(remaining)}
 		g.allowed = true
+		g.control = c
 		deadline = g.clock.deadline
 		s.rentalGuards[h.owner] = g
 		return nil
@@ -347,6 +349,7 @@ type RentalStatus struct {
 	Phase, Grant, ManifestHash, ApprovalHash string
 	Expected                                 rentalaccess.Expected
 	Authorized                               bool
+	Control                                  rentalaccess.Control
 	Deadline                                 time.Time
 }
 
@@ -371,6 +374,7 @@ func (s *Store) RentalCurrent(ctx context.Context, h Hold) (RentalStatus, error)
 		}
 		if g, ok := s.rentalGuards[h.owner]; ok && g.allowed && o.phase == "ACTIVE" && !s.clockUnsafe && g.expected == out.Expected {
 			out.Deadline = g.clock.deadline
+			out.Control = g.control
 			out.Authorized = stamp.Wall.Before(g.clock.expires) && stamp.Elapsed < g.clock.until && time.Now().Before(g.clock.deadline)
 		}
 		return nil

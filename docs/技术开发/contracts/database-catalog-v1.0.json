@@ -7,7 +7,7 @@
   "source": "docs/技术开发/database/schema-draft.sql",
   "source_sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1",
   "ddl_statements": 106,
-  "catalog_statements": 588,
+  "catalog_statements": 599,
   "base_table_count": 60,
   "tables": [
     {
@@ -10640,6 +10640,72 @@
               "initially_deferred": false
             }
           ]
+        },
+        {
+          "name": "authority_profile",
+          "sql": "authority_profile text NOT NULL DEFAULT 'LEGACY_UNVERIFIED' CHECK (authority_profile IN ('LEGACY_UNVERIFIED', 'P11_RENTAL_DEVICE_SAMPLED_INTERVAL_ED25519_1'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "authority_profile"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT 'LEGACY_UNVERIFIED'",
+              "columns": [
+                "authority_profile"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (authority_profile IN ('LEGACY_UNVERIFIED', 'P11_RENTAL_DEVICE_SAMPLED_INTERVAL_ED25519_1'))",
+              "columns": [
+                "authority_profile"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ],
+          "source": "docs/技术开发/database/migrations/033_rental_availability_candidates.sql"
+        },
+        {
+          "name": "writer_xact",
+          "sql": "writer_xact xid8 NOT NULL DEFAULT pg_current_xact_id()",
+          "type": "xid8",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "writer_xact"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT pg_current_xact_id()",
+              "columns": [
+                "writer_xact"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ],
+          "source": "docs/技术开发/database/migrations/033_rental_availability_candidates.sql"
         }
       ],
       "constraints": [
@@ -10662,6 +10728,9 @@
           "deferrable": false,
           "initially_deferred": false
         }
+      ],
+      "alter_sources": [
+        "docs/技术开发/database/migrations/033_rental_availability_candidates.sql"
       ]
     },
     {
@@ -38859,6 +38928,499 @@
           "initially_deferred": false
         }
       ]
+    },
+    {
+      "name": "rental_availability_reports",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/033_rental_availability_candidates.sql",
+      "columns": [
+        {
+          "name": "interval_id",
+          "sql": "interval_id p11.entity_id PRIMARY KEY REFERENCES p11.availability_intervals (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "interval_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.availability_intervals (id)",
+              "columns": [
+                "interval_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "availability_intervals",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "session_id",
+          "sql": "session_id p11.entity_id NOT NULL REFERENCES p11.rental_authority_contexts (session_id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "session_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.rental_authority_contexts (session_id)",
+              "columns": [
+                "session_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "rental_authority_contexts",
+              "target_columns": [
+                "session_id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "sequence",
+          "sql": "sequence p11.counter NOT NULL CHECK (sequence BETWEEN 1 AND 65536)",
+          "type": "p11.counter",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "sequence"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (sequence BETWEEN 1 AND 65536)",
+              "columns": [
+                "sequence"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "capture_id",
+          "sql": "capture_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "capture_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "local_generation",
+          "sql": "local_generation p11.counter NOT NULL CHECK (local_generation > 0)",
+          "type": "p11.counter",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "local_generation"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (local_generation > 0)",
+              "columns": [
+                "local_generation"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "report_raw",
+          "sql": "report_raw bytea NOT NULL CHECK (octet_length(report_raw) BETWEEN 1 AND 8192)",
+          "type": "bytea",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "report_raw"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (octet_length(report_raw) BETWEEN 1 AND 8192)",
+              "columns": [
+                "report_raw"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "report_digest",
+          "sql": "report_digest p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "report_digest"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "previous_digest",
+          "sql": "previous_digest p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "previous_digest"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "device_public_key",
+          "sql": "device_public_key text NOT NULL CHECK (device_public_key ~ '^[A-Za-z0-9_-]{43}$')",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "device_public_key"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (device_public_key ~ '^[A-Za-z0-9_-]{43}$')",
+              "columns": [
+                "device_public_key"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "control_grant_id",
+          "sql": "control_grant_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "control_grant_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "control_sequence",
+          "sql": "control_sequence p11.counter NOT NULL CHECK (control_sequence > 0)",
+          "type": "p11.counter",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "control_sequence"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (control_sequence > 0)",
+              "columns": [
+                "control_sequence"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "key_digest",
+          "sql": "key_digest p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "key_digest"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "safe_response",
+          "sql": "safe_response bytea NOT NULL CHECK (octet_length(safe_response) BETWEEN 1 AND 4096)",
+          "type": "bytea",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "safe_response"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (octet_length(safe_response) BETWEEN 1 AND 4096)",
+              "columns": [
+                "safe_response"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "event_id",
+          "sql": "event_id p11.entity_id NOT NULL UNIQUE REFERENCES p11.outbox_events (id) DEFERRABLE INITIALLY DEFERRED",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "event_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_UNIQUE",
+              "name": null,
+              "sql": "UNIQUE",
+              "columns": [
+                "event_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.outbox_events (id)",
+              "columns": [
+                "event_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "outbox_events",
+              "target_columns": [
+                "id"
+              ]
+            },
+            {
+              "kind": "CONSTR_ATTR_DEFERRABLE",
+              "name": null,
+              "sql": "DEFERRABLE",
+              "columns": [
+                "event_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_ATTR_DEFERRED",
+              "name": null,
+              "sql": "INITIALLY DEFERRED",
+              "columns": [
+                "event_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "received_at",
+          "sql": "received_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "received_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "writer_xact",
+          "sql": "writer_xact xid8 NOT NULL DEFAULT pg_current_xact_id()",
+          "type": "xid8",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "writer_xact"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT pg_current_xact_id()",
+              "columns": [
+                "writer_xact"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (control_grant_id, control_sequence) REFERENCES p11.rental_control_history (grant_id, sequence)",
+          "columns": [
+            "control_grant_id",
+            "control_sequence"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "rental_control_history",
+          "target_columns": [
+            "grant_id",
+            "sequence"
+          ]
+        },
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (session_id, sequence)",
+          "columns": [
+            "session_id",
+            "sequence"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (interval_id, session_id)",
+          "columns": [
+            "interval_id",
+            "session_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (report_digest = encode(sha256(report_raw), 'hex'))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (encode(decode(translate(device_public_key, '-_', '+/') || '=', 'base64'), 'base64') = translate(device_public_key, '-_', '+/') || '=')",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (jsonb_typeof(CAST(convert_from(report_raw, 'UTF8') AS jsonb)) = 'object')",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (jsonb_typeof(CAST(convert_from(safe_response, 'UTF8') AS jsonb)) = 'object')",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
     }
   ],
   "foreign_keys": [
@@ -44491,6 +45053,68 @@
       "target_columns": [
         "id"
       ]
+    },
+    {
+      "table": "rental_availability_reports",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.availability_intervals (id)",
+      "columns": [
+        "interval_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "availability_intervals",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "rental_availability_reports",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.rental_authority_contexts (session_id)",
+      "columns": [
+        "session_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "rental_authority_contexts",
+      "target_columns": [
+        "session_id"
+      ]
+    },
+    {
+      "table": "rental_availability_reports",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.outbox_events (id)",
+      "columns": [
+        "event_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "outbox_events",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "rental_availability_reports",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (control_grant_id, control_sequence) REFERENCES p11.rental_control_history (grant_id, sequence)",
+      "columns": [
+        "control_grant_id",
+        "control_sequence"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "rental_control_history",
+      "target_columns": [
+        "grant_id",
+        "sequence"
+      ]
     }
   ],
   "indexes": [
@@ -44793,6 +45417,12 @@
       "table": "rental_readiness_observations",
       "unique": false,
       "sql": "CREATE INDEX rental_ready_observation_session ON p11.rental_readiness_observations (session_id, id)"
+    },
+    {
+      "name": "rental_availability_capture",
+      "table": "rental_availability_reports",
+      "unique": false,
+      "sql": "CREATE INDEX rental_availability_capture ON p11.rental_availability_reports (session_id, capture_id, sequence)"
     }
   ],
   "forward_migrations": [
@@ -45522,6 +46152,25 @@
         "CreateTrigStmt",
         "CreateTrigStmt",
         "CreateFunctionStmt",
+        "CreateTrigStmt"
+      ],
+      "runtime_validation_in_this_build": "NOT_EXECUTED"
+    },
+    {
+      "source": "docs/技术开发/database/migrations/033_rental_availability_candidates.sql",
+      "source_sha256": "e71c234b75ff112801f03269faa3a6cd210162edae2366863ad393755c6e0737",
+      "statement_count": 11,
+      "statement_types": [
+        "AlterTableStmt",
+        "CreateStmt",
+        "IndexStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
         "CreateTrigStmt"
       ],
       "runtime_validation_in_this_build": "NOT_EXECUTED"

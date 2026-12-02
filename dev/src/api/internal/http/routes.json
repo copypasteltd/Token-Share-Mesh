@@ -1,8 +1,29 @@
 {
   "version": "P11_CONTROL_HTTP_R026",
   "base_path": "/v1/p11",
-  "scope": "156 source-only control registrations including triple-signed original preparation observations; not hardware attestation, billable intervals or funds.",
+  "scope": "159 source-only control registrations including signed sampled interval candidates; CLAIMED is not accepted hours or funds.",
   "operations": [
+    {
+      "operation_id": "recordRentalAvailability",
+      "method": "POST",
+      "path": "/rental-sessions/{session_id}/availability",
+      "handler": "recordRentalAvailability",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getRentalAvailabilityCandidate",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/availability/{interval_id}",
+      "handler": "getRentalAvailabilityCandidate",
+      "anonymous": false
+    },
+    {
+      "operation_id": "listRentalAvailabilityCandidates",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/availability",
+      "handler": "listRentalAvailabilityCandidates",
+      "anonymous": false
+    },
     {
       "operation_id": "createPaymentIntent",
       "method": "POST",

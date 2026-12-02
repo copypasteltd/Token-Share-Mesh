@@ -101,27 +101,30 @@ type state struct {
 // Store holds an OS-level single-writer lock until Close, including during
 // network operations. A missing key or corrupt journal never creates new keys.
 type Store struct {
-	root                  *os.Root
-	path                  string
-	lock                  *os.File
-	master                []byte
-	s                     state
-	poisoned              bool
-	execution             *execution.Store
-	host                  *Host
-	rentals               *RentalJournal
-	kernels               *comfyenv.Registry
-	media                 *mediaworkspace.Owner
-	cryptoKeys            *endpoint.Vault
-	cipherCustody         *ciphercustody.Store
-	blindBuyer            *blindbuyer.Store
-	buyerSegments         *segmentedcache.Store
-	nativeMu              sync.Mutex
-	nativeRentals         map[string]*NativeRental
-	comfyRentals          map[string]*ComfyRental
-	preparationProbes     map[*PreparationProbe]bool
-	closingNative         bool
-	closeOnce, finishOnce sync.Once
+	root                   *os.Root
+	path                   string
+	lock                   *os.File
+	master                 []byte
+	s                      state
+	poisoned               bool
+	execution              *execution.Store
+	host                   *Host
+	rentals                *RentalJournal
+	kernels                *comfyenv.Registry
+	media                  *mediaworkspace.Owner
+	cryptoKeys             *endpoint.Vault
+	cipherCustody          *ciphercustody.Store
+	blindBuyer             *blindbuyer.Store
+	buyerSegments          *segmentedcache.Store
+	nativeMu               sync.Mutex
+	nativeRentals          map[string]*NativeRental
+	comfyRentals           map[string]*ComfyRental
+	preparationProbes      map[*PreparationProbe]bool
+	availabilityCaptures   map[*availabilityCapture]bool
+	availabilityRecoveries map[string]*availabilityRecovery
+	rentalJournalMu        sync.Mutex
+	closingNative          bool
+	closeOnce, finishOnce  sync.Once
 }
 
 func randomHex(n int) (string, error) {

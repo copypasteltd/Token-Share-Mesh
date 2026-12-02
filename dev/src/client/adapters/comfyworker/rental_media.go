@@ -450,6 +450,26 @@ func (p *Process) PreparedAlive() bool {
 		return true
 	}
 }
+
+// AvailabilityAlive is only a current original-process/control observation.
+func (p *Process) AvailabilityAlive() bool {
+	if p == nil {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if !p.prepared || p.closing || p.failed || p.stopping || !p.authorized || !time.Now().Before(p.cutoff) {
+		return false
+	}
+	select {
+	case <-p.exited:
+		return false
+	case <-p.life.Done():
+		return false
+	default:
+		return true
+	}
+}
 func (p *Process) SamePreparation(h execution.Hold, prepared rentalaccess.Prepared) bool {
 	if p == nil {
 		return false

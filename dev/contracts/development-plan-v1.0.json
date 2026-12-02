@@ -900,7 +900,8 @@
         "rental_readiness_source_revocations",
         "rental_readiness_challenges",
         "rental_readiness_observations",
-        "rental_readiness_actions"
+        "rental_readiness_actions",
+        "rental_availability_reports"
       ],
       "application_services": [
         "SessionCoordinator",
@@ -6153,7 +6154,9 @@
       ],
       "operation_ids": [
         "recordRentalAvailability",
-        "getRentalMeterStatement"
+        "listRentalAvailabilityCandidates",
+        "getRentalMeterStatement",
+        "getRentalAvailabilityCandidate"
       ],
       "conditional_branch": false,
       "milestone_id": "MS-05"
@@ -13617,7 +13620,7 @@
       "operation_id": "recordRentalAvailability",
       "method": "POST",
       "path": "/rental-sessions/{session_id}/availability",
-      "summary": "记录待核实可用区间",
+      "summary": "recordRentalAvailability",
       "module_id": "MOD-12",
       "task_id": "DEV-34",
       "planned_handler": "dev/src/api/internal/http/mod_12/recordRentalAvailability.go",
@@ -13627,13 +13630,10 @@
       "security": [
         {
           "BearerAuth": []
-        },
-        {
-          "BrowserCookie": []
         }
       ],
       "request_schema": {
-        "$ref": "#/components/schemas/UsageIntervalWrite"
+        "$ref": "#/components/schemas/RentalSampledIntervalCandidate"
       },
       "response_codes": [
         "200",
@@ -13642,7 +13642,6 @@
         "403",
         "404",
         "409",
-        "422",
         "429",
         "503"
       ],
@@ -13671,10 +13670,16 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "aa01d393aba19f5359a8f9bca10ed735c916df49a3436fa144326144cef3df83",
+      "canonical_operation_sha256": "7aefc47f874f4059ef416933d6ed1bbca6766f7a0f0f7ae07d385059adb8d555",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null,
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "recordRentalAvailability",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
       "id": "INT-071"
     },
     {
@@ -21597,6 +21602,140 @@
         "evidence_authority": "dev/progress/implementation-status.json"
       },
       "id": "INT-184"
+    },
+    {
+      "operation_id": "getRentalAvailabilityCandidate",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/availability/{interval_id}",
+      "summary": "getRentalAvailabilityCandidate",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/getRentalAvailabilityCandidate.go",
+      "required_scopes": [
+        "rental:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "4b9b7aac2c967af61b9a6cb6e6f63b7894934deec829d51696d65900e856940c",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getRentalAvailabilityCandidate",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-185"
+    },
+    {
+      "operation_id": "listRentalAvailabilityCandidates",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/availability",
+      "summary": "listRentalAvailabilityCandidates",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/listRentalAvailabilityCandidates.go",
+      "required_scopes": [
+        "rental:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "a5938077f1f036e55817975c612f166661b84d906b15160484ddded25e61117d",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listRentalAvailabilityCandidates",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-186"
     }
   ],
   "tables": [
@@ -21695,7 +21834,7 @@
       "name": "availability_intervals",
       "schema": "p11",
       "module_id": "MOD-12",
-      "column_count": 12,
+      "column_count": 14,
       "foreign_key_count": 1,
       "source_document": "docs/技术开发/database/schema-draft.sql",
       "runtime_validation": "NOT_EXECUTED"
@@ -22578,6 +22717,16 @@
       "column_count": 20,
       "foreign_key_count": 6,
       "source_document": "docs/技术开发/database/migrations/014_rental_authority_context.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-132",
+      "name": "rental_availability_reports",
+      "schema": "p11",
+      "module_id": "MOD-12",
+      "column_count": 16,
+      "foreign_key_count": 4,
+      "source_document": "docs/技术开发/database/migrations/033_rental_availability_candidates.sql",
       "runtime_validation": "NOT_EXECUTED"
     },
     {
@@ -23981,8 +24130,10 @@
       "operation_ids": [
         "getOrderBill",
         "recordRentalAvailability",
+        "listRentalAvailabilityCandidates",
         "getRentalMeterStatement",
-        "recordAttemptUsage"
+        "recordAttemptUsage",
+        "getRentalAvailabilityCandidate"
       ],
       "tables": [
         "usage_evidence",
@@ -24027,7 +24178,8 @@
         "rental_readiness_source_revocations",
         "rental_readiness_challenges",
         "rental_readiness_observations",
-        "rental_readiness_actions"
+        "rental_readiness_actions",
+        "rental_availability_reports"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -24390,6 +24542,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -25731,6 +25884,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "devices",
         "device_request_nonces",
         "resources",
@@ -25816,6 +25970,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "payments",
         "refunds",
         "channel_requests",
@@ -25904,7 +26059,8 @@
         "rental_readiness_source_revocations",
         "rental_readiness_challenges",
         "rental_readiness_observations",
-        "rental_readiness_actions"
+        "rental_readiness_actions",
+        "rental_availability_reports"
       ],
       "technical_documents": [
         "docs/技术开发/12-显卡租赁与可用时间计量.md",
@@ -25941,8 +26097,10 @@
       "operation_ids": [
         "getOrderBill",
         "recordRentalAvailability",
+        "listRentalAvailabilityCandidates",
         "getRentalMeterStatement",
-        "recordAttemptUsage"
+        "recordAttemptUsage",
+        "getRentalAvailabilityCandidate"
       ],
       "tables": [
         "usage_evidence",
@@ -25969,7 +26127,8 @@
         "rental_readiness_source_revocations",
         "rental_readiness_challenges",
         "rental_readiness_observations",
-        "rental_readiness_actions"
+        "rental_readiness_actions",
+        "rental_availability_reports"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -26028,6 +26187,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "payments",
         "refunds",
         "channel_requests",
@@ -26079,6 +26239,7 @@
         "createRentalRenewal",
         "stopRentalSession",
         "recordRentalAvailability",
+        "listRentalAvailabilityCandidates",
         "createRentalExport",
         "recordRentalCleanup",
         "getRentalCleanup",
@@ -26115,7 +26276,8 @@
         "reviewRentalCleanupInspection",
         "revokeRentalCleanupInspection",
         "listRentalCleanupInspectionSources",
-        "revokeRentalCleanupInspectionSource"
+        "revokeRentalCleanupInspectionSource",
+        "getRentalAvailabilityCandidate"
       ],
       "tables": [
         "rental_sessions",
@@ -26136,6 +26298,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "payments",
         "refunds",
         "channel_requests",
@@ -26234,6 +26397,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "devices",
         "device_request_nonces",
         "resources",
@@ -26332,6 +26496,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "quotes",
         "orders",
         "route_contracts",
@@ -26630,6 +26795,7 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
+        "rental_availability_reports",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -27234,8 +27400,10 @@
       "operation_ids": [
         "getOrderBill",
         "recordRentalAvailability",
+        "listRentalAvailabilityCandidates",
         "getRentalMeterStatement",
-        "recordAttemptUsage"
+        "recordAttemptUsage",
+        "getRentalAvailabilityCandidate"
       ],
       "tables": [
         "usage_evidence",
@@ -27262,7 +27430,8 @@
         "rental_readiness_source_revocations",
         "rental_readiness_challenges",
         "rental_readiness_observations",
-        "rental_readiness_actions"
+        "rental_readiness_actions",
+        "rental_availability_reports"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -28580,11 +28749,11 @@
   "source_manifest": [
     {
       "path": "AGENTS.md",
-      "sha256": "949efcab400c64a82a87411b6da9cb08e8012fcac2081bbe88607aa500b529a5"
+      "sha256": "2bc604ada87b8bb9bb06d5ac71dfa879016c1320bf251ff6051d3332c2040976"
     },
     {
       "path": "dev/AGENTS.md",
-      "sha256": "8558c586a5850c7e06f4d78eb37848b2ebffc37b6b6879944b0c869cc17b2574"
+      "sha256": "7e301e3dd419ae30f049ff7cfda9c800476c1cc6334bdc887d2652ba4d26b0dd"
     },
     {
       "path": "dev/planning/开发细则源数据.py",
@@ -28592,11 +28761,11 @@
     },
     {
       "path": "dev/planning/编号登记-v1.0.json",
-      "sha256": "3a00a2588471113b5808c2e702d5afb2acf2a494868bcfe0e1c9339ba7f67c91"
+      "sha256": "c74c864fa06ed13b85cef08ca35c5365a215430d90c54c476d1241d409b0d2bf"
     },
     {
       "path": "dev/src/api/internal/http/routes.json",
-      "sha256": "5fcf4f956c98ad5fce5d708ff8cd38eb7ac60e380837db9214acd6104ae0360a"
+      "sha256": "24afedd05dedb3f0793bc36bf363f0e0ec96fbddc6f4f55f8ea5217900c2dcc8"
     },
     {
       "path": "dev/tools/构建开发细则.py",
@@ -28688,11 +28857,11 @@
     },
     {
       "path": "docs/技术开发/contracts/api-implementation-map-v1.0.json",
-      "sha256": "c2d5f89c1b77d31bf99792953194318b3e497f54b2b69996c13371e3767ad018"
+      "sha256": "7ff46a78651c9149d2cee6c480c36343c16274b134c736763fa2c86479622686"
     },
     {
       "path": "docs/技术开发/contracts/database-catalog-v1.0.json",
-      "sha256": "d30801dfe956c5e9f6fd02fba3bb7c3b082c2256903cf880a6762567c474066c"
+      "sha256": "8bb884dda6d8bf7c5b685f596679fca40dff58ec173b3087294588b3412912b7"
     },
     {
       "path": "docs/技术开发/contracts/development-backlog-v1.0.json",
@@ -28700,11 +28869,11 @@
     },
     {
       "path": "docs/技术开发/contracts/requirement-technical-map-v1.0.json",
-      "sha256": "2d9f836821122c7bfa14efd775d77740c518c7427709f375638143d8ef467dff"
+      "sha256": "81f38bbf4a5afe444b2ebbcd3915ea0454af681a107457a833668ad1294c3d1c"
     },
     {
       "path": "docs/技术开发/contracts/technical-module-catalog-v1.0.json",
-      "sha256": "f47d115a5ec9be882a1d322d64299172426d503d8d34c0f61ff623ca28475431"
+      "sha256": "9fec8053107c27d3a1d37d9766d3916afa0a351cc929038e9873768816229ac4"
     },
     {
       "path": "docs/技术开发/database/migrations/002_nb_contract_guards.sql",
@@ -28831,6 +29000,10 @@
       "sha256": "780c70ca83141f82f23fd40ce1303f5674f245802f6cfe4bcd787ff5b6a0eefb"
     },
     {
+      "path": "docs/技术开发/database/migrations/033_rental_availability_candidates.sql",
+      "sha256": "e71c234b75ff112801f03269faa3a6cd210162edae2366863ad393755c6e0737"
+    },
+    {
       "path": "docs/技术开发/database/schema-draft.sql",
       "sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1"
     },
@@ -28884,7 +29057,7 @@
     },
     {
       "path": "docs/白皮书/contracts/openapi-control-v3.0.json",
-      "sha256": "48b8321829069d9d8913a69cf5353fdbe5f33e511f7c43cd7ab12c59a549aa50"
+      "sha256": "4c15fd7a24902b24a56bfcc2cc4c348a07278ea7d68aae2657f57ee66a2a123a"
     },
     {
       "path": "docs/需求推进/NB-1.0/04-计价与账单衔接.md",
@@ -28904,7 +29077,7 @@
     },
     {
       "path": "scripts/技术开发数据.py",
-      "sha256": "5a2d56860d364eef7ece3378d6728cbf8322d7444abc87f8057b941305409644"
+      "sha256": "f7db0ecae4a4d5ca8463151142cf108e81ce65537c5f5f0ae884a91020a0ce79"
     },
     {
       "path": "scripts/端对端加密数据.py",
@@ -28916,8 +29089,8 @@
     "tasks": 56,
     "steps": 222,
     "constraints": 47,
-    "control_operations": 184,
-    "tables": 131,
+    "control_operations": 186,
+    "tables": 132,
     "requirements": 80,
     "acceptance_cases": 80,
     "current_tasks": 55,

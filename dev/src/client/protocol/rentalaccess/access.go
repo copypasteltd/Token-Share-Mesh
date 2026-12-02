@@ -142,6 +142,16 @@ func NewVerifier(pins map[string]ed25519.PublicKey) (*Verifier, error) {
 	}
 	return v, nil
 }
+
+// Clone copies only independently configured public pins, not live authority.
+func (v *Verifier) Clone() (*Verifier, error) {
+	if v == nil {
+		return nil, ErrAccess
+	}
+	v.mu.RLock()
+	defer v.mu.RUnlock()
+	return NewVerifier(v.keys)
+}
 func (v *Verifier) Close() {
 	if v == nil {
 		return

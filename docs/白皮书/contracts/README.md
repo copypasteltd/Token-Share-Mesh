@@ -81,7 +81,8 @@ P11｜v3.0｜2026-10-29｜设计草案；没有已部署服务。仅检查结构
 | POST | `/rental-sessions/{session_id}/device-ready` | 设备提交当前锁代次的准备证据 | `recordRentalDeviceReady` |
 | POST | `/rental-sessions/{session_id}/renewals` | 明确确认新预算/期限续租 | `createRentalRenewal` |
 | POST | `/rental-sessions/{session_id}/stop` | 停止起表并撤会话工作权 | `stopRentalSession` |
-| POST | `/rental-sessions/{session_id}/availability` | 记录待核实可用区间 | `recordRentalAvailability` |
+| POST | `/rental-sessions/{session_id}/availability` | recordRentalAvailability | `recordRentalAvailability` |
+| GET | `/rental-sessions/{session_id}/availability` | listRentalAvailabilityCandidates | `listRentalAvailabilityCandidates` |
 | POST | `/rental-sessions/{session_id}/exports` | 导出本会话合法产物 | `createRentalExport` |
 | POST | `/rental-sessions/{session_id}/cleanup` | recordRentalCleanup | `recordRentalCleanup` |
 | GET | `/rental-sessions/{session_id}/cleanup` | getRentalCleanup | `getRentalCleanup` |
@@ -201,6 +202,7 @@ P11｜v3.0｜2026-10-29｜设计草案；没有已部署服务。仅检查结构
 | POST | `/admin/rental-readiness-observations/{observation_id}/revoke` | revokeRentalReadinessObservation | `revokeRentalReadinessObservation` |
 | GET | `/rental-sessions/{session_id}/readiness/sources` | listRentalReadinessSources | `listRentalReadinessSources` |
 | POST | `/admin/rental-readiness-sources/{source_digest}/revoke` | revokeRentalReadinessSource | `revokeRentalReadinessSource` |
+| GET | `/rental-sessions/{session_id}/availability/{interval_id}` | getRentalAvailabilityCandidate | `getRentalAvailabilityCandidate` |
 
 ## 实施前必须验证的语义
 

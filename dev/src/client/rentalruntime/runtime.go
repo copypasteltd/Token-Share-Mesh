@@ -59,6 +59,31 @@ func New(ledger *execution.Store, control Control, p rentalaccess.Prepared, poli
 	}
 	return &Runtime{ledger: ledger, control: control, backend: backend, prepared: p, policy: policy, hold: h, options: o, entries: map[string]*invocation{}, ready: make(chan struct{}), done: make(chan struct{}), wake: make(chan struct{}, 1), deadline: state.Deadline, deadlineWake: make(chan struct{}, 1)}, nil
 }
+
+// AvailabilityLive is a process-local sample, not an accepted interval.
+func (r *Runtime) AvailabilityLive() bool {
+	if r == nil {
+		return false
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.closed || r.uncertain || r.deadline.IsZero() || !time.Now().Before(r.deadline) {
+		return false
+	}
+	select {
+	case <-r.ready:
+	case <-r.done:
+		return false
+	default:
+		return false
+	}
+	select {
+	case <-r.done:
+		return false
+	default:
+		return true
+	}
+}
 func (r *Runtime) Ready() <-chan struct{} { return r.ready }
 func (r *Runtime) Done() <-chan struct{}  { return r.done }
 func (r *Runtime) signal() {

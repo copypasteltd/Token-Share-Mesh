@@ -28,6 +28,7 @@ type NativeRental struct {
 	closing        bool
 	requestOnce    sync.Once
 	result         error
+	availability   *availabilityCapture
 }
 
 // OpenNative loads only an independently approved package while the SAME
@@ -110,9 +111,21 @@ func (r *ProviderRental) OpenNative(ctx context.Context, install NativeInstallat
 	if stopped {
 		return nil, ErrRentalJournal
 	}
+	capture, e := startAvailability(r, life, s.availabilitySample)
+	if e != nil {
+		return nil, e
+	}
+	s.mu.Lock()
+	s.availability = capture
+	s.mu.Unlock()
 	watchStarted = true
 	go func() {
 		e := watch.Run(life)
+		s.cancel()
+		capture.requestClose()
+		<-capture.Done()
+		// Observation loss is not native cleanup failure. Its own status and
+		// pending journal remain separate; joining still precedes owner retirement.
 		s.mu.Lock()
 		s.closing = true
 		for input := range s.inputs {
@@ -321,6 +334,12 @@ func (s *Store) closeNativeRentalsWithin(ctx context.Context) bool {
 	}
 	for _, n := range s.comfyRentals {
 		all = append(all, n)
+	}
+	for _, recovery := range s.availabilityRecoveries {
+		all = append(all, recovery)
+	}
+	for capture := range s.availabilityCaptures {
+		all = append(all, capture)
 	}
 	for p := range s.preparationProbes {
 		all = append(all, p)

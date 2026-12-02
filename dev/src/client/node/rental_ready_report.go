@@ -115,6 +115,11 @@ func (j *RentalJournal) readySpaceLocked() bool {
 			reserved += 32770
 		}
 	}
+	pendingSessions := map[string]bool{}
+	for _, r := range j.s.AvailabilityPending {
+		pendingSessions[r.Session] = true
+	}
+	reserved += len(pendingSessions) * 8192
 	return len(raw)+reserved < rentalJournalLimit-64
 }
 func (j *RentalJournal) saveReadyReceipt(record rentalReadyRecord, raw []byte) error {

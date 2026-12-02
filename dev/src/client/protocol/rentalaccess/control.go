@@ -162,6 +162,29 @@ func (v *Verifier) VerifyControl(raw []byte, grant Verified, current Expected, n
 	return VerifiedControl{value: c, identity: hex.EncodeToString(h.Sum(nil)), valid: true}, nil
 }
 
+// VerifyControlRecord authenticates a retained metadata signature ONLY. It
+// deliberately returns no VerifiedControl and cannot restore a live Window,
+// authorize work, extend a cutoff, or establish billable availability. Callers
+// must separately resolve original immutable grants/history and time bounds.
+func (v *Verifier) VerifyControlRecord(c Control) error {
+	if v == nil {
+		return ErrAccess
+	}
+	message, e := c.Message()
+	signature, se := segment(c.Signature, ed25519.SignatureSize)
+	if e != nil || se != nil || len(signature) != ed25519.SignatureSize {
+		return ErrAccess
+	}
+	v.mu.RLock()
+	key := append(ed25519.PublicKey(nil), v.keys[c.KeyID]...)
+	v.mu.RUnlock()
+	defer clear(key)
+	if len(key) != ed25519.PublicKeySize || !ed25519.Verify(key, message, signature) {
+		return ErrAccess
+	}
+	return nil
+}
+
 // Matches rechecks a previously authenticated immutable receipt at its point of
 // use. It does not restore a journal watermark, extend a deadline or verify a
 // new signature; only Verifier.VerifyControl can create a valid value.
