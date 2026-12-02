@@ -13,3 +13,4 @@ export * from './reputation';
 export * from './disputes';
 
 export * from './seller-finance';
+export * from './rental-inspection';

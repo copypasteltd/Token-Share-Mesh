@@ -17,8 +17,8 @@ P11｜开发细则 v1.0｜MOD-12｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | 岗位/人员 | 租赁/调度工程；实际负责人/工期未分配 |
 | 计划路径 | dev/src/internal/rental |
 | 协作模块 | [MOD-04](MOD-04-合同订单路由预算.md)、[MOD-05](MOD-05-支付退款适配.md)、[MOD-06](MOD-06-调度资源租约.md) |
-| 应用服务 | SessionCoordinator、WorkspaceGrant、AvailabilityMeter、CleanupReport、IndependentCleanupConfirmation |
-| 权威表 | rental_sessions、rental_renewals、rental_access_grants、availability_intervals、rental_authority_contexts、rental_session_history、rental_control_history、rental_cleanup_reports、rental_cleanup_decisions |
+| 应用服务 | SessionCoordinator、WorkspaceGrant、AvailabilityMeter、CleanupReport、IndependentCleanupConfirmation、ManualInspectionReview |
+| 权威表 | rental_sessions、rental_renewals、rental_access_grants、availability_intervals、rental_authority_contexts、rental_session_history、rental_control_history、rental_cleanup_reports、rental_cleanup_decisions、rental_cleanup_inspection_sources、rental_cleanup_inspection_source_revocations、rental_cleanup_inspections、rental_cleanup_inspection_actions |
 | 适用约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-002](../docs/02-表格化需求约束.md#CON-002)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-015](../docs/02-表格化需求约束.md#CON-015)、[CON-016](../docs/02-表格化需求约束.md#CON-016)、[CON-019](../docs/02-表格化需求约束.md#CON-019)、[CON-021](../docs/02-表格化需求约束.md#CON-021)、[CON-022](../docs/02-表格化需求约束.md#CON-022)、[CON-032](../docs/02-表格化需求约束.md#CON-032)、[CON-035](../docs/02-表格化需求约束.md#CON-035)、[CON-036](../docs/02-表格化需求约束.md#CON-036)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-040](../docs/02-表格化需求约束.md#CON-040)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-046](../docs/02-表格化需求约束.md#CON-046)、[CON-047](../docs/02-表格化需求约束.md#CON-047) |
 | 核心规范 | [12-显卡租赁与可用时间计量.md](../../docs/技术开发/12-显卡租赁与可用时间计量.md) |
 
@@ -43,6 +43,13 @@ P11｜开发细则 v1.0｜MOD-12｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | INT-167 | confirmRentalCleanup | POST /rental-sessions/{session_id}/cleanup/confirm | [DEV-36](../开发细则总表.md#DEV-36) | rental:cleanup:review | TX-10 / 必需稳定键 |
 | INT-168 | getRentalCleanup | GET /rental-sessions/{session_id}/cleanup | [DEV-36](../开发细则总表.md#DEV-36) | rental:read | READ_PROJECTION / 见权威契约 |
 | INT-169 | getRentalCleanupContext | GET /runner/rental-sessions/{session_id}/cleanup-context | [DEV-36](../开发细则总表.md#DEV-36) | device:rental | READ_PROJECTION / 见权威契约 |
+| INT-170 | submitRentalCleanupInspection | POST /rental-sessions/{session_id}/cleanup/inspections | [DEV-36](../开发细则总表.md#DEV-36) | rental:cleanup:inspect | TX-10 / 必需稳定键 |
+| INT-171 | getRentalCleanupInspection | GET /admin/rental-cleanup-inspections/{inspection_id} | [DEV-36](../开发细则总表.md#DEV-36) | rental:cleanup:review | READ_PROJECTION / 见权威契约 |
+| INT-172 | listRentalCleanupInspections | GET /rental-sessions/{session_id}/cleanup/inspections | [DEV-36](../开发细则总表.md#DEV-36) | rental:cleanup:review | READ_PROJECTION / 见权威契约 |
+| INT-173 | reviewRentalCleanupInspection | POST /admin/rental-cleanup-inspections/{inspection_id}/review | [DEV-36](../开发细则总表.md#DEV-36) | rental:cleanup:review | TX-10 / 必需稳定键 |
+| INT-174 | revokeRentalCleanupInspection | POST /admin/rental-cleanup-inspections/{inspection_id}/revoke | [DEV-36](../开发细则总表.md#DEV-36) | rental:cleanup:review | TX-10 / 必需稳定键 |
+| INT-175 | listRentalCleanupInspectionSources | GET /rental-sessions/{session_id}/cleanup/inspection-sources | [DEV-36](../开发细则总表.md#DEV-36) | rental:cleanup:review | READ_PROJECTION / 见权威契约 |
+| INT-176 | revokeRentalCleanupInspectionSource | POST /admin/rental-cleanup-inspection-sources/{source_digest}/revoke | [DEV-36](../开发细则总表.md#DEV-36) | rental:cleanup:review | TX-10 / 必需稳定键 |
 
 [完整控制面、数据表与需求追踪](../docs/04-接口数据与需求追踪.md)；请求/响应 Schema 和响应码沿用既有 OpenAPI。
 
@@ -149,7 +156,7 @@ NB-R1需求增量：NB-R014、NB-R016、NB-R036；[正反向验收及契约缺�
 | 实施目标 | 实现结束撤grant、受控导出、真实停止及租户工作区/缓存清理ACK。 |
 | 原完成证据 | 下一租户无旧结果/上下文，清理失败隔离；先释放再删的竞态被测试拒绝。 |
 | 门槛 | POC-10 |
-| 控制操作 | createRentalExport、recordRentalCleanup、getRentalCleanup、confirmRentalCleanup、getRentalCleanupContext |
+| 控制操作 | createRentalExport、recordRentalCleanup、getRentalCleanup、confirmRentalCleanup、getRentalCleanupContext、submitRentalCleanupInspection、listRentalCleanupInspections、getRentalCleanupInspection、reviewRentalCleanupInspection、revokeRentalCleanupInspection、listRentalCleanupInspectionSources、revokeRentalCleanupInspectionSource |
 | 需求约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-002](../docs/02-表格化需求约束.md#CON-002)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-015](../docs/02-表格化需求约束.md#CON-015)、[CON-016](../docs/02-表格化需求约束.md#CON-016)、[CON-019](../docs/02-表格化需求约束.md#CON-019)、[CON-021](../docs/02-表格化需求约束.md#CON-021)、[CON-022](../docs/02-表格化需求约束.md#CON-022)、[CON-032](../docs/02-表格化需求约束.md#CON-032)、[CON-035](../docs/02-表格化需求约束.md#CON-035)、[CON-036](../docs/02-表格化需求约束.md#CON-036)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-040](../docs/02-表格化需求约束.md#CON-040)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-046](../docs/02-表格化需求约束.md#CON-046)、[CON-047](../docs/02-表格化需求约束.md#CON-047) |
 | 统一交付 | 适用 CHK-01—08；不适用项注明理由；证据规则见 DOC-06 |
 

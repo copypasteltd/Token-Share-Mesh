@@ -191,22 +191,41 @@ func (s *Service) cleanupReviewerTx(ctx context.Context, tx pgx.Tx, p identity.P
 	return original, e
 }
 
-func cleanupEvidenceTx(ctx context.Context, tx pgx.Tx, r sessionRecord, report CleanupView, review CleanupReviewWrite, now time.Time) error {
-	v := r.Session
-	scope, e := json.Marshal(map[string]string{"profile_id": "P11_RENTAL_CLEANUP_EVIDENCE_1", "session_id": v.ID, "order_id": v.Contract.Order, "buyer_id": v.Contract.Buyer, "seller_id": v.Contract.Seller, "device_id": v.Contract.Device, "resource_id": v.Contract.Resource, "resource_lock_generation": v.Generation, "environment_revision": v.Contract.Environment, "kernel_environment_digest": v.Contract.EnvironmentHash, "execution_manifest_hash": v.Contract.ManifestHash, "cleanup_manifest_hash": report.ManifestHash, "report_id": report.ID, "report_digest": report.ReportDigest})
-	if e != nil {
-		return e
-	}
+func (s *Service) cleanupEvidenceTx(ctx context.Context, tx pgx.Tx, r sessionRecord, report CleanupView, review CleanupReviewWrite, now time.Time) error {
 	for _, check := range []struct{ id, kind string }{{review.StoppedEvidence, "RENTAL_WORK_STOPPED"}, {review.ResidualEvidence, "RENTAL_RESIDUALS_CLEARED"}} {
-		var evidence string
-		e = tx.QueryRow(ctx, `SELECT e.id FROM p11.evidence e JOIN p11.users u ON u.id=e.reviewed_by JOIN p11.role_grants g ON g.user_id=u.id AND g.role_code='OPERATOR' AND g.scope_ref='self'
-WHERE e.id=$1 AND e.evidence_type=$2 AND e.seller_id=$3 AND e.device_id=$4 AND e.decision='APPROVED' AND e.scope_snapshot @> $5::jsonb
-AND e.created_at>=$6 AND e.valid_from<=$7 AND e.valid_until>$7 AND u.state='ACTIVE' AND u.id<>$8 AND u.id<>$9 AND g.revoked_at IS NULL AND (g.expires_at IS NULL OR g.expires_at>$7) ORDER BY g.id LIMIT 1 FOR SHARE OF e,u,g`, check.id, check.kind, v.Contract.Seller, v.Contract.Device, scope, report.Created, now, v.Contract.Buyer, v.Contract.Seller).Scan(&evidence)
+		var id string
+		e := tx.QueryRow(ctx, `SELECT id FROM p11.rental_cleanup_inspections WHERE evidence_id=$1 AND report_id=$2 AND session_id=$3 AND evidence_type=$4`, check.id, report.ID, r.Session.ID, check.kind).Scan(&id)
 		if e == pgx.ErrNoRows {
-			return fault.New(fault.Conflict, "Current independent original stopped-work and residual evidence required")
+			return fault.New(fault.Conflict, "Authenticated independently reviewed original inspection evidence required")
 		}
 		if e != nil {
 			return e
+		}
+		v, e := s.loadInspectionTx(ctx, tx, id)
+		if e != nil {
+			return e
+		}
+		if v.State != "APPROVED" || !v.Artifact.Clear() || v.Statement.Scope != inspectionScope(r.Session, report) || v.ReviewedBy == "" {
+			return fault.New(fault.Conflict, "Current original approved inspection required")
+		}
+		if e = s.currentInspectionSourceTx(ctx, tx, v.Source, v.Statement.Scope, now, false); e != nil {
+			return e
+		}
+		var evidence string
+		e = tx.QueryRow(ctx, `SELECT e.id FROM p11.evidence e JOIN p11.users u ON u.id=e.reviewed_by JOIN p11.role_grants g ON g.user_id=u.id AND g.role_code='OPERATOR' AND g.scope_ref='self'
+WHERE e.id=$1 AND e.decision='APPROVED' AND e.reviewed_by=$2 AND e.valid_from<=$3 AND e.valid_until>$3 AND u.state='ACTIVE' AND g.revoked_at IS NULL AND(g.expires_at IS NULL OR g.expires_at>$3) ORDER BY g.id LIMIT 1 FOR SHARE OF e,u,g`, check.id, v.ReviewedBy, now).Scan(&evidence)
+		if e == pgx.ErrNoRows {
+			return fault.New(fault.Conflict, "Current independent inspection reviewer required")
+		}
+		if e != nil {
+			return e
+		}
+		var valid bool
+		if e = tx.QueryRow(ctx, `SELECT p11.rental_inspection_current($1,clock_timestamp())`, id).Scan(&valid); e != nil {
+			return e
+		}
+		if !valid {
+			return fault.New(fault.Conflict, "Independent inspection proof expired or revoked")
 		}
 	}
 	return nil
@@ -305,7 +324,7 @@ func (s *Service) ConfirmCleanup(ctx context.Context, p identity.Principal, id s
 		}
 		confirmed := in.Decision == "CONFIRMED"
 		if confirmed {
-			if e = cleanupEvidenceTx(ctx, tx, r, report, in, order.Now); e != nil {
+			if e = s.cleanupEvidenceTx(ctx, tx, r, report, in, order.Now); e != nil {
 				return outbox.StoredResult{}, e
 			}
 		}

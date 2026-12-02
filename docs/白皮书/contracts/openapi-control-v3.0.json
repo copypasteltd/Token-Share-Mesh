@@ -14914,7 +14914,7 @@
           "Rental"
         ],
         "summary": "confirmRentalCleanup",
-        "description": "Original rental cleanup: signed device assertion, independent physical confirmation, original immutable recovery; no budget or fund release.",
+        "description": "Original rental cleanup: signed device assertion, independent physical confirmation, original immutable recovery; no budget or fund release. Requires two current original signed manual inspection archives, complete witnesses and a different independent reviewer; legacy direct APPROVED rows have no release authority.",
         "security": [
           {
             "BearerAuth": []
@@ -15058,6 +15058,575 @@
           }
         },
         "x-device-proof-profile": "P11_DEVICE_ED25519_1"
+      }
+    },
+    "/rental-sessions/{session_id}/cleanup/inspections": {
+      "post": {
+        "operationId": "submitRentalCleanupInspection",
+        "tags": [
+          "Rental"
+        ],
+        "summary": "submitRentalCleanupInspection",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "BrowserCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "x-required-scopes": [
+          "rental:cleanup:inspect"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Independent original MANUAL physical inspection record, not hardware remote attestation. Current roles and exact original signed bundle are checked. Immutable evidence/actions/outbox commit together. No inference, paid hours, new charge, refund or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original inspection metadata, separate from physical/financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalInspectionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalInspectionBundle"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound CSRF on writes"
+      },
+      "get": {
+        "operationId": "listRentalCleanupInspections",
+        "tags": [
+          "Rental"
+        ],
+        "summary": "listRentalCleanupInspections",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "BrowserCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "x-required-scopes": [
+          "rental:cleanup:review"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Independent original MANUAL physical inspection record, not hardware remote attestation. Current roles and exact original signed bundle are checked. Immutable evidence/actions/outbox commit together. No inference, paid hours, new charge, refund or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original inspection metadata, separate from physical/financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalInspectionPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-scope-alternatives": [
+          "rental:cleanup:inspect or rental:cleanup:review; current independent OPERATOR only"
+        ]
+      }
+    },
+    "/admin/rental-cleanup-inspections/{inspection_id}": {
+      "get": {
+        "operationId": "getRentalCleanupInspection",
+        "tags": [
+          "Rental"
+        ],
+        "summary": "getRentalCleanupInspection",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "BrowserCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inspection_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "x-required-scopes": [
+          "rental:cleanup:review"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Independent original MANUAL physical inspection record, not hardware remote attestation. Current roles and exact original signed bundle are checked. Immutable evidence/actions/outbox commit together. No inference, paid hours, new charge, refund or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original inspection metadata, separate from physical/financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalInspectionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-scope-alternatives": [
+          "rental:cleanup:inspect or rental:cleanup:review; current independent OPERATOR only"
+        ]
+      }
+    },
+    "/admin/rental-cleanup-inspections/{inspection_id}/review": {
+      "post": {
+        "operationId": "reviewRentalCleanupInspection",
+        "tags": [
+          "Rental"
+        ],
+        "summary": "reviewRentalCleanupInspection",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "BrowserCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inspection_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "x-required-scopes": [
+          "rental:cleanup:review"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Independent original MANUAL physical inspection record, not hardware remote attestation. Current roles and exact original signed bundle are checked. Immutable evidence/actions/outbox commit together. No inference, paid hours, new charge, refund or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original inspection metadata, separate from physical/financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalInspectionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalInspectionReviewWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound CSRF on writes"
+      }
+    },
+    "/admin/rental-cleanup-inspections/{inspection_id}/revoke": {
+      "post": {
+        "operationId": "revokeRentalCleanupInspection",
+        "tags": [
+          "Rental"
+        ],
+        "summary": "revokeRentalCleanupInspection",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "BrowserCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inspection_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "x-required-scopes": [
+          "rental:cleanup:review"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Independent original MANUAL physical inspection record, not hardware remote attestation. Current roles and exact original signed bundle are checked. Immutable evidence/actions/outbox commit together. No inference, paid hours, new charge, refund or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original inspection metadata, separate from physical/financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalInspectionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalInspectionReviewWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound CSRF on writes"
+      }
+    },
+    "/rental-sessions/{session_id}/cleanup/inspection-sources": {
+      "get": {
+        "operationId": "listRentalCleanupInspectionSources",
+        "tags": [
+          "Rental"
+        ],
+        "summary": "listRentalCleanupInspectionSources",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "BrowserCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "x-required-scopes": [
+          "rental:cleanup:review"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Independent original MANUAL physical inspection record, not hardware remote attestation. Current roles and exact original signed bundle are checked. Immutable evidence/actions/outbox commit together. No inference, paid hours, new charge, refund or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original inspection metadata, separate from physical/financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalInspectionSourcePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-scope-alternatives": [
+          "rental:cleanup:inspect or rental:cleanup:review; current independent OPERATOR only"
+        ]
+      }
+    },
+    "/admin/rental-cleanup-inspection-sources/{source_digest}/revoke": {
+      "post": {
+        "operationId": "revokeRentalCleanupInspectionSource",
+        "tags": [
+          "Rental"
+        ],
+        "summary": "revokeRentalCleanupInspectionSource",
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "BrowserCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_digest",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "x-required-scopes": [
+          "rental:cleanup:review"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Independent original MANUAL physical inspection record, not hardware remote attestation. Current roles and exact original signed bundle are checked. Immutable evidence/actions/outbox commit together. No inference, paid hours, new charge, refund or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original inspection metadata, separate from physical/financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalInspectionSourceRevocation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalInspectionSourceRevokeWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound CSRF on writes"
       }
     }
   },
@@ -28312,6 +28881,642 @@
           }
         ],
         "description": "Independent current OPERATOR user, different from original buyer and seller. Confirmation requires two distinct current approved evidence refs fully bound to original report/plan/generation and reviewer roles. No direct device approval."
+      },
+      "RentalInspectionScope": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "original": {
+            "$ref": "#/components/schemas/RentalCleanupScope"
+          },
+          "report_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "report_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "cleanup_manifest_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "reported_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC RFC3339, microsecond precision or coarser; no trailing fractional zero or timezone alias."
+          }
+        },
+        "required": [
+          "original",
+          "report_id",
+          "report_digest",
+          "cleanup_manifest_hash",
+          "reported_at"
+        ]
+      },
+      "RentalInspectionSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_CLEANUP_INSPECTION_SOURCE_1"
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "key_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "observer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "provisioned_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "provisioning_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "public_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "minLength": 43,
+            "maxLength": 43
+          },
+          "resource_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "kernel_environment_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "method": {
+            "const": "MANUAL_PHYSICAL_INSPECTION_1"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC RFC3339, microsecond precision or coarser; no trailing fractional zero or timezone alias."
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC RFC3339, microsecond precision or coarser; no trailing fractional zero or timezone alias."
+          }
+        },
+        "required": [
+          "profile_id",
+          "source_id",
+          "key_id",
+          "observer_id",
+          "provisioned_by",
+          "provisioning_digest",
+          "public_key",
+          "resource_id",
+          "kernel_environment_digest",
+          "method",
+          "valid_from",
+          "valid_until"
+        ],
+        "description": "Pre-provisioned public source, at most 366 days. Observer and provisioner distinct; both current independent OPERATOR users. Key cannot equal platform/device keys. Incoming statements cannot choose a trust root."
+      },
+      "RentalInspectionCheck": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "check_code": {
+            "type": "string",
+            "enum": [
+              "ORIGINAL_REQUESTS_JOINED",
+              "FUTURE_STARTS_REVOKED",
+              "ORIGINAL_WORKSPACE_CLEARED",
+              "ORIGINAL_CONTENT_KEYS_HANDLED"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "CONFIRMED_CLEAR",
+              "UNRESOLVED"
+            ]
+          },
+          "witness_sha256": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "minItems": 1,
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "check_code",
+          "outcome",
+          "witness_sha256"
+        ],
+        "description": "Exactly two ordered checks per evidence type; witness hashes strictly sorted, unique and closed over archived witness bytes."
+      },
+      "RentalInspectionArtifact": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_CLEANUP_INSPECTION_ARTIFACT_1"
+          },
+          "method": {
+            "const": "MANUAL_PHYSICAL_INSPECTION_1"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/RentalInspectionScope"
+          },
+          "observer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC RFC3339, microsecond precision or coarser; no trailing fractional zero or timezone alias."
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalInspectionCheck"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "profile_id",
+          "method",
+          "scope",
+          "observer_id",
+          "observed_at",
+          "checks"
+        ]
+      },
+      "RentalInspectionWitness": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_MANUAL_CHECK_WITNESS_1"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/RentalInspectionScope"
+          },
+          "observer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC RFC3339, microsecond precision or coarser; no trailing fractional zero or timezone alias."
+          },
+          "check_code": {
+            "type": "string",
+            "enum": [
+              "ORIGINAL_REQUESTS_JOINED",
+              "FUTURE_STARTS_REVOKED",
+              "ORIGINAL_WORKSPACE_CLEARED",
+              "ORIGINAL_CONTENT_KEYS_HANDLED"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "CONFIRMED_CLEAR",
+              "UNRESOLVED"
+            ]
+          },
+          "physical_record_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "profile_id",
+          "scope",
+          "observer_id",
+          "observed_at",
+          "check_code",
+          "outcome",
+          "physical_record_ref"
+        ],
+        "description": "Content-free original manual physical-record reference; never customer content, private keys, paths, shell commands or URLs. Not an automatic GPU probe."
+      },
+      "RentalInspectionStatement": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_CLEANUP_INSPECTION_ED25519_1"
+          },
+          "inspection_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "key_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "observer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "evidence_type": {
+            "type": "string",
+            "enum": [
+              "RENTAL_WORK_STOPPED",
+              "RENTAL_RESIDUALS_CLEARED"
+            ]
+          },
+          "method": {
+            "const": "MANUAL_PHYSICAL_INSPECTION_1"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/RentalInspectionScope"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC RFC3339, microsecond precision or coarser; no trailing fractional zero or timezone alias."
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC RFC3339, microsecond precision or coarser; no trailing fractional zero or timezone alias."
+          },
+          "artifact_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$",
+            "minLength": 86,
+            "maxLength": 86
+          }
+        },
+        "required": [
+          "profile_id",
+          "inspection_id",
+          "source_id",
+          "key_id",
+          "source_digest",
+          "observer_id",
+          "evidence_type",
+          "method",
+          "scope",
+          "observed_at",
+          "valid_until",
+          "artifact_sha256",
+          "signature"
+        ],
+        "description": "Fixed ASCII/LF original complete scope, source and artifact signature. Record lifetime at most one hour. Authenticates a declared human observation; never hardware attestation."
+      },
+      "RentalInspectionBundle": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "statement": {
+            "$ref": "#/components/schemas/RentalInspectionStatement"
+          },
+          "artifact_utf8": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192
+          },
+          "witnesses_utf8": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "minItems": 2,
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "statement",
+          "artifact_utf8",
+          "witnesses_utf8"
+        ],
+        "description": "At most 32768 serialized bytes. Artifact and witness strings are exact canonical Go JSON bytes; witnesses sorted by SHA256, every referenced witness present exactly once. Server re-verifies independent source Ed25519 signature."
+      },
+      "RentalInspectionView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_CLEANUP_INSPECTION_VIEW_1"
+          },
+          "inspection_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "session_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "report_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "REVOKED"
+            ]
+          },
+          "bundle_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "statement": {
+            "$ref": "#/components/schemas/RentalInspectionStatement"
+          },
+          "artifact": {
+            "$ref": "#/components/schemas/RentalInspectionArtifact"
+          },
+          "witnesses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalInspectionWitness"
+            },
+            "minItems": 2,
+            "maxItems": 8
+          },
+          "source": {
+            "$ref": "#/components/schemas/RentalInspectionSource"
+          },
+          "source_current": {
+            "type": "boolean"
+          },
+          "submitted_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "reviewed_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC RFC3339, microsecond precision or coarser; no trailing fractional zero or timezone alias."
+          },
+          "physical_released": {
+            "const": false
+          },
+          "budget_released": {
+            "const": false
+          }
+        },
+        "required": [
+          "profile_id",
+          "inspection_id",
+          "session_id",
+          "report_id",
+          "evidence_id",
+          "version",
+          "state",
+          "bundle_digest",
+          "statement",
+          "artifact",
+          "witnesses",
+          "source",
+          "source_current",
+          "submitted_by",
+          "updated_at",
+          "physical_released",
+          "budget_released"
+        ],
+        "description": "Safe immutable original record/current decision plus current source validity. Submission=PENDING/version1; review=APPROVED or REJECTED/version2; revocation=REVOKED/version3. Approval requires a different current OPERATOR from observer/provisioner/buyer/seller and explicit witness review. Does not itself release resources or funds."
+      },
+      "RentalInspectionPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalInspectionView"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "description": "Also bounded to 131072 total record bytes; continue exact next_cursor, empty page never claims absence beyond scope."
+      },
+      "RentalInspectionSourceView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/RentalInspectionSource"
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "current": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source",
+          "source_digest",
+          "current"
+        ]
+      },
+      "RentalInspectionSourcePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalInspectionSourceView"
+            },
+            "minItems": 0,
+            "maxItems": 64
+          }
+        },
+        "required": [
+          "session_id",
+          "items"
+        ]
+      },
+      "RentalInspectionReviewWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "bundle_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "REJECTED",
+              "REVOKED"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENT_PHYSICAL_CHECK_CONFIRMED",
+              "INSUFFICIENT_WITNESSES",
+              "SCOPE_MISMATCH",
+              "SOURCE_UNAVAILABLE",
+              "EVIDENCE_WITHDRAWN",
+              "WITNESS_INTEGRITY_UNRESOLVED"
+            ]
+          },
+          "witnesses_reviewed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expected_version",
+          "bundle_digest",
+          "decision",
+          "reason_code",
+          "witnesses_reviewed"
+        ],
+        "description": "Explicit original version/digest decision, no caller amount or mutable scope. Review and revoke endpoints constrain their own allowed decision/reason/boolean combinations."
+      },
+      "RentalInspectionSourceRevokeWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "SOURCE_KEY_COMPROMISED",
+              "INSPECTION_SOURCE_WITHDRAWN"
+            ]
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "RentalInspectionSourceRevocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revocation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "revoked": {
+            "const": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC RFC3339, microsecond precision or coarser; no trailing fractional zero or timezone alias."
+          }
+        },
+        "required": [
+          "revocation_id",
+          "source_digest",
+          "revoked",
+          "created_at"
+        ],
+        "description": "Irreversible original source revocation; excludes source observer/provisioner, resource seller and buyers associated with that source. Retired configured sources remain revocable from authenticated archives. No clearing of history."
       }
     },
     "responses": {

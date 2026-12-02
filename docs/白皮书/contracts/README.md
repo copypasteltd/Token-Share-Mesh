@@ -186,6 +186,13 @@ P11｜v3.0｜2026-10-29｜设计草案；没有已部署服务。仅检查结构
 | GET | `/settlement-batches/{batch_id}/issues` | getSellerFinanceIssues | `getSellerFinanceIssues` |
 | POST | `/rental-sessions/{session_id}/cleanup/confirm` | confirmRentalCleanup | `confirmRentalCleanup` |
 | GET | `/runner/rental-sessions/{session_id}/cleanup-context` | getRentalCleanupContext | `getRentalCleanupContext` |
+| POST | `/rental-sessions/{session_id}/cleanup/inspections` | submitRentalCleanupInspection | `submitRentalCleanupInspection` |
+| GET | `/rental-sessions/{session_id}/cleanup/inspections` | listRentalCleanupInspections | `listRentalCleanupInspections` |
+| GET | `/admin/rental-cleanup-inspections/{inspection_id}` | getRentalCleanupInspection | `getRentalCleanupInspection` |
+| POST | `/admin/rental-cleanup-inspections/{inspection_id}/review` | reviewRentalCleanupInspection | `reviewRentalCleanupInspection` |
+| POST | `/admin/rental-cleanup-inspections/{inspection_id}/revoke` | revokeRentalCleanupInspection | `revokeRentalCleanupInspection` |
+| GET | `/rental-sessions/{session_id}/cleanup/inspection-sources` | listRentalCleanupInspectionSources | `listRentalCleanupInspectionSources` |
+| POST | `/admin/rental-cleanup-inspection-sources/{source_digest}/revoke` | revokeRentalCleanupInspectionSource | `revokeRentalCleanupInspectionSource` |
 
 ## 实施前必须验证的语义
 

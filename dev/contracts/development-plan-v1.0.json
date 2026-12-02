@@ -891,14 +891,19 @@
         "rental_session_history",
         "rental_control_history",
         "rental_cleanup_reports",
-        "rental_cleanup_decisions"
+        "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions"
       ],
       "application_services": [
         "SessionCoordinator",
         "WorkspaceGrant",
         "AvailabilityMeter",
         "CleanupReport",
-        "IndependentCleanupConfirmation"
+        "IndependentCleanupConfirmation",
+        "ManualInspectionReview"
       ],
       "dependencies": [
         "MOD-04",
@@ -6356,7 +6361,14 @@
         "recordRentalCleanup",
         "getRentalCleanup",
         "confirmRentalCleanup",
-        "getRentalCleanupContext"
+        "getRentalCleanupContext",
+        "submitRentalCleanupInspection",
+        "listRentalCleanupInspections",
+        "getRentalCleanupInspection",
+        "reviewRentalCleanupInspection",
+        "revokeRentalCleanupInspection",
+        "listRentalCleanupInspectionSources",
+        "revokeRentalCleanupInspectionSource"
       ],
       "conditional_branch": false,
       "milestone_id": "MS-05"
@@ -20381,7 +20393,7 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "078cdb98a153e894c417cb22870271ac2d26ef1f3f25b62a451a4d79acf544a8",
+      "canonical_operation_sha256": "a9c3ac0f399d838022d971914ae2404d4902e57c4aa8c77df40dd86e1c05f339",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
       "runtime_registration": {
@@ -20527,6 +20539,497 @@
         "evidence_authority": "dev/progress/implementation-status.json"
       },
       "id": "INT-169"
+    },
+    {
+      "operation_id": "submitRentalCleanupInspection",
+      "method": "POST",
+      "path": "/rental-sessions/{session_id}/cleanup/inspections",
+      "summary": "submitRentalCleanupInspection",
+      "module_id": "MOD-12",
+      "task_id": "DEV-36",
+      "planned_handler": "dev/src/api/internal/http/mod_12/submitRentalCleanupInspection.go",
+      "required_scopes": [
+        "rental:cleanup:inspect"
+      ],
+      "security": [
+        {
+          "BearerAuth": []
+        },
+        {
+          "BrowserCookie": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/RentalInspectionBundle"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-10",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F22",
+        "P11-F43",
+        "P11-F46",
+        "P11-F47",
+        "P11-F52"
+      ],
+      "acceptance_ids": [
+        "P11-T22",
+        "P11-T43",
+        "P11-T46",
+        "P11-T47",
+        "P11-T52"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "7102f6426c2fccaad0ec4d6ec84ca97dd739b6205ee74307f4929eb055580aad",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "submitRentalCleanupInspection",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-170"
+    },
+    {
+      "operation_id": "getRentalCleanupInspection",
+      "method": "GET",
+      "path": "/admin/rental-cleanup-inspections/{inspection_id}",
+      "summary": "getRentalCleanupInspection",
+      "module_id": "MOD-12",
+      "task_id": "DEV-36",
+      "planned_handler": "dev/src/api/internal/http/mod_12/getRentalCleanupInspection.go",
+      "required_scopes": [
+        "rental:cleanup:review"
+      ],
+      "security": [
+        {
+          "BearerAuth": []
+        },
+        {
+          "BrowserCookie": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F22",
+        "P11-F43",
+        "P11-F46",
+        "P11-F47",
+        "P11-F52"
+      ],
+      "acceptance_ids": [
+        "P11-T22",
+        "P11-T43",
+        "P11-T46",
+        "P11-T47",
+        "P11-T52"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "2a5147c5f0039eea91599cf00671cf80f22334d0dc75739efede394b66a7d5c1",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getRentalCleanupInspection",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-171"
+    },
+    {
+      "operation_id": "listRentalCleanupInspections",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/cleanup/inspections",
+      "summary": "listRentalCleanupInspections",
+      "module_id": "MOD-12",
+      "task_id": "DEV-36",
+      "planned_handler": "dev/src/api/internal/http/mod_12/listRentalCleanupInspections.go",
+      "required_scopes": [
+        "rental:cleanup:review"
+      ],
+      "security": [
+        {
+          "BearerAuth": []
+        },
+        {
+          "BrowserCookie": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F22",
+        "P11-F43",
+        "P11-F46",
+        "P11-F47",
+        "P11-F52"
+      ],
+      "acceptance_ids": [
+        "P11-T22",
+        "P11-T43",
+        "P11-T46",
+        "P11-T47",
+        "P11-T52"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "77dff65bddcdf7cd8b0429fa31124373d6ef95f64180eecf3872c779a2303dcd",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listRentalCleanupInspections",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-172"
+    },
+    {
+      "operation_id": "reviewRentalCleanupInspection",
+      "method": "POST",
+      "path": "/admin/rental-cleanup-inspections/{inspection_id}/review",
+      "summary": "reviewRentalCleanupInspection",
+      "module_id": "MOD-12",
+      "task_id": "DEV-36",
+      "planned_handler": "dev/src/api/internal/http/mod_12/reviewRentalCleanupInspection.go",
+      "required_scopes": [
+        "rental:cleanup:review"
+      ],
+      "security": [
+        {
+          "BearerAuth": []
+        },
+        {
+          "BrowserCookie": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/RentalInspectionReviewWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-10",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F22",
+        "P11-F43",
+        "P11-F46",
+        "P11-F47",
+        "P11-F52"
+      ],
+      "acceptance_ids": [
+        "P11-T22",
+        "P11-T43",
+        "P11-T46",
+        "P11-T47",
+        "P11-T52"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "08c4f515a00e574270528fae7566866e7a9c903285bb9b026c922c9067efc685",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "reviewRentalCleanupInspection",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-173"
+    },
+    {
+      "operation_id": "revokeRentalCleanupInspection",
+      "method": "POST",
+      "path": "/admin/rental-cleanup-inspections/{inspection_id}/revoke",
+      "summary": "revokeRentalCleanupInspection",
+      "module_id": "MOD-12",
+      "task_id": "DEV-36",
+      "planned_handler": "dev/src/api/internal/http/mod_12/revokeRentalCleanupInspection.go",
+      "required_scopes": [
+        "rental:cleanup:review"
+      ],
+      "security": [
+        {
+          "BearerAuth": []
+        },
+        {
+          "BrowserCookie": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/RentalInspectionReviewWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-10",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F22",
+        "P11-F43",
+        "P11-F46",
+        "P11-F47",
+        "P11-F52"
+      ],
+      "acceptance_ids": [
+        "P11-T22",
+        "P11-T43",
+        "P11-T46",
+        "P11-T47",
+        "P11-T52"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "8b7e26d3bf6268d68572effb745ae485709b129f8cf82cbaf7fc7dad58b601ae",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "revokeRentalCleanupInspection",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-174"
+    },
+    {
+      "operation_id": "listRentalCleanupInspectionSources",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/cleanup/inspection-sources",
+      "summary": "listRentalCleanupInspectionSources",
+      "module_id": "MOD-12",
+      "task_id": "DEV-36",
+      "planned_handler": "dev/src/api/internal/http/mod_12/listRentalCleanupInspectionSources.go",
+      "required_scopes": [
+        "rental:cleanup:review"
+      ],
+      "security": [
+        {
+          "BearerAuth": []
+        },
+        {
+          "BrowserCookie": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F22",
+        "P11-F43",
+        "P11-F46",
+        "P11-F47",
+        "P11-F52"
+      ],
+      "acceptance_ids": [
+        "P11-T22",
+        "P11-T43",
+        "P11-T46",
+        "P11-T47",
+        "P11-T52"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "1f53d95786413dd7ac35f8b9d1e302e5731cf2b5a6729ee031c89e070854e885",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listRentalCleanupInspectionSources",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-175"
+    },
+    {
+      "operation_id": "revokeRentalCleanupInspectionSource",
+      "method": "POST",
+      "path": "/admin/rental-cleanup-inspection-sources/{source_digest}/revoke",
+      "summary": "revokeRentalCleanupInspectionSource",
+      "module_id": "MOD-12",
+      "task_id": "DEV-36",
+      "planned_handler": "dev/src/api/internal/http/mod_12/revokeRentalCleanupInspectionSource.go",
+      "required_scopes": [
+        "rental:cleanup:review"
+      ],
+      "security": [
+        {
+          "BearerAuth": []
+        },
+        {
+          "BrowserCookie": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/RentalInspectionSourceRevokeWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-10",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F22",
+        "P11-F43",
+        "P11-F46",
+        "P11-F47",
+        "P11-F52"
+      ],
+      "acceptance_ids": [
+        "P11-T22",
+        "P11-T43",
+        "P11-T46",
+        "P11-T47",
+        "P11-T52"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "ab862e8342168e6520dcf5723ad65c84dca99bd137d4d7ae59185f932849c5c0",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "revokeRentalCleanupInspectionSource",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-176"
     }
   ],
   "tables": [
@@ -21518,6 +22021,46 @@
       "column_count": 14,
       "foreign_key_count": 4,
       "source_document": "docs/技术开发/database/migrations/030_rental_cleanup_confirmation.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-126",
+      "name": "rental_cleanup_inspection_actions",
+      "schema": "p11",
+      "module_id": "MOD-12",
+      "column_count": 13,
+      "foreign_key_count": 2,
+      "source_document": "docs/技术开发/database/migrations/031_rental_cleanup_inspections.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-124",
+      "name": "rental_cleanup_inspection_source_revocations",
+      "schema": "p11",
+      "module_id": "MOD-12",
+      "column_count": 9,
+      "foreign_key_count": 2,
+      "source_document": "docs/技术开发/database/migrations/031_rental_cleanup_inspections.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-123",
+      "name": "rental_cleanup_inspection_sources",
+      "schema": "p11",
+      "module_id": "MOD-12",
+      "column_count": 12,
+      "foreign_key_count": 3,
+      "source_document": "docs/技术开发/database/migrations/031_rental_cleanup_inspections.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-125",
+      "name": "rental_cleanup_inspections",
+      "schema": "p11",
+      "module_id": "MOD-12",
+      "column_count": 20,
+      "foreign_key_count": 5,
+      "source_document": "docs/技术开发/database/migrations/031_rental_cleanup_inspections.sql",
       "runtime_validation": "NOT_EXECUTED"
     },
     {
@@ -22858,7 +23401,11 @@
         "rental_session_history",
         "rental_control_history",
         "rental_cleanup_reports",
-        "rental_cleanup_decisions"
+        "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -23160,7 +23707,14 @@
         "recordAttemptCleanup",
         "reportOriginalBlindExecution",
         "confirmRentalCleanup",
-        "getRentalCleanupContext"
+        "getRentalCleanupContext",
+        "submitRentalCleanupInspection",
+        "listRentalCleanupInspections",
+        "getRentalCleanupInspection",
+        "reviewRentalCleanupInspection",
+        "revokeRentalCleanupInspection",
+        "listRentalCleanupInspectionSources",
+        "revokeRentalCleanupInspectionSource"
       ],
       "tables": [
         "assets",
@@ -23205,6 +23759,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -24529,6 +25087,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "devices",
         "device_request_nonces",
         "resources",
@@ -24597,6 +25159,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "payments",
         "refunds",
         "channel_requests",
@@ -24650,7 +25216,14 @@
         "getRentalCleanup",
         "createRentalAccessGrant",
         "confirmRentalCleanup",
-        "getRentalCleanupContext"
+        "getRentalCleanupContext",
+        "submitRentalCleanupInspection",
+        "listRentalCleanupInspections",
+        "getRentalCleanupInspection",
+        "reviewRentalCleanupInspection",
+        "revokeRentalCleanupInspection",
+        "listRentalCleanupInspectionSources",
+        "revokeRentalCleanupInspectionSource"
       ],
       "tables": [
         "rental_sessions",
@@ -24661,7 +25234,11 @@
         "rental_session_history",
         "rental_control_history",
         "rental_cleanup_reports",
-        "rental_cleanup_decisions"
+        "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions"
       ],
       "technical_documents": [
         "docs/技术开发/12-显卡租赁与可用时间计量.md",
@@ -24717,7 +25294,11 @@
         "rental_session_history",
         "rental_control_history",
         "rental_cleanup_reports",
-        "rental_cleanup_decisions"
+        "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -24767,6 +25348,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "payments",
         "refunds",
         "channel_requests",
@@ -24847,7 +25432,14 @@
         "recoverDisputeCopy",
         "abandonDisputeCopy",
         "confirmRentalCleanup",
-        "getRentalCleanupContext"
+        "getRentalCleanupContext",
+        "submitRentalCleanupInspection",
+        "listRentalCleanupInspections",
+        "getRentalCleanupInspection",
+        "reviewRentalCleanupInspection",
+        "revokeRentalCleanupInspection",
+        "listRentalCleanupInspectionSources",
+        "revokeRentalCleanupInspectionSource"
       ],
       "tables": [
         "rental_sessions",
@@ -24859,6 +25451,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "payments",
         "refunds",
         "channel_requests",
@@ -24929,7 +25525,14 @@
         "recordAttemptCleanup",
         "reportOriginalBlindExecution",
         "confirmRentalCleanup",
-        "getRentalCleanupContext"
+        "getRentalCleanupContext",
+        "submitRentalCleanupInspection",
+        "listRentalCleanupInspections",
+        "getRentalCleanupInspection",
+        "reviewRentalCleanupInspection",
+        "revokeRentalCleanupInspection",
+        "listRentalCleanupInspectionSources",
+        "revokeRentalCleanupInspectionSource"
       ],
       "tables": [
         "rental_sessions",
@@ -24941,6 +25544,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "devices",
         "device_request_nonces",
         "resources",
@@ -25022,6 +25629,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "quotes",
         "orders",
         "route_contracts",
@@ -25259,7 +25870,14 @@
         "recordAttemptCleanup",
         "reportOriginalBlindExecution",
         "confirmRentalCleanup",
-        "getRentalCleanupContext"
+        "getRentalCleanupContext",
+        "submitRentalCleanupInspection",
+        "listRentalCleanupInspections",
+        "getRentalCleanupInspection",
+        "reviewRentalCleanupInspection",
+        "revokeRentalCleanupInspection",
+        "listRentalCleanupInspectionSources",
+        "revokeRentalCleanupInspectionSource"
       ],
       "tables": [
         "assets",
@@ -25304,6 +25922,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -25927,7 +26549,11 @@
         "rental_session_history",
         "rental_control_history",
         "rental_cleanup_reports",
-        "rental_cleanup_decisions"
+        "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -27245,11 +27871,11 @@
   "source_manifest": [
     {
       "path": "AGENTS.md",
-      "sha256": "4955ce4eff986179c8166750e483ae719d990c1b2d1a774e28c04e19e5537aa8"
+      "sha256": "c64959122d3f33d470a49fae6856d91139246357aef563d638660a6c80a6a99b"
     },
     {
       "path": "dev/AGENTS.md",
-      "sha256": "02f36977cd16c79a914433c95e0c1d0a008a42575c0282ab005fd3461d7c6882"
+      "sha256": "f889cdb23bdcfc51488e0ba17f0beadcd9d5b0d018c6e0a60b1f372d191cc88d"
     },
     {
       "path": "dev/planning/开发细则源数据.py",
@@ -27257,11 +27883,11 @@
     },
     {
       "path": "dev/planning/编号登记-v1.0.json",
-      "sha256": "863402a12bd2d505e6e5b298fb1e71c7a8964e6b8e5c16e3ae36c0eb5c3b894c"
+      "sha256": "433a384ec6baba0a79a9f60bcef7e3cbb1d52b005214ed2accfc3ddf00f0cd19"
     },
     {
       "path": "dev/src/api/internal/http/routes.json",
-      "sha256": "835d6e5119ed89570cbcbcd030e2e2d3bc280d5e3b695ff62ba3e403e76beb32"
+      "sha256": "9eef229b363ba775adff6749dd04fd3da3e98e5d5c588a96a6e07a45c6772b1f"
     },
     {
       "path": "dev/tools/构建开发细则.py",
@@ -27353,11 +27979,11 @@
     },
     {
       "path": "docs/技术开发/contracts/api-implementation-map-v1.0.json",
-      "sha256": "2fd0e89df5880ea6d861da56b672b4554ce2a80d43a0281550a4f9861064f261"
+      "sha256": "48d87d70a1dbe4e22f649d5889d676a46766de70baf9d8ebf47fef68528ef499"
     },
     {
       "path": "docs/技术开发/contracts/database-catalog-v1.0.json",
-      "sha256": "d5ece9d6afe09f7bb1fcf10114bc3b24cf47c282a058816b205d5415abd72be4"
+      "sha256": "8fd53984d39e9e0e5b28c65a56361885e259b88ae6e01b8e74ac39442c63b698"
     },
     {
       "path": "docs/技术开发/contracts/development-backlog-v1.0.json",
@@ -27365,11 +27991,11 @@
     },
     {
       "path": "docs/技术开发/contracts/requirement-technical-map-v1.0.json",
-      "sha256": "1c28a242b908a9aae6a4e4f286f42e8b5a08daa63209c5e2c55fd8fcf6e12179"
+      "sha256": "bfdbd03ad1c4115af38940ca7572752e61530506bf3167bff6764a5c6bdf5bb5"
     },
     {
       "path": "docs/技术开发/contracts/technical-module-catalog-v1.0.json",
-      "sha256": "897274b79865402520a577efd0d7a154576522297cc4c68459ebcd66706d9d79"
+      "sha256": "2760df8ef4ca632319f9989f357e498cd6726d85f5e413254a6a52a0e98d94dc"
     },
     {
       "path": "docs/技术开发/database/migrations/002_nb_contract_guards.sql",
@@ -27488,6 +28114,10 @@
       "sha256": "279c610ce2520144c004361b75a2b7bedb2b8b2a1b910286a1dae9ebf64662bc"
     },
     {
+      "path": "docs/技术开发/database/migrations/031_rental_cleanup_inspections.sql",
+      "sha256": "8ee6fc3edccb4183ed5da3bae343efd2e9978399210bef7f5434af1550c38b2f"
+    },
+    {
       "path": "docs/技术开发/database/schema-draft.sql",
       "sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1"
     },
@@ -27541,7 +28171,7 @@
     },
     {
       "path": "docs/白皮书/contracts/openapi-control-v3.0.json",
-      "sha256": "7881c80c02701f825292d5d47df9eed960ca2fefc5d20d4c685c965aaefbebd5"
+      "sha256": "d6a21fa75e4b0138f6ad272ac69330ff79dc0da646a1327f0612119a5e700856"
     },
     {
       "path": "docs/需求推进/NB-1.0/04-计价与账单衔接.md",
@@ -27561,7 +28191,7 @@
     },
     {
       "path": "scripts/技术开发数据.py",
-      "sha256": "53dc1ee544c296a91c6b10cb9734d8dde1ffe399a3f5fd72e60e83d62ade77f7"
+      "sha256": "87c209ce471ec2020e94449b2b84322c9692d51fa57dfac4376dea5e8bd36cb7"
     },
     {
       "path": "scripts/端对端加密数据.py",
@@ -27573,8 +28203,8 @@
     "tasks": 56,
     "steps": 222,
     "constraints": 47,
-    "control_operations": 169,
-    "tables": 122,
+    "control_operations": 176,
+    "tables": 126,
     "requirements": 80,
     "acceptance_cases": 80,
     "current_tasks": 55,

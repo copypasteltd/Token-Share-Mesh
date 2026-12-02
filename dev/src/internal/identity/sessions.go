@@ -380,7 +380,7 @@ func rolesTx(ctx context.Context, tx pgx.Tx, p Principal) (Principal, error) {
 		case "FINANCE":
 			p.Scopes = append(p.Scopes, "finance:prepare", "finance:query")
 		case "OPERATOR":
-			p.Scopes = append(p.Scopes, "finance:submit", "rental:cleanup:review")
+			p.Scopes = append(p.Scopes, "finance:submit", "rental:cleanup:review", "rental:cleanup:inspect")
 		case "SUPPORT":
 			p.Scopes = append(p.Scopes, "review:read", "review:moderate")
 			p.Scopes = append(p.Scopes, "admin:dispute")

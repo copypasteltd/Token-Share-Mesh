@@ -41,7 +41,7 @@ func financeTestActor(t *testing.T, role, scope string) identity.Principal {
 	t.Helper()
 	p := user(t)
 	p.Scopes = append(p.Scopes, "finance:read", scope)
-	exec(t, `INSERT INTO p11.role_grants(id,user_id,role_code,scope_ref) VALUES($1,$2,$3,'self')`, ids.New("role"), p.UserID, role)
+	exec(t, `INSERT INTO p11.role_grants(id,user_id,role_code,scope_ref,granted_by) VALUES($1,$2,$3,'self',$2)`, ids.New("role"), p.UserID, role)
 	return p
 }
 func originalSellerFinance(t *testing.T, complete, refund bool) *sellerFinanceFixture {

@@ -1110,7 +1110,11 @@
         "rental_session_history",
         "rental_control_history",
         "rental_cleanup_reports",
-        "rental_cleanup_decisions"
+        "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -1412,7 +1416,14 @@
         "recordAttemptCleanup",
         "reportOriginalBlindExecution",
         "confirmRentalCleanup",
-        "getRentalCleanupContext"
+        "getRentalCleanupContext",
+        "submitRentalCleanupInspection",
+        "listRentalCleanupInspections",
+        "getRentalCleanupInspection",
+        "reviewRentalCleanupInspection",
+        "revokeRentalCleanupInspection",
+        "listRentalCleanupInspectionSources",
+        "revokeRentalCleanupInspectionSource"
       ],
       "tables": [
         "assets",
@@ -1457,6 +1468,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -2781,6 +2796,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "devices",
         "device_request_nonces",
         "resources",
@@ -2849,6 +2868,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "payments",
         "refunds",
         "channel_requests",
@@ -2902,7 +2925,14 @@
         "getRentalCleanup",
         "createRentalAccessGrant",
         "confirmRentalCleanup",
-        "getRentalCleanupContext"
+        "getRentalCleanupContext",
+        "submitRentalCleanupInspection",
+        "listRentalCleanupInspections",
+        "getRentalCleanupInspection",
+        "reviewRentalCleanupInspection",
+        "revokeRentalCleanupInspection",
+        "listRentalCleanupInspectionSources",
+        "revokeRentalCleanupInspectionSource"
       ],
       "tables": [
         "rental_sessions",
@@ -2913,7 +2943,11 @@
         "rental_session_history",
         "rental_control_history",
         "rental_cleanup_reports",
-        "rental_cleanup_decisions"
+        "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions"
       ],
       "technical_documents": [
         "docs/技术开发/12-显卡租赁与可用时间计量.md",
@@ -2969,7 +3003,11 @@
         "rental_session_history",
         "rental_control_history",
         "rental_cleanup_reports",
-        "rental_cleanup_decisions"
+        "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -3019,6 +3057,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "payments",
         "refunds",
         "channel_requests",
@@ -3099,7 +3141,14 @@
         "recoverDisputeCopy",
         "abandonDisputeCopy",
         "confirmRentalCleanup",
-        "getRentalCleanupContext"
+        "getRentalCleanupContext",
+        "submitRentalCleanupInspection",
+        "listRentalCleanupInspections",
+        "getRentalCleanupInspection",
+        "reviewRentalCleanupInspection",
+        "revokeRentalCleanupInspection",
+        "listRentalCleanupInspectionSources",
+        "revokeRentalCleanupInspectionSource"
       ],
       "tables": [
         "rental_sessions",
@@ -3111,6 +3160,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "payments",
         "refunds",
         "channel_requests",
@@ -3181,7 +3234,14 @@
         "recordAttemptCleanup",
         "reportOriginalBlindExecution",
         "confirmRentalCleanup",
-        "getRentalCleanupContext"
+        "getRentalCleanupContext",
+        "submitRentalCleanupInspection",
+        "listRentalCleanupInspections",
+        "getRentalCleanupInspection",
+        "reviewRentalCleanupInspection",
+        "revokeRentalCleanupInspection",
+        "listRentalCleanupInspectionSources",
+        "revokeRentalCleanupInspectionSource"
       ],
       "tables": [
         "rental_sessions",
@@ -3193,6 +3253,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "devices",
         "device_request_nonces",
         "resources",
@@ -3274,6 +3338,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "quotes",
         "orders",
         "route_contracts",
@@ -3511,7 +3579,14 @@
         "recordAttemptCleanup",
         "reportOriginalBlindExecution",
         "confirmRentalCleanup",
-        "getRentalCleanupContext"
+        "getRentalCleanupContext",
+        "submitRentalCleanupInspection",
+        "listRentalCleanupInspections",
+        "getRentalCleanupInspection",
+        "reviewRentalCleanupInspection",
+        "revokeRentalCleanupInspection",
+        "listRentalCleanupInspectionSources",
+        "revokeRentalCleanupInspectionSource"
       ],
       "tables": [
         "assets",
@@ -3556,6 +3631,10 @@
         "rental_control_history",
         "rental_cleanup_reports",
         "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -4179,7 +4258,11 @@
         "rental_session_history",
         "rental_control_history",
         "rental_cleanup_reports",
-        "rental_cleanup_decisions"
+        "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",

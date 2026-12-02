@@ -5,9 +5,12 @@ package integration_test
 import (
 	"crypto/ed25519"
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
+	"p11.local/compute/client/protocol/rentalinspection"
 	"strings"
 	"testing"
+	"time"
 
 	"p11.local/compute/client/protocol/rentalaccess"
 	"p11.local/compute/internal/identity"
@@ -26,6 +29,9 @@ type cleanupIntegration struct {
 	stopped                 rental.View
 	scope                   rentalaccess.CleanupScope
 	assertion               rentalaccess.CleanupWrite
+	observer, provisioner   identity.Principal
+	inspectionKey           ed25519.PrivateKey
+	inspectionSource        rentalinspection.Source
 }
 
 func cleanupOriginalRental(t *testing.T) cleanupIntegration {
@@ -51,7 +57,16 @@ func cleanupOriginalRental(t *testing.T) cleanupIntegration {
 		t.Fatal(e)
 	}
 	defer clear(key)
-	s, e := rental.NewService(rental.Config{DB: db, PaymentEnvironment: "SANDBOX", Issuer: "cleanup_test_issuer", KeyID: "cleanup_test_key", SigningKey: key, IssuerPins: map[string]ed25519.PublicKey{"cleanup_test_key": pub}})
+	observer := financeTestActor(t, "OPERATOR", "rental:cleanup:inspect")
+	provisioner := financeTestActor(t, "OPERATOR", "rental:cleanup:review")
+	observerPublic, observerKey, e := ed25519.GenerateKey(rand.Reader)
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(func() { clear(observerKey) })
+	now := time.Now().UTC().Truncate(time.Microsecond)
+	source := rentalinspection.Source{Profile: rentalinspection.SourceProfile, ID: ids.New("isource"), KeyID: ids.New("ikey"), Observer: observer.UserID, ApprovedBy: provisioner.UserID, ApprovalDigest: strings.Repeat("b", 64), PublicKey: base64.RawURLEncoding.EncodeToString(observerPublic), Resource: offer.Resource, EnvironmentHash: contract.Bindings[0].EnvironmentDigest, Method: rentalinspection.Method, ValidFrom: now.Add(-time.Minute).Format(time.RFC3339Nano), ValidUntil: now.Add(2 * time.Hour).Format(time.RFC3339Nano)}
+	s, e := rental.NewService(rental.Config{InspectionSources: []rentalinspection.Source{source}, DB: db, PaymentEnvironment: "SANDBOX", Issuer: "cleanup_test_issuer", KeyID: "cleanup_test_key", SigningKey: key, IssuerPins: map[string]ed25519.PublicKey{"cleanup_test_key": pub}})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -78,7 +93,7 @@ func cleanupOriginalRental(t *testing.T) cleanupIntegration {
 	if _, e = currentOriginalFunds(payment.order.ID, paid.ID, "SANDBOX"); e != nil {
 		t.Fatal("original funds were consumed by stop", e)
 	}
-	return cleanupIntegration{service: s, offer: offer, buyer: principal, device: device, reviewer: financeTestActor(t, "OPERATOR", "rental:cleanup:review"), stopped: stopped, scope: context.Scope, assertion: assertion}
+	return cleanupIntegration{observer: observer, provisioner: provisioner, inspectionKey: observerKey, inspectionSource: source, service: s, offer: offer, buyer: principal, device: device, reviewer: financeTestActor(t, "OPERATOR", "rental:cleanup:review"), stopped: stopped, scope: context.Scope, assertion: assertion}
 }
 func (f cleanupIntegration) report(t *testing.T) (rental.CleanupView, string) {
 	t.Helper()
@@ -89,19 +104,51 @@ func (f cleanupIntegration) report(t *testing.T) (rental.CleanupView, string) {
 	}
 	return r, key
 }
-func (f cleanupIntegration) evidence(t *testing.T, report rental.CleanupView) (string, string) {
+func (f cleanupIntegration) inspectionBundle(t *testing.T, report rental.CleanupView, kind string, confirmed bool) rentalinspection.Bundle {
 	t.Helper()
-	s := report.Scope
-	raw, e := json.Marshal(map[string]string{"profile_id": "P11_RENTAL_CLEANUP_EVIDENCE_1", "session_id": s.Session, "order_id": s.Order, "buyer_id": s.Buyer, "seller_id": s.Seller, "device_id": s.Device, "resource_id": s.Resource, "resource_lock_generation": s.Generation, "environment_revision": s.Environment, "kernel_environment_digest": s.EnvironmentHash, "execution_manifest_hash": s.ExecutionManifestHash, "cleanup_manifest_hash": report.ManifestHash, "report_id": report.ID, "report_digest": report.ReportDigest})
+	now := time.Now().UTC().Truncate(time.Microsecond)
+	scope := rentalinspection.Scope{Original: report.Scope, Report: report.ID, ReportDigest: report.ReportDigest, CleanupHash: report.ManifestHash, ReportedAt: report.Created.UTC().Format(time.RFC3339Nano)}
+	artifact := rentalinspection.Artifact{Profile: rentalinspection.ArtifactProfile, Method: rentalinspection.Method, Scope: scope, Observer: f.observer.UserID, ObservedAt: now.Format(time.RFC3339Nano)}
+	outcome := "UNRESOLVED"
+	if confirmed {
+		outcome = "CONFIRMED_CLEAR"
+	}
+	witnesses := []rentalinspection.Witness{}
+	for _, code := range rentalinspection.RequiredChecks(kind) {
+		w := rentalinspection.Witness{Profile: rentalinspection.WitnessProfile, Scope: scope, Observer: f.observer.UserID, ObservedAt: artifact.ObservedAt, CheckCode: code, Outcome: outcome, RecordRef: ids.New("physical")}
+		raw, _ := json.Marshal(w)
+		witnesses = append(witnesses, w)
+		artifact.Checks = append(artifact.Checks, rentalinspection.Check{Code: code, Outcome: w.Outcome, WitnessHashes: []string{rentalinspection.Digest(raw)}})
+	}
+	bundle, e := rentalinspection.Sign(f.inspectionSource, f.inspectionKey, ids.New("inspection"), kind, artifact, witnesses, now.Add(30*time.Minute))
 	if e != nil {
 		t.Fatal(e)
 	}
-	refs := []string{ids.New("ev"), ids.New("ev")}
-	for i, kind := range []string{"RENTAL_WORK_STOPPED", "RENTAL_RESIDUALS_CLEARED"} {
-		exec(t, `INSERT INTO p11.evidence(id,evidence_type,seller_id,device_id,content_ref,digest,scope_snapshot,decision,reviewed_by,valid_from,valid_until) VALUES($1,$2,$3,$4,'SYNTHETIC_NOT_PHYSICAL',repeat('e',64),$5,'APPROVED',$6,clock_timestamp()-interval '1 second',clock_timestamp()+interval '1 hour')`, refs[i], kind, s.Seller, s.Device, raw, f.reviewer.UserID)
-	}
-	return refs[0], refs[1]
+	return bundle
 }
+func (f cleanupIntegration) inspection(t *testing.T, report rental.CleanupView, kind string, approved bool) rental.InspectionView {
+	t.Helper()
+	bundle := f.inspectionBundle(t, report, kind, true)
+	view, e := f.service.SubmitCleanupInspection(ctx, f.observer, report.Scope.Session, bundle, ids.New("submit"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	if approved {
+		view, e = f.service.ReviewCleanupInspection(ctx, f.reviewer, view.ID, rental.InspectionReviewWrite{Expected: view.Version, BundleDigest: view.BundleDigest, Decision: "APPROVED", Reason: "INDEPENDENT_PHYSICAL_CHECK_CONFIRMED", WitnessesReviewed: true}, ids.New("review"), false)
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	return view
+}
+
+func (f cleanupIntegration) evidence(t *testing.T, report rental.CleanupView) (string, string) {
+	t.Helper()
+	a := f.inspection(t, report, "RENTAL_WORK_STOPPED", true)
+	b := f.inspection(t, report, "RENTAL_RESIDUALS_CLEARED", true)
+	return a.Evidence, b.Evidence
+}
+
 func (f cleanupIntegration) physical(t *testing.T, phase string, released bool) {
 	t.Helper()
 	var p, g string
@@ -142,14 +189,28 @@ func TestRentalCleanupRequiresDistinctCurrentIndependentEvidenceBeforeExactPhysi
 	r, _ := f.report(t)
 	a, b := f.evidence(t, r)
 	review := rental.CleanupReviewWrite{Expected: r.Session.Version, Report: r.ID, Decision: "CONFIRMED", Reason: "ORIGINAL_CLEANUP_CORROBORATED", StoppedEvidence: a, ResidualEvidence: b}
-	exec(t, `UPDATE p11.evidence SET decision='REVOKED' WHERE id=$1`, b)
-	_, e := f.service.ConfirmCleanup(ctx, f.reviewer, f.stopped.ID, review, ids.New("confirm"))
+	var revokedID string
+	if e := db.Pool.QueryRow(ctx, `SELECT id FROM p11.rental_cleanup_inspections WHERE evidence_id=$1`, b).Scan(&revokedID); e != nil {
+		t.Fatal(e)
+	}
+	original, e := f.service.GetCleanupInspection(ctx, f.reviewer, revokedID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, e = f.service.ReviewCleanupInspection(ctx, f.reviewer, revokedID, rental.InspectionReviewWrite{Expected: original.Version, BundleDigest: original.BundleDigest, Decision: "REVOKED", Reason: "EVIDENCE_WITHDRAWN"}, ids.New("revoke"), true); e != nil {
+		t.Fatal(e)
+	}
+	_, e = f.service.ConfirmCleanup(ctx, f.reviewer, f.stopped.ID, review, ids.New("confirm"))
 	assertCode(t, e, fault.Conflict)
 	f.physical(t, "CLEANING", false)
-	exec(t, `UPDATE p11.evidence SET decision='APPROVED' WHERE id=$1`, b)
+	if _, e = db.Pool.Exec(ctx, `UPDATE p11.evidence SET decision='APPROVED' WHERE id=$1`, b); e == nil {
+		t.Fatal("revoked inspection evidence revived without a new original inspection")
+	}
+	replacement := f.inspection(t, r, "RENTAL_RESIDUALS_CLEARED", true)
+	review.ResidualEvidence = replacement.Evidence
 	independent := f.buyer
 	independent.Scopes = append(independent.Scopes, "rental:cleanup:review")
-	exec(t, `INSERT INTO p11.role_grants(id,user_id,role_code,scope_ref) VALUES($1,$2,'OPERATOR','self')`, ids.New("role"), independent.UserID)
+	exec(t, `INSERT INTO p11.role_grants(id,user_id,role_code,scope_ref,granted_by) VALUES($1,$2,'OPERATOR','self',$2)`, ids.New("role"), independent.UserID)
 	_, e = f.service.ConfirmCleanup(ctx, independent, f.stopped.ID, review, ids.New("self"))
 	assertCode(t, e, fault.Forbidden)
 	key := ids.New("confirm")

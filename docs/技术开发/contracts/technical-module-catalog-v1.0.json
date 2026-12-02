@@ -350,14 +350,19 @@
         "rental_session_history",
         "rental_control_history",
         "rental_cleanup_reports",
-        "rental_cleanup_decisions"
+        "rental_cleanup_decisions",
+        "rental_cleanup_inspection_sources",
+        "rental_cleanup_inspection_source_revocations",
+        "rental_cleanup_inspections",
+        "rental_cleanup_inspection_actions"
       ],
       "application_services": [
         "SessionCoordinator",
         "WorkspaceGrant",
         "AvailabilityMeter",
         "CleanupReport",
-        "IndependentCleanupConfirmation"
+        "IndependentCleanupConfirmation",
+        "ManualInspectionReview"
       ],
       "dependencies": [
         "MOD-04",

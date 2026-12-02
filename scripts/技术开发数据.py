@@ -19,7 +19,7 @@ MODULE_ROWS = [
  (9,"兼容明文网关内核","网关工程","relay",7,"","ProfileValidator DialectAdapter BoundRelayCore",[4,6]),
  (10,"端侧加密","密码/客户端工程","crypto",8,"recipient_keys encryption_intents envelopes endpoint_public_bundles endpoint_public_key_claims blind_calls blind_objects blind_chunks","TrustStore EnvelopeService StreamCrypto LocalAcceptance",[1,4]),
  (11,"平台密文中转","网关/安全工程","cipherrelay",8,"cipher_channels","CipherChannel OpaqueObjectRelay FrameQuota",[1,6,10]),
- (12,"GPU租赁","租赁/调度工程","rental",12,"rental_sessions rental_renewals rental_access_grants availability_intervals rental_authority_contexts rental_session_history rental_control_history rental_cleanup_reports rental_cleanup_decisions","SessionCoordinator WorkspaceGrant AvailabilityMeter CleanupReport IndependentCleanupConfirmation",[4,5,6]),
+ (12,"GPU租赁","租赁/调度工程","rental",12,"rental_sessions rental_renewals rental_access_grants availability_intervals rental_authority_contexts rental_session_history rental_control_history rental_cleanup_reports rental_cleanup_decisions rental_cleanup_inspection_sources rental_cleanup_inspection_source_revocations rental_cleanup_inspections rental_cleanup_inspection_actions","SessionCoordinator WorkspaceGrant AvailabilityMeter CleanupReport IndependentCleanupConfirmation ManualInspectionReview",[4,5,6]),
  (13,"文件媒体","存储后端","assets",15,"assets transfer_grants deletion_tasks native_result_content native_result_content_chunks native_result_read_grants","AssetRegistry TransferGrant LifecycleCleaner",[1,4]),
  (14,"用量计量","计量工程","metering",13,"usage_evidence meter_statements native_usage_verifications","UsageVerifier MeterStatement PriceCalculator",[4,6,12]),
  (15,"财务账与结算","财务工程","finance",13,"trade_qualifications ledger_accounts journal_transactions journal_entries settlements settlement_items settlement_batches batch_items accepted_usage_settlements finance_order_closures finance_batch_contexts finance_item_contexts finance_batch_decisions finance_observations finance_actions finance_refund_mirrors finance_issues finance_dispatches","LedgerService SettlementEligibility Reconciler SellerFinanceService AlipaySellerFinance",[4,5,14]),
@@ -116,7 +116,7 @@ OPERATION_GROUPS = {
  33:"createRentalSession getRentalSession claimRentalPreparation confirmRentalReady recordRentalDeviceReady createRentalAccessGrant",
  34:"recordRentalAvailability getRentalMeterStatement",
  35:"createRentalRenewal stopRentalSession confirmRentalControl getRentalGrantExpectation",
- 36:"createRentalExport recordRentalCleanup confirmRentalCleanup getRentalCleanup getRentalCleanupContext",
+ 36:"createRentalExport recordRentalCleanup confirmRentalCleanup getRentalCleanup getRentalCleanupContext submitRentalCleanupInspection getRentalCleanupInspection listRentalCleanupInspections reviewRentalCleanupInspection revokeRentalCleanupInspection listRentalCleanupInspectionSources revokeRentalCleanupInspectionSource",
  37:"registerAsset getAsset completeAsset createAssetTransferGrant listResults",
  38:"recordAttemptUsage getOrderBill",
  40:"listOwnSettlements getSettlement createSettlementBatch getSettlementBatch approveSettlementBatch submitSettlementBatch closeSellerFinanceOrder getOrderSellerFinance listSettlementBatchQueue listSellerFinanceRoutes querySettlementBatch getSellerFinanceHistory getSellerFinanceItems getSellerFinanceIssues",
@@ -214,7 +214,7 @@ def operation_tx(op: str, method: str) -> str:
     if op in ('registerAttemptDelivery','recordBuyerReceipt','cancelJob'): return 'TX-06'
     if op in ('createRentalSession','claimRentalPreparation','confirmRentalControl','getRentalGrantExpectation','confirmRentalReady','recordRentalDeviceReady','createRentalAccessGrant'): return 'TX-08'
     if op=='recordRentalAvailability': return 'TX-09'
-    if op in ('stopRentalSession','recordRentalCleanup','confirmRentalCleanup','recordAttemptCleanup'): return 'TX-10'
+    if op in ('stopRentalSession','recordRentalCleanup','confirmRentalCleanup','recordAttemptCleanup','submitRentalCleanupInspection','reviewRentalCleanupInspection','revokeRentalCleanupInspection','revokeRentalCleanupInspectionSource'): return 'TX-10'
     if op=='createRefund': return 'TX-11'
     if 'SettlementBatch' in op: return 'TX-12'
     return 'TX-01_OR_MODULE_LOCAL'

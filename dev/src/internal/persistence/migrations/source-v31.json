@@ -1,0 +1,7 @@
+{
+  "source": "docs/技术开发/database/migrations/031_rental_cleanup_inspections.sql",
+  "source_sha256": "8ee6fc3edccb4183ed5da3bae343efd2e9978399210bef7f5434af1550c38b2f",
+  "migration": "031_rental_cleanup_inspections.sql",
+  "migration_sha256": "8ee6fc3edccb4183ed5da3bae343efd2e9978399210bef7f5434af1550c38b2f",
+  "policy": "031 independent MANUAL original cleanup inspection archives, distinct review/revocation/current source and atomic evidence/events; not hardware attestation, usage or funds; SOURCE_ONLY and unapplied"
+}

@@ -1,0 +1,479 @@
+{
+  "schema": "p11.rental-independent-manual-inspection-source/1",
+  "authority": "docs/技术开发/附录-独立人工清理检查与分权审核源码.md",
+  "phase": "CODE_FIRST",
+  "method": "MANUAL_PHYSICAL_INSPECTION_1",
+  "requirements": [
+    {
+      "id": "RCI-001",
+      "title": "人工观察边界",
+      "constraint": "MANUAL_PHYSICAL_INSPECTION_1认证声明的人工作业，不冒充自动GPU探测/硬件远程证明/严格残留不可恢复",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-002",
+      "title": "原范围",
+      "constraint": "原session/order/双方/device/resource/generation/environment/execution manifest/cleanup/report/id/digest/time全绑定",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-003",
+      "title": "来源独立配置",
+      "constraint": "独立部署公钥来源在P11_RENTAL_INSPECTION_SOURCES_FILE预先配置；来件不能选择信任根",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-004",
+      "title": "分钥",
+      "constraint": "观察签名钥不得复用平台签名pin或设备控制公钥；来源observer与provisioner不同",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-005",
+      "title": "当前来源",
+      "constraint": "原资源/环境、有效期/摘要/当前观察者与配置批准者OPERATOR必须有效",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-006",
+      "title": "有界来源",
+      "constraint": "最多64来源，source/key/public唯一且canonical base64url，来源不自动生成",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-007",
+      "title": "工件结构",
+      "constraint": "原人工Artifact只含profile/method/scope/observer/time及两项有序检查，不含客户内容/路径/密钥",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-008",
+      "title": "两类检查",
+      "constraint": "WORK_STOPPED含原请求join/未来启动撤权；RESIDUALS含原工作区和原内容钥处理",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-009",
+      "title": "未明记录",
+      "constraint": "UNRESOLVED可保存待审/拒绝，不能通过Clear或批准/解锁",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-010",
+      "title": "见证闭合",
+      "constraint": "原Witness全文归档，physical_record_ref仅ID；严格SHA256集合无缺失/额外/重复、按hash排序",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-011",
+      "title": "签名域",
+      "constraint": "固定ASCII/LF含完整scope/source/id/method/time/artifact hash及末尾LF，非JSON排版签名",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-012",
+      "title": "稳定正文",
+      "constraint": "工件和见证精确Go JSON字段序，规范原字节摘要，跨端TS显式同序核对",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-013",
+      "title": "canonical时间",
+      "constraint": "UTC2000—2100、微秒或更粗、无时区和尾零别名；数据库无损，声明最多1小时",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-014",
+      "title": "离线签名",
+      "constraint": "inspect-cleanup-sign须confirm-manual-observations；不探测/启动/网络/审批/生成身份",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-015",
+      "title": "有界文件",
+      "constraint": "source/signer只读绝对regular有界文件/identity一致，输出CREATE_NEW/Sync/Close不覆盖旧原工件",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-016",
+      "title": "先待审",
+      "constraint": "原观察者当前session和OPERATOR提交，PENDING证据/原bundle/安全收据/event同事务",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-017",
+      "title": "不越权主体",
+      "constraint": "observer/provisioner/reviewer均非原买家/卖家；审核人不等于观察/配置批准者",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-018",
+      "title": "原报告前置",
+      "constraint": "只向原CLEANING/PENDING当前submitted版本接新检查，保留原设备清理签名重验",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-019",
+      "title": "不可变提交",
+      "constraint": "同原key/body/resource精确重放；inspection ID换key不得补造新历史",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-020",
+      "title": "当前重放",
+      "constraint": "每重放重核身份角色/来源/原工件；旧批准在REVOKED或角色撤销后不复活",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-021",
+      "title": "独立审核",
+      "constraint": "当前不同OPERATOR明确见证已核对，只有全部CONFIRMED_CLEAR且来源有效才批准",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-022",
+      "title": "明确拒绝",
+      "constraint": "不足见证/范围不符/来源不可用明确拒绝，不改原工件或补造确认事实",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-023",
+      "title": "不可变撤销",
+      "constraint": "APPROVED/REJECTED后追加REVOKED第3版，证据/事件一起更新；不得删除旧记录",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-024",
+      "title": "来源撤销",
+      "constraint": "独立非关联actor明确永久撤销原source digest，记录/event同事务，无配置后可按已认证归档撤销",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-025",
+      "title": "来源锁屏障",
+      "constraint": "source SHARE与撤销UPDATE互斥；等锁后独立READ COMMITTED语句读取撤销，防旧snapshot放行",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-026",
+      "title": "审核并发",
+      "constraint": "原订单/会话优先锁、inspection/原证据/当前角色/来源保护，原计量与资金不在此修改",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-027",
+      "title": "提交时有效",
+      "constraint": "deferred约束核当前观察/配置批准/审核角色、有效期、来源撤销和原event/证据状态",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-028",
+      "title": "SQL见证闭合",
+      "constraint": "数据库补检查代码/顺序/outcome/原scope/见证SHA集合及回执的结构闭合，密码签名仍由服务重验",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-029",
+      "title": "旧证据保守",
+      "constraint": "旧无authenticated inspection的APPROVED行不再拥有清理释放权；原行保留不自动导入",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-030",
+      "title": "真实消费",
+      "constraint": "ConfirmCleanup沿inspection归档/public/source重验签名/见证/当前证据，才原物理CAS；不以布尔自报",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-031",
+      "title": "物理资金分开",
+      "constraint": "inspection view始终physical_released=false/budget_released=false；最终物理确认仍不释放原预算",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-032",
+      "title": "安全回执",
+      "constraint": "version1待审、2批准拒绝、3撤销；原bundle digest/witnesses/source/actor/time绑定；当前来源有效性独立历史",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-033",
+      "title": "有界查询",
+      "constraint": "每页20并最多131072记录字节，继续原cursor；每report最多32工件，来源最多64",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-034",
+      "title": "实际HTTP",
+      "constraint": "七控制HTTP同既有Rentals服务，真实当前会话/CSRF/原幂等，无另起服务",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-035",
+      "title": "审核台接线",
+      "constraint": "Web实际挂载人工检查来源/导入/见证核对/批准拒绝撤销/选择两证据确认原槽",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-036",
+      "title": "前端恢复",
+      "constraint": "本会话安全journal保存原path/key/body/control-base，未知回包不换原键，不接受注入路径或私钥字段",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-037",
+      "title": "账户代次",
+      "constraint": "账户变化清UI并拒迟到读/写/文件读取，安全meta按owner隔离，不借另一原会话配置",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-038",
+      "title": "配置和退役",
+      "constraint": "当前host可选来源缺省不开检查；部分/错误配置启动拒绝；归档来源退役仍可读/撤销不授新确认",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-039",
+      "title": "测试定义",
+      "constraint": "协议/回执/离线CLI/host配置/HTTP/SQL原子与真实锁等待/TS原键恢复用例只写源码",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCI-040",
+      "title": "完整范围",
+      "constraint": "同一R026全56/222仍ACTIVE；CF02后统一验证，DEV55延后/DEV32无真实证明OFF",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    }
+  ],
+  "tests": [
+    {
+      "id": "RCI-T001",
+      "name": "TestInspectionDeterministicSignatureAndStrictRoundtrip",
+      "source": "dev/src/client/protocol/rentalinspection/inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T002",
+      "name": "TestInspectionBindsAllOriginalScopeSourceAndWitnessBytes",
+      "source": "dev/src/client/protocol/rentalinspection/inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T003",
+      "name": "TestInspectionCannotUsePlatformLikeSourceOrSelfProvisioning",
+      "source": "dev/src/client/protocol/rentalinspection/inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T004",
+      "name": "TestInspectionUnresolvedRecordsNeverMeanClear",
+      "source": "dev/src/client/protocol/rentalinspection/inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T005",
+      "name": "TestInspectionRejectsTimeAliasesFutureRangeAndUnknownFields",
+      "source": "dev/src/client/protocol/rentalinspection/inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T006",
+      "name": "TestInspectionWitnessSetMustBeCompleteAndExclusive",
+      "source": "dev/src/client/protocol/rentalinspection/inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T007",
+      "name": "TestInspectionReceiptBindsSignedRecordAndNeverGrantsRelease",
+      "source": "dev/src/internal/rental/inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T008",
+      "name": "TestInspectionReceiptCurrentValidityIsSeparateFromImmutableApproval",
+      "source": "dev/src/internal/rental/inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T009",
+      "name": "TestInspectionDecisionRequiresExplicitWitnessReviewAndOriginalDigest",
+      "source": "dev/src/internal/rental/inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T010",
+      "name": "TestInspectionPendingSubmitFreezesOriginalBundleKeyAndCannotApproveItself",
+      "source": "dev/src/tests/integration/rental_inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T011",
+      "name": "TestInspectionUnresolvedWitnessCannotBecomeApprovedOrUnlockOriginal",
+      "source": "dev/src/tests/integration/rental_inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T012",
+      "name": "TestInspectionSourceRevocationInvalidatesExistingApprovalAndIsIrreversible",
+      "source": "dev/src/tests/integration/rental_inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T013",
+      "name": "TestInspectionTamperedWitnessAndUnknownSourceCreateNoEvidence",
+      "source": "dev/src/tests/integration/rental_inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T014",
+      "name": "TestInspectionActionCannotCommitWithoutOriginalEvidenceAndEvent",
+      "source": "dev/src/tests/integration/rental_inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T015",
+      "name": "TestInspectionApprovalWaitingForSourceLockObservesCommittedRevocation",
+      "source": "dev/src/tests/integration/rental_inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T016",
+      "name": "TestInspectionReadAndReplayStillRequireCurrentIndependentRoles",
+      "source": "dev/src/tests/integration/rental_inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T017",
+      "name": "TestManualInspectionCLIRequiresConfirmationAndKeepsNoAutomaticNetworkOrApproval",
+      "source": "dev/src/client/cmd/p11-node/rental_inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T018",
+      "name": "TestManualInspectionCLIRejectsWrongCheckScopePrivateFieldsAndCancelledInput",
+      "source": "dev/src/client/cmd/p11-node/rental_inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T019",
+      "name": "TestManualInspectionInputFilesAreBoundedOriginalRegularFiles",
+      "source": "dev/src/client/cmd/p11-node/rental_inspection_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T020",
+      "name": "TestHTTPManualInspectionAllRoutesRequireCurrentIdentity",
+      "source": "dev/src/api/tests/rental_inspection_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T021",
+      "name": "TestHTTPManualInspectionDisabledHostNeverReturnsApprovedEvidence",
+      "source": "dev/src/api/tests/rental_inspection_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T022",
+      "name": "TestHTTPManualInspectionWritesCannotBypassCookieCSRF",
+      "source": "dev/src/api/tests/rental_inspection_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T023",
+      "name": "TestHTTPManualInspectionQueryAndDigestAliasesRejected",
+      "source": "dev/src/api/tests/rental_inspection_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T024",
+      "name": "TestRentalInspectionConfigurationRequiresBoundedIndependentSources",
+      "source": "dev/src/api/cmd/p11-api/rental_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T025",
+      "name": "manual inspection DTO binds canonical artifact and witness closure",
+      "source": "dev/src/frontend/packages/core/tests/rental-inspection.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T026",
+      "name": "manual inspection receipt cannot manufacture physical release funds or self review",
+      "source": "dev/src/frontend/packages/core/tests/rental-inspection.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T027",
+      "name": "manual observation timestamp rejects aliases and excess database precision",
+      "source": "dev/src/frontend/packages/core/tests/rental-inspection.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T028",
+      "name": "unknown signed inspection submit reuses exact original body and idempotency key",
+      "source": "dev/src/frontend/packages/core/tests/rental-inspection.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T029",
+      "name": "unconfirmed manual import does not sign or submit and observer cannot review itself",
+      "source": "dev/src/frontend/packages/core/tests/rental-inspection.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T030",
+      "name": "changed signed record cannot replace unknown original submission",
+      "source": "dev/src/frontend/packages/core/tests/rental-inspection.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T031",
+      "name": "successful-looking wrong inspection response preserves original pending command",
+      "source": "dev/src/frontend/packages/core/tests/rental-inspection.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T032",
+      "name": "inspection recovery rejects injected paths private fields and another control origin",
+      "source": "dev/src/frontend/packages/core/tests/rental-inspection.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T033",
+      "name": "late inspection reads after account change cannot populate a new owner",
+      "source": "dev/src/frontend/packages/core/tests/rental-inspection.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCI-T034",
+      "name": "source revocation response uses digest route and preserves unknown original recovery",
+      "source": "dev/src/frontend/packages/core/tests/rental-inspection.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "controls": [
+    "INT-170",
+    "INT-171",
+    "INT-172",
+    "INT-173",
+    "INT-174",
+    "INT-175",
+    "INT-176"
+  ],
+  "tables": [
+    "DATA-123",
+    "DATA-124",
+    "DATA-125",
+    "DATA-126"
+  ],
+  "remaining": [
+    "双方ready生产/独立可用区间与可信小时计量、付费续租资金及原附约应用、预算资格和累计账务退款对账",
+    "人工检查方法/实际人员资格及物理见证真机验收；无真实工件不启用独立证据，自动设备观察和硬件远程证明属于不同能力",
+    "来源签名钥安全分发/轮换退役、人工现场记录可访问性与独立审核实际流程验收，不以合成工件证明物理事实",
+    "标准媒体SDK/跨设备原会话relay/独立买方配对、Android LLM音频3D/JNI E2E及分段缓存",
+    "同启动周期崩溃/旧无binding历史/丢钥/路径冲突/未知root/证书轮换等受控恢复",
+    "低权限完整运行包、跨平台LM Studio/实际配方、全局内存磁盘背压及其他全56/222生产接线与测试源码",
+    "CF02全量齐备后统一构建测试集中修复、真实适用设备/渠道/密码性能验收、媒体及最终完整源码包"
+  ],
+  "validation": "NOT_RUN"
+}

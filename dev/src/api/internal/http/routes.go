@@ -232,6 +232,20 @@ func (s *Server) handlerNamed(name string) handler {
 		return s.confirmRentalControl
 	case "claimRentalPreparation":
 		return s.claimRentalPreparation
+	case "submitRentalCleanupInspection":
+		return s.submitRentalCleanupInspection
+	case "getRentalCleanupInspection":
+		return s.getRentalCleanupInspection
+	case "listRentalCleanupInspections":
+		return s.listRentalCleanupInspections
+	case "reviewRentalCleanupInspection":
+		return s.reviewRentalCleanupInspection
+	case "revokeRentalCleanupInspection":
+		return s.revokeRentalCleanupInspection
+	case "listRentalCleanupInspectionSources":
+		return s.listRentalCleanupInspectionSources
+	case "revokeRentalCleanupInspectionSource":
+		return s.revokeRentalCleanupInspectionSource
 	case "recordRentalCleanup":
 		return s.recordRentalCleanup
 	case "confirmRentalCleanup":
@@ -332,6 +346,12 @@ func pathMatches(pattern, path string) bool {
 			if segment == "{chunk_index}" {
 				n, e := strconv.Atoi(b[i])
 				if e != nil || n < 0 || n > 1023 || strconv.Itoa(n) != b[i] {
+					return false
+				}
+				continue
+			}
+			if segment == "{source_digest}" {
+				if len(b[i]) != 64 || strings.IndexFunc(b[i], func(c rune) bool { return !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') }) >= 0 {
 					return false
 				}
 				continue

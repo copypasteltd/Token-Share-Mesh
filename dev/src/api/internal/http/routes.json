@@ -1,7 +1,7 @@
 {
   "version": "P11_CONTROL_HTTP_R026",
   "base_path": "/v1/p11",
-  "scope": "137 original control/content/E2E/reputation/dispute/seller-finance source HTTP registrations. Direct receipt is not a second seller payout or bank transfer. SOURCE_ONLY.",
+  "scope": "148 source-only control registrations including independently signed manual rental inspections. Manual evidence is not hardware attestation; cleanup releases no funds.",
   "operations": [
     {
       "operation_id": "createPaymentIntent",
@@ -988,6 +988,55 @@
       "method": "GET",
       "path": "/settlement-batches/{batch_id}/issues",
       "handler": "getSellerFinanceIssues",
+      "anonymous": false
+    },
+    {
+      "operation_id": "submitRentalCleanupInspection",
+      "method": "POST",
+      "path": "/rental-sessions/{session_id}/cleanup/inspections",
+      "handler": "submitRentalCleanupInspection",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getRentalCleanupInspection",
+      "method": "GET",
+      "path": "/admin/rental-cleanup-inspections/{inspection_id}",
+      "handler": "getRentalCleanupInspection",
+      "anonymous": false
+    },
+    {
+      "operation_id": "listRentalCleanupInspections",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/cleanup/inspections",
+      "handler": "listRentalCleanupInspections",
+      "anonymous": false
+    },
+    {
+      "operation_id": "reviewRentalCleanupInspection",
+      "method": "POST",
+      "path": "/admin/rental-cleanup-inspections/{inspection_id}/review",
+      "handler": "reviewRentalCleanupInspection",
+      "anonymous": false
+    },
+    {
+      "operation_id": "revokeRentalCleanupInspection",
+      "method": "POST",
+      "path": "/admin/rental-cleanup-inspections/{inspection_id}/revoke",
+      "handler": "revokeRentalCleanupInspection",
+      "anonymous": false
+    },
+    {
+      "operation_id": "listRentalCleanupInspectionSources",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/cleanup/inspection-sources",
+      "handler": "listRentalCleanupInspectionSources",
+      "anonymous": false
+    },
+    {
+      "operation_id": "revokeRentalCleanupInspectionSource",
+      "method": "POST",
+      "path": "/admin/rental-cleanup-inspection-sources/{source_digest}/revoke",
+      "handler": "revokeRentalCleanupInspectionSource",
       "anonymous": false
     }
   ]

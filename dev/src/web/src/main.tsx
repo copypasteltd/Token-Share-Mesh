@@ -15,6 +15,7 @@ import { CompletionPanel } from './completion';
 import { ReviewPanel, SellerReputation, ReviewModerationDesk } from './reputation';
 import {DisputePanel,DisputeReviewDesk} from './disputes';
 import {FinanceOrderPanel,SellerFinancePanel,SellerFinanceDesk} from './seller-finance';
+import {RentalInspectionDesk} from './rental-inspection';
 
 const storage = browserStorage('tsm-web:');
 const client = new ControlClient(P11_API_BASE, browserTransport, 'WEB');
@@ -40,7 +41,7 @@ function App() {
     <nav aria-label='主导航'>{tabs.map(([key, label]) => <button key={key} className={tab === key ? 'nav selected' : 'nav'} aria-current={tab === key ? 'page' : undefined} onClick={() => setTab(key)}>{label}</button>)}</nav>
     <div className='account-control'>{s.session ? <button className='text-button' onClick={() => setTab('account')}>已登录 · 我的账号 ↗</button> : <button className='button small' disabled={!s.ready || s.busy} onClick={() => void model.login()}>支付宝登录 ↗</button>}</div></header>
     <main id='main' className='main'><Feedback />{!s.ready && <div className='notice' role='status'>正在核对登录状态…</div>}
-      {tab === 'guide' ? <Guide /> : !s.session ? <Welcome /> : tab === 'market' ? <Market /> : tab === 'orders' ? <Orders /> : tab === 'share' ? <Share /> : tab === 'developer' ? <Developer /> : <><Account /><RefundReviewDesk model={model} /><ReviewModerationDesk model={model}/><DisputeReviewDesk model={model}/><SellerFinanceDesk model={model}/></>}
+      {tab === 'guide' ? <Guide /> : !s.session ? <Welcome /> : tab === 'market' ? <Market /> : tab === 'orders' ? <Orders /> : tab === 'share' ? <Share /> : tab === 'developer' ? <Developer /> : <><Account /><RefundReviewDesk model={model} /><ReviewModerationDesk model={model}/><DisputeReviewDesk model={model}/><SellerFinanceDesk model={model}/><RentalInspectionDesk model={model}/></>}
     </main><footer className='site-footer'><span>用户自发共享的个人设备 · 由选定卖家履约</span><span>按需确认，每一单都清楚。</span></footer></>;
 }
 function Welcome() {

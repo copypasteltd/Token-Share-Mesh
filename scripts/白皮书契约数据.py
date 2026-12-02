@@ -936,7 +936,7 @@ def extend_endpoint_directory_contracts(api: dict) -> dict:
 
 
 def make_openapi() -> dict:
-    return extend_rental_cleanup_contracts(extend_original_seller_finance_contracts(extend_original_dispute_contracts(extend_trade_reputation_contracts(extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer()))))))))
+    return extend_rental_inspection_contracts(extend_rental_cleanup_contracts(extend_original_seller_finance_contracts(extend_original_dispute_contracts(extend_trade_reputation_contracts(extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer())))))))))
 
 
 def extend_blind_transfer_contracts(api: dict) -> dict:
@@ -1368,6 +1368,78 @@ def extend_rental_cleanup_contracts(api: dict) -> dict:
         if operation=='getRentalCleanup':item['x-scope-alternatives']=['current original signed device: device:rental','current independent OPERATOR: rental:cleanup:review','current original buyer/seller: rental:read']
         if scope!='device:rental':item['x-browser-csrf']='Exact Origin and current session-bound CSRF on writes'
         paths.setdefault(path,{})[method]=item
+    return api
+
+
+def extend_rental_inspection_contracts(api: dict) -> dict:
+    """RCI explicit independent MANUAL inspection, not hardware attestation."""
+    s,paths=api['components']['schemas'],api['paths']
+    timestamp={'type':'string','format':'date-time','pattern':r'^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{0,5}[1-9])?Z$',
+        'description':'Canonical UTC RFC3339, microsecond precision or coarser; no trailing fractional zero or timezone alias.'}
+    method={'const':'MANUAL_PHYSICAL_INSPECTION_1'}
+    s['RentalInspectionScope']=obj({'original':ref('RentalCleanupScope'),'report_id':ID,'report_digest':HASH,'cleanup_manifest_hash':HASH,'reported_at':timestamp})
+    s['RentalInspectionSource']=obj({'profile_id':{'const':'P11_RENTAL_CLEANUP_INSPECTION_SOURCE_1'},
+        **{k:ID for k in ['source_id','key_id','observer_id','provisioned_by']},'provisioning_digest':HASH,
+        'public_key':{'type':'string','pattern':'^[A-Za-z0-9_-]{43}$','minLength':43,'maxLength':43},'resource_id':ID,
+        'kernel_environment_digest':HASH,'method':method,'valid_from':timestamp,'valid_until':timestamp},
+        description='Pre-provisioned public source, at most 366 days. Observer and provisioner distinct; both current independent OPERATOR users. Key cannot equal platform/device keys. Incoming statements cannot choose a trust root.')
+    code=enum('ORIGINAL_REQUESTS_JOINED','FUTURE_STARTS_REVOKED','ORIGINAL_WORKSPACE_CLEARED','ORIGINAL_CONTENT_KEYS_HANDLED')
+    outcome=enum('CONFIRMED_CLEAR','UNRESOLVED')
+    s['RentalInspectionCheck']=obj({'check_code':code,'outcome':outcome,'witness_sha256':arr(HASH,8,1)},
+        description='Exactly two ordered checks per evidence type; witness hashes strictly sorted, unique and closed over archived witness bytes.')
+    s['RentalInspectionArtifact']=obj({'profile_id':{'const':'P11_RENTAL_CLEANUP_INSPECTION_ARTIFACT_1'},'method':method,
+        'scope':ref('RentalInspectionScope'),'observer_id':ID,'observed_at':timestamp,'checks':arr(ref('RentalInspectionCheck'),2,2)})
+    s['RentalInspectionWitness']=obj({'profile_id':{'const':'P11_RENTAL_MANUAL_CHECK_WITNESS_1'},'scope':ref('RentalInspectionScope'),
+        'observer_id':ID,'observed_at':timestamp,'check_code':code,'outcome':outcome,'physical_record_ref':ID},
+        description='Content-free original manual physical-record reference; never customer content, private keys, paths, shell commands or URLs. Not an automatic GPU probe.')
+    s['RentalInspectionStatement']=obj({'profile_id':{'const':'P11_RENTAL_CLEANUP_INSPECTION_ED25519_1'},
+        **{k:ID for k in ['inspection_id','source_id','key_id']},'source_digest':HASH,'observer_id':ID,
+        'evidence_type':enum('RENTAL_WORK_STOPPED','RENTAL_RESIDUALS_CLEARED'),'method':method,'scope':ref('RentalInspectionScope'),
+        'observed_at':timestamp,'valid_until':timestamp,'artifact_sha256':HASH,
+        'signature':{'type':'string','pattern':'^[A-Za-z0-9_-]{86}$','minLength':86,'maxLength':86}},
+        description='Fixed ASCII/LF original complete scope, source and artifact signature. Record lifetime at most one hour. Authenticates a declared human observation; never hardware attestation.')
+    s['RentalInspectionBundle']=obj({'statement':ref('RentalInspectionStatement'),
+        'artifact_utf8':{'type':'string','minLength':1,'maxLength':8192},
+        'witnesses_utf8':arr({'type':'string','minLength':1,'maxLength':4096},8,2)},
+        description='At most 32768 serialized bytes. Artifact and witness strings are exact canonical Go JSON bytes; witnesses sorted by SHA256, every referenced witness present exactly once. Server re-verifies independent source Ed25519 signature.')
+    fields={'profile_id':{'const':'P11_RENTAL_CLEANUP_INSPECTION_VIEW_1'},**{k:ID for k in ['inspection_id','session_id','report_id','evidence_id']},
+        'version':{'type':'integer','minimum':1,'maximum':3},'state':enum('PENDING','APPROVED','REJECTED','REVOKED'),'bundle_digest':HASH,
+        'statement':ref('RentalInspectionStatement'),'artifact':ref('RentalInspectionArtifact'),'witnesses':arr(ref('RentalInspectionWitness'),8,2),
+        'source':ref('RentalInspectionSource'),'source_current':BOOL,'submitted_by':ID,'reviewed_by':ID,'updated_at':timestamp,
+        'physical_released':{'const':False},'budget_released':{'const':False}}
+    s['RentalInspectionView']=obj(fields,[k for k in fields if k!='reviewed_by'],
+        description='Safe immutable original record/current decision plus current source validity. Submission=PENDING/version1; review=APPROVED or REJECTED/version2; revocation=REVOKED/version3. Approval requires a different current OPERATOR from observer/provisioner/buyer/seller and explicit witness review. Does not itself release resources or funds.')
+    s['RentalInspectionPage']=obj({'items':arr(ref('RentalInspectionView'),20),'next_cursor':{'anyOf':[ID,{'type':'null'}]}},
+        description='Also bounded to 131072 total record bytes; continue exact next_cursor, empty page never claims absence beyond scope.')
+    s['RentalInspectionSourceView']=obj({'source':ref('RentalInspectionSource'),'source_digest':HASH,'current':BOOL})
+    s['RentalInspectionSourcePage']=obj({'session_id':ID,'items':arr(ref('RentalInspectionSourceView'),64)})
+    s['RentalInspectionReviewWrite']=obj({'expected_version':{'type':'integer','minimum':1,'maximum':2},'bundle_digest':HASH,
+        'decision':enum('APPROVED','REJECTED','REVOKED'),
+        'reason_code':enum('INDEPENDENT_PHYSICAL_CHECK_CONFIRMED','INSUFFICIENT_WITNESSES','SCOPE_MISMATCH','SOURCE_UNAVAILABLE','EVIDENCE_WITHDRAWN','WITNESS_INTEGRITY_UNRESOLVED'),
+        'witnesses_reviewed':BOOL},description='Explicit original version/digest decision, no caller amount or mutable scope. Review and revoke endpoints constrain their own allowed decision/reason/boolean combinations.')
+    s['RentalInspectionSourceRevokeWrite']=obj({'reason_code':enum('SOURCE_KEY_COMPROMISED','INSPECTION_SOURCE_WITHDRAWN')})
+    s['RentalInspectionSourceRevocation']=obj({'revocation_id':ID,'source_digest':HASH,'revoked':{'const':True},'created_at':timestamp},
+        description='Irreversible original source revocation; excludes source observer/provisioner, resource seller and buyers associated with that source. Retired configured sources remain revocable from authenticated archives. No clearing of history.')
+    rows=[('/rental-sessions/{session_id}/cleanup/inspections','post','submitRentalCleanupInspection','RentalInspectionBundle','RentalInspectionView','rental:cleanup:inspect'),
+        ('/admin/rental-cleanup-inspections/{inspection_id}','get','getRentalCleanupInspection',None,'RentalInspectionView','rental:cleanup:review'),
+        ('/rental-sessions/{session_id}/cleanup/inspections','get','listRentalCleanupInspections',None,'RentalInspectionPage','rental:cleanup:review'),
+        ('/admin/rental-cleanup-inspections/{inspection_id}/review','post','reviewRentalCleanupInspection','RentalInspectionReviewWrite','RentalInspectionView','rental:cleanup:review'),
+        ('/admin/rental-cleanup-inspections/{inspection_id}/revoke','post','revokeRentalCleanupInspection','RentalInspectionReviewWrite','RentalInspectionView','rental:cleanup:review'),
+        ('/rental-sessions/{session_id}/cleanup/inspection-sources','get','listRentalCleanupInspectionSources',None,'RentalInspectionSourcePage','rental:cleanup:review'),
+        ('/admin/rental-cleanup-inspection-sources/{source_digest}/revoke','post','revokeRentalCleanupInspectionSource','RentalInspectionSourceRevokeWrite','RentalInspectionSourceRevocation','rental:cleanup:review')]
+    for path,method_name,operation,request,response,scope in rows:
+        params=[{'in':'path','name':key,'required':True,'schema':HASH if key=='source_digest' else ID} for key in __import__('re').findall(r'\{([^}]+)\}',path)]
+        if operation=='listRentalCleanupInspections':params.append({'in':'query','name':'cursor','required':False,'schema':ID})
+        if method_name=='post':params.append({'in':'header','name':'Idempotency-Key','required':True,'schema':{'type':'string','minLength':8,'maxLength':128}})
+        item={'operationId':operation,'tags':['Rental'],'summary':operation,'security':[{'BearerAuth':[]},{'BrowserCookie':[]}],
+            'parameters':params,'x-required-scopes':[scope],'x-source-status':'SOURCE_ONLY_UNCOMPILED_UNEXECUTED',
+            'description':'Independent original MANUAL physical inspection record, not hardware remote attestation. Current roles and exact original signed bundle are checked. Immutable evidence/actions/outbox commit together. No inference, paid hours, new charge, refund or budget release.',
+            'responses':{'200':{'description':'Original inspection metadata, separate from physical/financial authority.','content':{'application/json':{'schema':ref(response)}}},
+                **{str(c):{'$ref':'#/components/responses/'+str(c)} for c in [400,401,403,404,409,429,503]}}}
+        if request:item['requestBody']={'required':True,'content':{'application/json':{'schema':ref(request)}}};item['x-browser-csrf']='Exact Origin and session-bound CSRF on writes'
+        if method_name=='get':item['x-scope-alternatives']=['rental:cleanup:inspect or rental:cleanup:review; current independent OPERATOR only']
+        paths.setdefault(path,{})[method_name]=item
+    api['paths']['/rental-sessions/{session_id}/cleanup/confirm']['post']['description']+=' Requires two current original signed manual inspection archives, complete witnesses and a different independent reviewer; legacy direct APPROVED rows have no release authority.'
     return api
 
 def make_cipher_schema() -> dict:

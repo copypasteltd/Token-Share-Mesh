@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 
+	"p11.local/compute/client/protocol/rentalinspection"
 	"p11.local/compute/internal/persistence"
 	"p11.local/compute/internal/rental"
 	"p11.local/compute/shared/ids"
@@ -37,6 +38,9 @@ func boundedRentalConfig(path string, maximum int) ([]byte, error) {
 func configuredRentals(db *persistence.DB) (*rental.Service, error) {
 	signerPath, pinsPath := os.Getenv("P11_RENTAL_SIGNER_FILE"), os.Getenv("P11_RENTAL_VERIFIERS_FILE")
 	if signerPath == "" && pinsPath == "" {
+		if os.Getenv("P11_RENTAL_INSPECTION_SOURCES_FILE") != "" {
+			return nil, fmt.Errorf("inspection sources require original rental authority")
+		}
 		return nil, nil
 	}
 	if signerPath == "" || pinsPath == "" {
@@ -82,5 +86,21 @@ func configuredRentals(db *persistence.DB) (*rental.Service, error) {
 	if err != nil || len(key) != ed25519.PrivateKeySize || base64.RawURLEncoding.EncodeToString(key) != signer.Key {
 		return nil, fmt.Errorf("canonical rental Ed25519 private key required")
 	}
-	return rental.NewService(rental.Config{DB: db, PaymentEnvironment: os.Getenv("P11_PAYMENT_ENVIRONMENT"), Issuer: signer.Issuer, KeyID: signer.KeyID, SigningKey: ed25519.PrivateKey(key), IssuerPins: keys})
+	var sources []rentalinspection.Source
+	if path := os.Getenv("P11_RENTAL_INSPECTION_SOURCES_FILE"); path != "" {
+		raw, e := boundedRentalConfig(path, 262144)
+		if e != nil {
+			return nil, e
+		}
+		defer clear(raw)
+		var config struct {
+			Profile string                    `json:"profile_id"`
+			Sources []rentalinspection.Source `json:"sources"`
+		}
+		if strictjson.Decode(raw, &config, 262144) != nil || config.Profile != "P11_RENTAL_INSPECTION_SOURCES_1" || len(config.Sources) < 1 || len(config.Sources) > 64 {
+			return nil, fmt.Errorf("explicit independent manual inspection sources required")
+		}
+		sources = config.Sources
+	}
+	return rental.NewService(rental.Config{InspectionSources: sources, DB: db, PaymentEnvironment: os.Getenv("P11_PAYMENT_ENVIRONMENT"), Issuer: signer.Issuer, KeyID: signer.KeyID, SigningKey: ed25519.PrivateKey(key), IssuerPins: keys})
 }

@@ -170,7 +170,14 @@
     "getSellerFinanceIssues": "INT-166",
     "confirmRentalCleanup": "INT-167",
     "getRentalCleanup": "INT-168",
-    "getRentalCleanupContext": "INT-169"
+    "getRentalCleanupContext": "INT-169",
+    "submitRentalCleanupInspection": "INT-170",
+    "getRentalCleanupInspection": "INT-171",
+    "listRentalCleanupInspections": "INT-172",
+    "reviewRentalCleanupInspection": "INT-173",
+    "revokeRentalCleanupInspection": "INT-174",
+    "listRentalCleanupInspectionSources": "INT-175",
+    "revokeRentalCleanupInspectionSource": "INT-176"
   },
   "tables": {
     "acceptances": "DATA-001",
@@ -294,6 +301,10 @@
     "finance_issues": "DATA-119",
     "finance_dispatches": "DATA-120",
     "rental_cleanup_reports": "DATA-121",
-    "rental_cleanup_decisions": "DATA-122"
+    "rental_cleanup_decisions": "DATA-122",
+    "rental_cleanup_inspection_sources": "DATA-123",
+    "rental_cleanup_inspection_source_revocations": "DATA-124",
+    "rental_cleanup_inspections": "DATA-125",
+    "rental_cleanup_inspection_actions": "DATA-126"
   }
 }

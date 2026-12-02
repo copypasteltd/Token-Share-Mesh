@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/ed25519"
+	"encoding/base64"
 	"encoding/json"
 	"math"
 	"strconv"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"p11.local/compute/client/protocol/rentalaccess"
+	"p11.local/compute/client/protocol/rentalinspection"
 	"p11.local/compute/internal/budget"
 	"p11.local/compute/internal/identity"
 	"p11.local/compute/internal/market"
@@ -33,15 +35,17 @@ type Config struct {
 	Issuer, KeyID      string
 	SigningKey         ed25519.PrivateKey
 	IssuerPins         map[string]ed25519.PublicKey
+	InspectionSources  []rentalinspection.Source
 }
 
 type Service struct {
-	db          *persistence.DB
-	environment string
-	issuer      string
-	keyID       string
-	signer      *rentalaccess.Signer
-	closed      atomic.Bool
+	db                *persistence.DB
+	environment       string
+	issuer            string
+	keyID             string
+	signer            *rentalaccess.Signer
+	closed            atomic.Bool
+	inspectionSources map[string]rentalinspection.Source
 }
 
 func NewService(c Config) (*Service, error) {
@@ -53,11 +57,29 @@ func NewService(c Config) (*Service, error) {
 	if !bytes.Equal(derived, c.SigningKey) || !bytes.Equal(derived.Public().(ed25519.PublicKey), c.IssuerPins[c.KeyID]) {
 		return nil, fault.New(fault.Invalid, "Rental signer does not match the independently configured key")
 	}
+	sources := map[string]rentalinspection.Source{}
+	if len(c.InspectionSources) > 64 {
+		return nil, fault.New(fault.Invalid, "Bounded independent inspection source configuration required")
+	}
+	publicKeys := map[string]bool{}
+	for _, source := range c.InspectionSources {
+		key := rentalinspection.SourceKey(source.ID, source.KeyID)
+		if source.Validate() != nil || sources[key].ID != "" || publicKeys[source.PublicKey] {
+			return nil, fault.New(fault.Invalid, "Unique independently provisioned inspection sources required")
+		}
+		for _, pin := range c.IssuerPins {
+			if source.PublicKey == base64.RawURLEncoding.EncodeToString(pin) {
+				return nil, fault.New(fault.Invalid, "Inspection and platform signing keys must be distinct")
+			}
+		}
+		sources[key] = source
+		publicKeys[source.PublicKey] = true
+	}
 	signer, err := rentalaccess.NewSigner(c.Issuer, c.KeyID, c.SigningKey)
 	if err != nil {
 		return nil, fault.New(fault.Invalid, "Explicit bounded rental signing identity required")
 	}
-	return &Service{db: c.DB, environment: c.PaymentEnvironment, issuer: c.Issuer, keyID: c.KeyID, signer: signer}, nil
+	return &Service{db: c.DB, environment: c.PaymentEnvironment, issuer: c.Issuer, keyID: c.KeyID, signer: signer, inspectionSources: sources}, nil
 }
 
 func (s *Service) Close() {
