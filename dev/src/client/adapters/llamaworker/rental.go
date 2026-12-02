@@ -73,8 +73,29 @@ func newRentalAdapter(a *Adapter, p rentalaccess.Prepared, policy rentalaccess.T
 	return &RentalAdapter{native: a, prepared: p, policy: policy, jobs: map[string]*rentalEntry{}, identity: rentalruntime.Identity{ManifestHash: p.Digest(), PhysicalHash: physical, EnvironmentHash: m.EnvironmentHash, ModelHash: m.ModelHash, RecipeHash: m.RecipeHash, PolicyHash: policy.Digest()}}
 }
 func (a *RentalAdapter) Identity() rentalruntime.Identity { return a.identity }
-func (a *RentalAdapter) LocalInfo() LocalRuntimeInfo      { return a.native.LocalInfo() }
-func (a *RentalAdapter) Join(ctx context.Context) error   { return a.native.Join(ctx) }
+
+// PreparedAlive is a local lifecycle observation only, never usage or remote attestation.
+func (a *RentalAdapter) PreparedAlive() bool {
+	if a == nil || a.native == nil {
+		return false
+	}
+	n := a.native
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if !n.prepared || n.closed || n.failed || n.active != nil {
+		return false
+	}
+	select {
+	case <-n.exited:
+		return false
+	case <-n.stop:
+		return false
+	default:
+		return true
+	}
+}
+func (a *RentalAdapter) LocalInfo() LocalRuntimeInfo    { return a.native.LocalInfo() }
+func (a *RentalAdapter) Join(ctx context.Context) error { return a.native.Join(ctx) }
 func rentalNativeWork(w rentalruntime.Work) supervisor.Work {
 	return supervisor.Work{RequestID: w.Invocation.ID, Resource: w.Invocation.Resource, LocalGeneration: w.Invocation.LocalGeneration, Environment: w.Descriptor.EnvironmentHash}
 }

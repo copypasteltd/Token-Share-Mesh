@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"p11.local/compute/client/protocol/rentalaccess"
 	"p11.local/compute/client/protocol/rentalinspection"
+	"p11.local/compute/client/protocol/rentalready"
 	"p11.local/compute/internal/budget"
 	"p11.local/compute/internal/identity"
 	"p11.local/compute/internal/market"
@@ -36,6 +37,7 @@ type Config struct {
 	SigningKey         ed25519.PrivateKey
 	IssuerPins         map[string]ed25519.PublicKey
 	InspectionSources  []rentalinspection.Source
+	ReadinessSources   []rentalready.Source
 }
 
 type Service struct {
@@ -46,6 +48,8 @@ type Service struct {
 	signer            *rentalaccess.Signer
 	closed            atomic.Bool
 	inspectionSources map[string]rentalinspection.Source
+	readinessSources  map[string]rentalready.Source
+	readyVerifier     *rentalaccess.Verifier
 }
 
 func NewService(c Config) (*Service, error) {
@@ -75,16 +79,40 @@ func NewService(c Config) (*Service, error) {
 		sources[key] = source
 		publicKeys[source.PublicKey] = true
 	}
+	readySources := map[string]rentalready.Source{}
+	readyIDs := map[string]bool{}
+	if len(c.ReadinessSources) > 64 {
+		return nil, fault.New(fault.Invalid, "Bounded independent preparation source configuration required")
+	}
+	for _, source := range c.ReadinessSources {
+		if source.Validate() != nil || readyIDs[source.ID+"/"+source.KeyID] || publicKeys[source.PublicKey] {
+			return nil, fault.New(fault.Invalid, "Unique independent readiness sources required")
+		}
+		for _, pin := range c.IssuerPins {
+			if source.PublicKey == base64.RawURLEncoding.EncodeToString(pin) || source.DevicePublicKey == base64.RawURLEncoding.EncodeToString(pin) {
+				return nil, fault.New(fault.Invalid, "Preparation source and device keys must differ from platform pins")
+			}
+		}
+		readySources[source.Digest()] = source
+		readyIDs[source.ID+"/"+source.KeyID] = true
+		publicKeys[source.PublicKey] = true
+	}
+	verifier, err := rentalaccess.NewVerifier(c.IssuerPins)
+	if err != nil {
+		return nil, err
+	}
 	signer, err := rentalaccess.NewSigner(c.Issuer, c.KeyID, c.SigningKey)
 	if err != nil {
+		verifier.Close()
 		return nil, fault.New(fault.Invalid, "Explicit bounded rental signing identity required")
 	}
-	return &Service{db: c.DB, environment: c.PaymentEnvironment, issuer: c.Issuer, keyID: c.KeyID, signer: signer, inspectionSources: sources}, nil
+	return &Service{db: c.DB, environment: c.PaymentEnvironment, issuer: c.Issuer, keyID: c.KeyID, signer: signer, inspectionSources: sources, readinessSources: readySources, readyVerifier: verifier}, nil
 }
 
 func (s *Service) Close() {
 	if s != nil && s.closed.CompareAndSwap(false, true) {
 		s.signer.Close()
+		s.readyVerifier.Close()
 	}
 }
 

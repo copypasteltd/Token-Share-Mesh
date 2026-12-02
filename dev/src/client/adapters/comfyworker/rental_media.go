@@ -429,6 +429,27 @@ func (a *RentalMediaAdapter) revokeResults() {
 	a.mu.Unlock()
 	custody.Close()
 }
+
+// PreparedAlive observes the original successful native READY handshake.
+// It is neither invocation authority nor independently trusted availability.
+func (p *Process) PreparedAlive() bool {
+	if p == nil {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if !p.prepared || p.closing || p.failed || p.authorizing || p.authorized || !time.Now().Before(p.cutoff) {
+		return false
+	}
+	select {
+	case <-p.exited:
+		return false
+	case <-p.life.Done():
+		return false
+	default:
+		return true
+	}
+}
 func (p *Process) SamePreparation(h execution.Hold, prepared rentalaccess.Prepared) bool {
 	if p == nil {
 		return false

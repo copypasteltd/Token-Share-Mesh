@@ -10,6 +10,7 @@ import { ReputationFlow } from './reputation';
 import { DisputeFlow } from './disputes';
 import {SellerFinanceFlow} from './seller-finance';
 import {RentalInspectionFlow} from './rental-inspection';
+import {RentalReadinessFlow} from './rental-readiness';
 import { type PayLauncher } from './payment';
 import { estimate } from './money';
 import { type Device, type Pairing, type PairInput, type PolicyInput, type DeviceAck, deviceOf, pairingOf, pairInputOf, policyInputOf, deviceAckOf, managedDevice, terminalDevice } from './provider';
@@ -42,6 +43,7 @@ export class AppModel {
   readonly disputes: DisputeFlow;
   readonly sellerFinance: SellerFinanceFlow;
   readonly rentalInspection: RentalInspectionFlow;
+  readonly rentalReadiness: RentalReadinessFlow;
   constructor(readonly client: ControlClient, private storage: Storage, private random: SecureBytes, private auth: AuthPort, launcher?: PayLauncher) {
     this.journal = new CommandJournal(client, storage, random);
     this.checkout = new PaymentFlow(client, storage, random, launcher, error => this.failed(error));
@@ -51,6 +53,7 @@ export class AppModel {
     this.disputes = new DisputeFlow(client, storage, random);
     this.sellerFinance = new SellerFinanceFlow(client, storage, random);
     this.rentalInspection = new RentalInspectionFlow(client, storage, random);
+    this.rentalReadiness = new RentalReadinessFlow(client, storage, random);
   }
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   snapshot = () => this.state;

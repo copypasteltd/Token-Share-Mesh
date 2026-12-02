@@ -35,6 +35,7 @@ type rentalJournalState struct {
 	Entries      []rentalEntry             `json:"anchors"`
 	Preparations []rentalPreparationRecord `json:"rental_preparations,omitempty"`
 	Cleanups     []rentalCleanupRecord     `json:"cleanup_reports,omitempty"`
+	ReadyReports []rentalReadyRecord       `json:"device_ready_reports,omitempty"`
 }
 
 // RentalJournal shares the original node's OS process lock and private root;
@@ -147,7 +148,7 @@ func (s *Store) OpenRentalJournal() (*RentalJournal, error) {
 		}
 		seen[e.Expected.Grant] = true
 	}
-	if j.validateCleanupsLocked() != nil {
+	if j.validateCleanupsLocked() != nil || j.validateReadyReportsLocked() != nil || !j.readySpaceLocked() {
 		j.Close()
 		return nil, ErrRentalJournal
 	}
@@ -159,7 +160,7 @@ func (j *RentalJournal) persistLocked() error {
 	if j.closed || j.poisoned || j.node.root == nil || len(j.s.Entries) > MaximumRentalAnchors || len(j.s.Preparations) > MaximumRentalPreparations {
 		return ErrRentalJournal
 	}
-	if j.validateCleanupsLocked() != nil {
+	if j.validateCleanupsLocked() != nil || j.validateReadyReportsLocked() != nil || !j.readySpaceLocked() {
 		return ErrRentalJournal
 	}
 	plain, err := json.Marshal(j.s)
@@ -236,7 +237,7 @@ func (j *RentalJournal) openWindow(verifier *rentalaccess.Verifier, credential s
 	j.mu.Lock()
 	defer j.mu.Unlock()
 	grant, err := verifier.Verify(credential, expected, now)
-	if err != nil || j.closed || j.closing || j.poisoned || j.active[expected.Grant] || version < 1 || expected.Device != j.node.s.s.DeviceID || expected.Seller != j.node.s.s.SellerID {
+	if err != nil || j.closed || j.closing || j.poisoned || j.active[expected.Grant] || version < 1 || expected.Device != j.node.s.DeviceID || expected.Seller != j.node.s.SellerID {
 		return nil, rentalaccess.Verified{}, ErrRentalJournal
 	}
 	index := -1

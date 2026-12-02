@@ -60,6 +60,7 @@ type Process struct {
 	abortOnce, closeOnce                                  sync.Once
 	authMu                                                sync.Mutex
 	mediaOwned                                            bool
+	prepared                                              bool
 	mediaAdapter                                          *RentalMediaAdapter
 	stopping                                              bool
 }
@@ -170,6 +171,9 @@ func OpenPrepared(ctx context.Context, use comfyenv.Use, selection RuntimeSelect
 		p.abort()
 		return nil, ErrOutput
 	}
+	p.mu.Lock()
+	p.prepared = true
+	p.mu.Unlock()
 	return p, nil
 }
 func verifyReady(frame Frame, sess session) bool {

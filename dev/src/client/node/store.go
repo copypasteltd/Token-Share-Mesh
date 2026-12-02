@@ -119,6 +119,7 @@ type Store struct {
 	nativeMu              sync.Mutex
 	nativeRentals         map[string]*NativeRental
 	comfyRentals          map[string]*ComfyRental
+	preparationProbes     map[*PreparationProbe]bool
 	closingNative         bool
 	closeOnce, finishOnce sync.Once
 }

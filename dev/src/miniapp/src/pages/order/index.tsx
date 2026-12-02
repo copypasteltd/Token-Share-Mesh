@@ -8,6 +8,7 @@ import { CompletionPanel } from '../../components/completion';
 import { ReviewPanel } from '../../components/reputation';
 import {DisputePanel} from '../../components/disputes';
 import {FinanceOrderPanel} from '../../components/seller-finance';
+import {RentalReadinessPanel} from '../../components/rental-readiness';
 export default function OrderDetail() {
   const s = useApp(), o = s.order;
   let contract: ReturnType<typeof contractOf> | null = null;
@@ -28,5 +29,6 @@ export default function OrderDetail() {
       <View className='ticket panel'><Text className='section-title'>下一步</Text><Text>{o.state === 'WAITING_PAYMENT' ? '订单仍待付款和资格确认；尚未开始计时。' : '当前页面仅展示已返回的订单状态。运行、计量与停止状态等待相应服务确认。'}</Text>
         <Button className='nb-button full-button' disabled={s.busy} onClick={() => void model.readOrder(o.order_id)}><Text>刷新订单状态</Text></Button></View>
     </>}
+    <RentalReadinessPanel model={model}/>
   </LoginGate><BottomNav active='orders' /></View>;
 }

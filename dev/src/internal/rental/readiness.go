@@ -108,8 +108,11 @@ func (s *Service) DeviceReady(ctx context.Context, p identity.Principal, id stri
 		if err != nil {
 			return outbox.StoredResult{}, err
 		}
-		proof, err := readinessTx(ctx, tx, r, p.UserID, in.Connection, in.Readiness, "RENTAL_DEVICE_READY", o.Now)
+		proof, err := s.readinessTx(ctx, tx, r, p.UserID, in.Connection, in.Readiness, "RENTAL_DEVICE_READY", o.Now)
 		if err != nil {
+			return outbox.StoredResult{}, err
+		}
+		if err = tx.QueryRow(ctx, `SELECT clock_timestamp()`).Scan(&o.Now); err != nil {
 			return outbox.StoredResult{}, err
 		}
 		next, err := RecordDeviceReady(r.Session, in.Expected, resource, proof, o.Now)
@@ -163,11 +166,14 @@ func (s *Service) ConfirmReady(ctx context.Context, p identity.Principal, id str
 		// Recheck the device's previously approved references too. A revocation
 		// between the two parties' confirmations cannot start the paid clock.
 		d := r.Session.DeviceReady
-		if _, err = readinessTx(ctx, tx, r, o.Seller, d.Connection, d.Readiness, "RENTAL_DEVICE_READY", o.Now); err != nil {
+		if _, err = s.readinessTx(ctx, tx, r, o.Seller, d.Connection, d.Readiness, "RENTAL_DEVICE_READY", o.Now); err != nil {
 			return outbox.StoredResult{}, err
 		}
-		proof, err := readinessTx(ctx, tx, r, p.UserID, in.Connection, in.Readiness, "RENTAL_BUYER_READY", o.Now)
+		proof, err := s.readinessTx(ctx, tx, r, p.UserID, in.Connection, in.Readiness, "RENTAL_BUYER_READY", o.Now)
 		if err != nil {
+			return outbox.StoredResult{}, err
+		}
+		if err = tx.QueryRow(ctx, `SELECT clock_timestamp()`).Scan(&o.Now); err != nil {
 			return outbox.StoredResult{}, err
 		}
 		next, err := ConfirmBuyer(r.Session, in.Expected, resource, proof, in.Budget, funding, o.Now)

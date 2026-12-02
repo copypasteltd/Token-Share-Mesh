@@ -230,6 +230,22 @@ func (s *Server) handlerNamed(name string) handler {
 		return s.getRentalGrantExpectation
 	case "confirmRentalControl":
 		return s.confirmRentalControl
+	case "createRentalReadinessChallenge":
+		return s.createRentalReadinessChallenge
+	case "submitRentalReadinessObservation":
+		return s.submitRentalReadinessObservation
+	case "getRentalReadinessObservation":
+		return s.getRentalReadinessObservation
+	case "listRentalReadinessObservations":
+		return s.listRentalReadinessObservations
+	case "reviewRentalReadinessObservation":
+		return s.reviewRentalReadinessObservation
+	case "revokeRentalReadinessObservation":
+		return s.revokeRentalReadinessObservation
+	case "listRentalReadinessSources":
+		return s.listRentalReadinessSources
+	case "revokeRentalReadinessSource":
+		return s.revokeRentalReadinessSource
 	case "claimRentalPreparation":
 		return s.claimRentalPreparation
 	case "submitRentalCleanupInspection":

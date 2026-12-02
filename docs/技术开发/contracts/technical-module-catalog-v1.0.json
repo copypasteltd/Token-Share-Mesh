@@ -354,7 +354,12 @@
         "rental_cleanup_inspection_sources",
         "rental_cleanup_inspection_source_revocations",
         "rental_cleanup_inspections",
-        "rental_cleanup_inspection_actions"
+        "rental_cleanup_inspection_actions",
+        "rental_readiness_sources",
+        "rental_readiness_source_revocations",
+        "rental_readiness_challenges",
+        "rental_readiness_observations",
+        "rental_readiness_actions"
       ],
       "application_services": [
         "SessionCoordinator",

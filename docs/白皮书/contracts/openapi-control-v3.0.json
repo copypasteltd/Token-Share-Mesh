@@ -5711,7 +5711,7 @@
           "Rental"
         ],
         "summary": "买方确认就绪和预算后起表",
-        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。",
+        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。 Requires the original approved three-signature observation/evidence pair, current source/roles and preparation cutoff. Legacy directly approved evidence cannot start a new rental. Buyer confirmation rechecks both parties; observing or reviewing a probe is not itself paid time.",
         "security": [
           {
             "BearerAuth": []
@@ -5816,7 +5816,7 @@
           "Rental"
         ],
         "summary": "设备提交当前锁代次的准备证据",
-        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。",
+        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。 Requires the original approved three-signature observation/evidence pair, current source/roles and preparation cutoff. Legacy directly approved evidence cannot start a new rental. Buyer confirmation rechecks both parties; observing or reviewing a probe is not itself paid time.",
         "security": [
           {
             "BearerAuth": []
@@ -15627,6 +15627,673 @@
           }
         },
         "x-browser-csrf": "Exact Origin and session-bound CSRF on writes"
+      }
+    },
+    "/rental-sessions/{session_id}/readiness/challenges": {
+      "post": {
+        "operationId": "createRentalReadinessChallenge",
+        "summary": "createRentalReadinessChallenge",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:readiness:observe"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original bounded preparation observations. Current identities/roles, exact original tuple, platform/device/observer signatures and current independently configured sources are rechecked. No automatic inference, paid availability, charge, refund, cleanup or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original safe preparation metadata, separate from current invocation and financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalReadinessChallenge"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalReadinessChallengeWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and current session-bound CSRF"
+      }
+    },
+    "/rental-sessions/{session_id}/readiness/observations": {
+      "post": {
+        "operationId": "submitRentalReadinessObservation",
+        "summary": "submitRentalReadinessObservation",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:readiness:observe"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original bounded preparation observations. Current identities/roles, exact original tuple, platform/device/observer signatures and current independently configured sources are rechecked. No automatic inference, paid availability, charge, refund, cleanup or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original safe preparation metadata, separate from current invocation and financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalReadinessView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalReadinessBundle"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and current session-bound CSRF"
+      },
+      "get": {
+        "operationId": "listRentalReadinessObservations",
+        "summary": "listRentalReadinessObservations",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original bounded preparation observations. Current identities/roles, exact original tuple, platform/device/observer signatures and current independently configured sources are rechecked. No automatic inference, paid availability, charge, refund, cleanup or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original safe preparation metadata, separate from current invocation and financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalReadinessPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-scope-alternatives": [
+          "original buyer/seller rental:read; original signed device device:rental; independent OPERATOR rental:readiness:observe or rental:readiness:review"
+        ]
+      }
+    },
+    "/rental-sessions/{session_id}/readiness/observations/{observation_id}": {
+      "get": {
+        "operationId": "getRentalReadinessObservation",
+        "summary": "getRentalReadinessObservation",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "observation_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original bounded preparation observations. Current identities/roles, exact original tuple, platform/device/observer signatures and current independently configured sources are rechecked. No automatic inference, paid availability, charge, refund, cleanup or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original safe preparation metadata, separate from current invocation and financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalReadinessView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-scope-alternatives": [
+          "original buyer/seller rental:read; original signed device device:rental; independent OPERATOR rental:readiness:observe or rental:readiness:review"
+        ]
+      }
+    },
+    "/admin/rental-readiness-observations/{observation_id}/review": {
+      "post": {
+        "operationId": "reviewRentalReadinessObservation",
+        "summary": "reviewRentalReadinessObservation",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "observation_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:readiness:review"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original bounded preparation observations. Current identities/roles, exact original tuple, platform/device/observer signatures and current independently configured sources are rechecked. No automatic inference, paid availability, charge, refund, cleanup or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original safe preparation metadata, separate from current invocation and financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalReadinessView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalReadinessReviewWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and current session-bound CSRF"
+      }
+    },
+    "/admin/rental-readiness-observations/{observation_id}/revoke": {
+      "post": {
+        "operationId": "revokeRentalReadinessObservation",
+        "summary": "revokeRentalReadinessObservation",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "observation_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:readiness:review"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original bounded preparation observations. Current identities/roles, exact original tuple, platform/device/observer signatures and current independently configured sources are rechecked. No automatic inference, paid availability, charge, refund, cleanup or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original safe preparation metadata, separate from current invocation and financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalReadinessView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalReadinessReviewWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and current session-bound CSRF"
+      }
+    },
+    "/rental-sessions/{session_id}/readiness/sources": {
+      "get": {
+        "operationId": "listRentalReadinessSources",
+        "summary": "listRentalReadinessSources",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original bounded preparation observations. Current identities/roles, exact original tuple, platform/device/observer signatures and current independently configured sources are rechecked. No automatic inference, paid availability, charge, refund, cleanup or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original safe preparation metadata, separate from current invocation and financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalReadinessSourcePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-scope-alternatives": [
+          "original buyer/seller rental:read; original signed device device:rental; independent OPERATOR rental:readiness:observe or rental:readiness:review"
+        ]
+      }
+    },
+    "/admin/rental-readiness-sources/{source_digest}/revoke": {
+      "post": {
+        "operationId": "revokeRentalReadinessSource",
+        "summary": "revokeRentalReadinessSource",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_digest",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:readiness:review"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Original bounded preparation observations. Current identities/roles, exact original tuple, platform/device/observer signatures and current independently configured sources are rechecked. No automatic inference, paid availability, charge, refund, cleanup or budget release.",
+        "responses": {
+          "200": {
+            "description": "Original safe preparation metadata, separate from current invocation and financial authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalReadinessSourceRevocation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalReadinessSourceRevokeWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and current session-bound CSRF"
       }
     }
   },
@@ -29517,6 +30184,685 @@
           "created_at"
         ],
         "description": "Irreversible original source revocation; excludes source observer/provisioner, resource seller and buyers associated with that source. Retired configured sources remain revocable from authenticated archives. No clearing of history."
+      },
+      "RentalReadinessScope": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "original": {
+            "$ref": "#/components/schemas/RentalCleanupScope"
+          },
+          "connection_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "actor_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "original",
+          "connection_ref",
+          "actor_id"
+        ],
+        "description": "Exact original rental tuple and original buyer or seller being checked. No work authority."
+      },
+      "RentalReadinessSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_READINESS_SOURCE_1"
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "key_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "observer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "provisioned_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "provisioning_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "public_key": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 43,
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "device_public_key": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 43,
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "resource_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "physical_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "kernel_environment_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "endpoint_certificate_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC, microseconds or coarser, no trailing fractional zero."
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC, microseconds or coarser, no trailing fractional zero."
+          }
+        },
+        "required": [
+          "profile_id",
+          "source_id",
+          "key_id",
+          "observer_id",
+          "provisioned_by",
+          "provisioning_digest",
+          "public_key",
+          "device_public_key",
+          "resource_id",
+          "physical_digest",
+          "kernel_environment_digest",
+          "endpoint_certificate_sha256",
+          "valid_from",
+          "valid_until"
+        ],
+        "description": "Independently configured public source bound to original resource/environment/physical digest/device public key/TLS certificate. Observer/provisioner distinct current independent OPERATOR users. At most 64 sources; incoming records cannot choose the trust root. This does not prove a buyer-local network route or hardware execution."
+      },
+      "RentalReadinessChallengeWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 2147483645
+          },
+          "actor_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "expected_version",
+          "actor_id",
+          "source_digest"
+        ]
+      },
+      "RentalReadinessChallenge": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_PREPARATION_CHALLENGE_ED25519_1"
+          },
+          "challenge_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "scope": {
+            "$ref": "#/components/schemas/RentalReadinessScope"
+          },
+          "session_version": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 2147483645
+          },
+          "session_state": {
+            "type": "string",
+            "enum": [
+              "PREPARING",
+              "READY_WAIT_BUYER"
+            ]
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "endpoint_certificate_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC, microseconds or coarser, no trailing fractional zero."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC, microseconds or coarser, no trailing fractional zero."
+          },
+          "issuer_key_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "signature": {
+            "type": "string",
+            "minLength": 86,
+            "maxLength": 86,
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          }
+        },
+        "required": [
+          "profile_id",
+          "challenge_id",
+          "scope",
+          "session_version",
+          "session_state",
+          "source_digest",
+          "endpoint_certificate_sha256",
+          "issued_at",
+          "expires_at",
+          "issuer_key_id",
+          "signature"
+        ],
+        "description": "Fixed ASCII/LF signature, at most 30 seconds and never beyond original preparation deadline or source expiry. Original key replay returns identical signed bytes without extending time. A challenge is not a Bearer, model request or paid interval."
+      },
+      "RentalPreparedReply": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_PREPARED_REPLY_ED25519_1"
+          },
+          "challenge_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "challenge_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/RentalReadinessScope"
+          },
+          "local_generation": {
+            "type": "string",
+            "maxLength": 19,
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "description": "Positive canonical BIGINT, at most 9223372036854775807."
+          },
+          "physical_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "local_approval_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "engine_kind": {
+            "type": "string",
+            "enum": [
+              "LLAMA_CPP_NATIVE",
+              "LM_STUDIO",
+              "COMFYUI",
+              "LMA_LOCAL"
+            ]
+          },
+          "engine_release": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._+-]+$"
+          },
+          "model_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "recipe_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "prepared_until": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC, microseconds or coarser, no trailing fractional zero."
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC, microseconds or coarser, no trailing fractional zero."
+          },
+          "signature": {
+            "type": "string",
+            "minLength": 86,
+            "maxLength": 86,
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          }
+        },
+        "required": [
+          "profile_id",
+          "challenge_id",
+          "challenge_sha256",
+          "scope",
+          "local_generation",
+          "physical_digest",
+          "local_approval_digest",
+          "engine_kind",
+          "engine_release",
+          "model_digest",
+          "recipe_digest",
+          "prepared_until",
+          "observed_at",
+          "signature"
+        ],
+        "description": "Original device signature over current successfully handshaken native preparation, original local owner/generation/approval and physical/runtime identity. prepared_until is the earlier of actual local guard and approved preparation cutoff, at most two minutes after observation. Current producer supports native llama.cpp and Comfy; enum is protocol vocabulary, not qualification of every engine."
+      },
+      "RentalPreparationObservation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_PREPARATION_OBSERVATION_ED25519_1"
+          },
+          "observation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "observer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "challenge_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "reply_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "endpoint_certificate_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "probe_started_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC, microseconds or coarser, no trailing fractional zero."
+          },
+          "probe_completed_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC, microseconds or coarser, no trailing fractional zero."
+          },
+          "signature": {
+            "type": "string",
+            "minLength": 86,
+            "maxLength": 86,
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          }
+        },
+        "required": [
+          "profile_id",
+          "observation_id",
+          "source_digest",
+          "observer_id",
+          "challenge_sha256",
+          "reply_sha256",
+          "endpoint_certificate_sha256",
+          "probe_started_at",
+          "probe_completed_at",
+          "signature"
+        ],
+        "description": "Independent observer signature over one actual fixed-TLS metadata request, maximum five seconds. No proxy, redirect, retry, cookie, task content, task credential or network fallback. Not hardware attestation or availability accounting."
+      },
+      "RentalReadinessBundle": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "challenge": {
+            "$ref": "#/components/schemas/RentalReadinessChallenge"
+          },
+          "reply": {
+            "$ref": "#/components/schemas/RentalPreparedReply"
+          },
+          "observation": {
+            "$ref": "#/components/schemas/RentalPreparationObservation"
+          }
+        },
+        "required": [
+          "challenge",
+          "reply",
+          "observation"
+        ],
+        "description": "At most 24576 serialized bytes. Exact canonical Go JSON source/challenge/reply/bundle digests, complete fixed ASCII/LF signature closure. Platform re-verifies all three signatures and its immutable original challenge archive."
+      },
+      "RentalReadinessView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_READINESS_OBSERVATION_VIEW_1"
+          },
+          "observation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "session_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "actor_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "evidence_type": {
+            "type": "string",
+            "enum": [
+              "RENTAL_DEVICE_READY",
+              "RENTAL_BUYER_READY"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "REVOKED"
+            ]
+          },
+          "bundle_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "bundle": {
+            "$ref": "#/components/schemas/RentalReadinessBundle"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RentalReadinessSource"
+          },
+          "connection_evidence_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "readiness_evidence_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "source_current": {
+            "type": "boolean"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC, microseconds or coarser, no trailing fractional zero."
+          },
+          "submitted_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "reviewed_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC, microseconds or coarser, no trailing fractional zero."
+          },
+          "rental_started": {
+            "const": false
+          },
+          "budget_released": {
+            "const": false
+          }
+        },
+        "required": [
+          "profile_id",
+          "observation_id",
+          "session_id",
+          "actor_id",
+          "evidence_type",
+          "version",
+          "state",
+          "bundle_digest",
+          "bundle",
+          "source",
+          "connection_evidence_ref",
+          "readiness_evidence_ref",
+          "source_current",
+          "valid_until",
+          "submitted_by",
+          "updated_at",
+          "rental_started",
+          "budget_released"
+        ],
+        "description": "Original immutable observation plus paired evidence and current independent decision. PENDING version1, APPROVED/REJECTED version2, REVOKED version3. Current source validity remains separate from historical approval. Neither archive nor review starts rental time. Same source/actor/report metadata cannot mix evidence pairs."
+      },
+      "RentalReadinessPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalReadinessView"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "description": "Also bounded to 131072 record bytes; continue the exact returned cursor. At most 32 observations and 64 challenges per original session."
+      },
+      "RentalReadinessSourceView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/RentalReadinessSource"
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "current": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source",
+          "source_digest",
+          "current"
+        ]
+      },
+      "RentalReadinessSourcePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalReadinessSourceView"
+            },
+            "minItems": 0,
+            "maxItems": 64
+          }
+        },
+        "required": [
+          "session_id",
+          "items"
+        ]
+      },
+      "RentalReadinessReviewWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "bundle_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "REJECTED",
+              "REVOKED"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "ORIGINAL_PREPARATION_PROBE_REVIEWED",
+              "INSUFFICIENT_PROBE",
+              "ORIGINAL_SCOPE_MISMATCH",
+              "SOURCE_UNAVAILABLE",
+              "PROBE_WITHDRAWN",
+              "SOURCE_INTEGRITY_UNRESOLVED"
+            ]
+          },
+          "probe_reviewed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expected_version",
+          "bundle_digest",
+          "decision",
+          "reason_code",
+          "probe_reviewed"
+        ],
+        "description": "Separate original review/revoke commands constrain exact decision/reason/boolean combinations. Reviewer differs from buyer/seller/observer/provisioner. Submission and review cannot share a transaction; evidence pair, immutable action and event commit together."
+      },
+      "RentalReadinessSourceRevokeWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "SOURCE_KEY_COMPROMISED",
+              "READINESS_SOURCE_WITHDRAWN"
+            ]
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "RentalReadinessSourceRevocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revocation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "revoked": {
+            "const": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$",
+            "description": "Canonical UTC, microseconds or coarser, no trailing fractional zero."
+          }
+        },
+        "required": [
+          "revocation_id",
+          "source_digest",
+          "revoked",
+          "created_at"
+        ],
+        "description": "Irreversible original source revocation; source SHARE/UPDATE lock and fresh post-wait snapshot prevent stale approval or start. Retired archived sources remain explicitly revocable. Interested actors cannot revoke."
       }
     },
     "responses": {

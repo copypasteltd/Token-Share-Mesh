@@ -63,6 +63,7 @@ type Adapter struct {
 	sequence       uint64
 	session        string
 	closed, failed bool
+	prepared       bool
 	ready          chan error
 	exited         chan struct{}
 	joined         chan struct{}
@@ -124,6 +125,9 @@ func Open(ctx context.Context, c Config) (*Adapter, error) {
 	a.mu.Lock()
 	if a.failed && e == nil || ctx.Err() != nil {
 		e = ErrUnknown
+	}
+	if e == nil {
+		a.prepared = true
 	}
 	a.mu.Unlock()
 	if e != nil {

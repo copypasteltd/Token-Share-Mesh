@@ -193,6 +193,14 @@ P11｜v3.0｜2026-10-29｜设计草案；没有已部署服务。仅检查结构
 | POST | `/admin/rental-cleanup-inspections/{inspection_id}/revoke` | revokeRentalCleanupInspection | `revokeRentalCleanupInspection` |
 | GET | `/rental-sessions/{session_id}/cleanup/inspection-sources` | listRentalCleanupInspectionSources | `listRentalCleanupInspectionSources` |
 | POST | `/admin/rental-cleanup-inspection-sources/{source_digest}/revoke` | revokeRentalCleanupInspectionSource | `revokeRentalCleanupInspectionSource` |
+| POST | `/rental-sessions/{session_id}/readiness/challenges` | createRentalReadinessChallenge | `createRentalReadinessChallenge` |
+| POST | `/rental-sessions/{session_id}/readiness/observations` | submitRentalReadinessObservation | `submitRentalReadinessObservation` |
+| GET | `/rental-sessions/{session_id}/readiness/observations` | listRentalReadinessObservations | `listRentalReadinessObservations` |
+| GET | `/rental-sessions/{session_id}/readiness/observations/{observation_id}` | getRentalReadinessObservation | `getRentalReadinessObservation` |
+| POST | `/admin/rental-readiness-observations/{observation_id}/review` | reviewRentalReadinessObservation | `reviewRentalReadinessObservation` |
+| POST | `/admin/rental-readiness-observations/{observation_id}/revoke` | revokeRentalReadinessObservation | `revokeRentalReadinessObservation` |
+| GET | `/rental-sessions/{session_id}/readiness/sources` | listRentalReadinessSources | `listRentalReadinessSources` |
+| POST | `/admin/rental-readiness-sources/{source_digest}/revoke` | revokeRentalReadinessSource | `revokeRentalReadinessSource` |
 
 ## 实施前必须验证的语义
 

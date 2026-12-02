@@ -1,7 +1,7 @@
 {
   "version": "P11_CONTROL_HTTP_R026",
   "base_path": "/v1/p11",
-  "scope": "148 source-only control registrations including independently signed manual rental inspections. Manual evidence is not hardware attestation; cleanup releases no funds.",
+  "scope": "156 source-only control registrations including triple-signed original preparation observations; not hardware attestation, billable intervals or funds.",
   "operations": [
     {
       "operation_id": "createPaymentIntent",
@@ -1037,6 +1037,62 @@
       "method": "POST",
       "path": "/admin/rental-cleanup-inspection-sources/{source_digest}/revoke",
       "handler": "revokeRentalCleanupInspectionSource",
+      "anonymous": false
+    },
+    {
+      "operation_id": "createRentalReadinessChallenge",
+      "method": "POST",
+      "path": "/rental-sessions/{session_id}/readiness/challenges",
+      "handler": "createRentalReadinessChallenge",
+      "anonymous": false
+    },
+    {
+      "operation_id": "submitRentalReadinessObservation",
+      "method": "POST",
+      "path": "/rental-sessions/{session_id}/readiness/observations",
+      "handler": "submitRentalReadinessObservation",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getRentalReadinessObservation",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/readiness/observations/{observation_id}",
+      "handler": "getRentalReadinessObservation",
+      "anonymous": false
+    },
+    {
+      "operation_id": "listRentalReadinessObservations",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/readiness/observations",
+      "handler": "listRentalReadinessObservations",
+      "anonymous": false
+    },
+    {
+      "operation_id": "reviewRentalReadinessObservation",
+      "method": "POST",
+      "path": "/admin/rental-readiness-observations/{observation_id}/review",
+      "handler": "reviewRentalReadinessObservation",
+      "anonymous": false
+    },
+    {
+      "operation_id": "revokeRentalReadinessObservation",
+      "method": "POST",
+      "path": "/admin/rental-readiness-observations/{observation_id}/revoke",
+      "handler": "revokeRentalReadinessObservation",
+      "anonymous": false
+    },
+    {
+      "operation_id": "listRentalReadinessSources",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/readiness/sources",
+      "handler": "listRentalReadinessSources",
+      "anonymous": false
+    },
+    {
+      "operation_id": "revokeRentalReadinessSource",
+      "method": "POST",
+      "path": "/admin/rental-readiness-sources/{source_digest}/revoke",
+      "handler": "revokeRentalReadinessSource",
       "anonymous": false
     }
   ]

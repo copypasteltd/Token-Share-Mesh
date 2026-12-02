@@ -1,0 +1,576 @@
+{
+  "schema": "p11.rental-preparation-observation-source/1",
+  "authority": "docs/技术开发/附录-原租赁准备连接观察与双方就绪源码.md",
+  "phase": "CODE_FIRST",
+  "requirements": [
+    {
+      "id": "RRP-001",
+      "title": "三层签名",
+      "constraint": "原平台challenge、原设备reply和独立observer记录分别固定ASCII/LF签名，完整scope/hash绑定",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-002",
+      "title": "原范围",
+      "constraint": "原session/order/双方/device/resource/generation/environment/manifest/connection/actor精确绑定",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-003",
+      "title": "非执行挑战",
+      "constraint": "challenge只有metadata，非Bearer/输入/放钥/推理/付费可用区间/清理或资金授权",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-004",
+      "title": "短期原挑战",
+      "constraint": "最多30秒、不超原prepare/source期限，原key重放原字节不延时；session最多64",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-005",
+      "title": "观察来源",
+      "constraint": "独立配置P11_RENTAL_READINESS_SOURCES_FILE最多64来源，原公开metadata不从来件建立信任根",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-006",
+      "title": "来源绑定",
+      "constraint": "source固定原resource/env/physical/deviceKey/TLS leaf摘要、observer/provisioner和授权摘要/有效期",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-007",
+      "title": "主体分离",
+      "constraint": "observer/provisioner/reviewer彼此不同且非原买家卖家，均当前有效OPERATOR",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-008",
+      "title": "分钥",
+      "constraint": "observer签名钥不复用设备控制/平台签名pin或已有清理观察钥；设备钥原登记复核",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-009",
+      "title": "固定域",
+      "constraint": "签名固定ASCII/LF及末尾LF，不以JSON排版作为签名message",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-010",
+      "title": "原字节摘要",
+      "constraint": "source/challenge/reply/bundle采用明确Go JSON字段序；TS显式同序核摘要，不冒充客户端验签",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-011",
+      "title": "时间规范",
+      "constraint": "2000—2100 UTC微秒或更粗，无offset/尾零/超微秒别名，数据库无损",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-012",
+      "title": "真实原准备",
+      "constraint": "设备只回应成功原生READY握手、当前原准备门闩、未授INVOKE/未清理、进程存活",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-013",
+      "title": "原准备截止",
+      "constraint": "设备签入actual local monotonic guard与owner批准prepare cutoff较早值，最多2分钟",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-014",
+      "title": "存活重核",
+      "constraint": "签名前重新核原runtime存活与截止，不用启动过缓存状态回答当前就绪",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-015",
+      "title": "原进程组合",
+      "constraint": "NativeRental/ComfyRental挂明确ServePreparationTLS及ReportReady，进程life停止即撤销监听",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-016",
+      "title": "显式监听",
+      "constraint": "本人独立批准的literal private/loopback TCPListener和固定证书由调用者传入，不自动bind或下载",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-017",
+      "title": "监听TLS",
+      "constraint": "TLS1.3、原证书hash/SAN/有效期核对，固定HTTP1元路径，不带任务Bearer/cookie/正文",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-018",
+      "title": "网络前pin",
+      "constraint": "观察端TLS VerifyConnection在发送原challenge前核leaf hash/host/time",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-019",
+      "title": "受限目标",
+      "constraint": "只允许显式canonical private/loopback IP+端口，不解析任务域名，不接任意URL/代理/重定向/降档",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-020",
+      "title": "不重探",
+      "constraint": "一次探测无HTTP GetBody重传，无连接失败重试；新输出CREATE_NEW先于网络，失败残留明确保留",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-021",
+      "title": "观察期限",
+      "constraint": "单原probe最多5秒，challenge有效内开始完成，response header/body有界，禁止压缩/过大响应",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-022",
+      "title": "监听背压",
+      "constraint": "TLS前最多8socket、4handler、32短期原challenge缓存；重复请求原bytes但重核当前准备",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-023",
+      "title": "取消真实汇合",
+      "constraint": "context取消实际Body.Close/网络中断，回收等待请求/连接/读回调退出；未知不释放原钥/门闩",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-024",
+      "title": "先待审",
+      "constraint": "原observer提交，原challenge/bundle及成对CONNECTION+DEVICE或BUYER PENDING证据/事件同事务",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-025",
+      "title": "原归档",
+      "constraint": "challenge immutable、每challenge一observation、每session最多32，改ID/key/body不得替换",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-026",
+      "title": "完整重验",
+      "constraint": "服务重核platform/device/observer三签名、原challenge bytes、原manifest/物理摘要/同两证据",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-027",
+      "title": "分权审核",
+      "constraint": "原bundle digest/version显式批准拒绝，reviewer非observer/provisioner/买家卖家",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-028",
+      "title": "审核提交分离",
+      "constraint": "不能一事务submit并review，也不能一事务append多动作；记录不是自动批准",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-029",
+      "title": "观察撤销",
+      "constraint": "批准或拒绝后只追加REVOKED第3版，旧记录仍保留，不能回APPROVED",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-030",
+      "title": "来源撤销",
+      "constraint": "独立actor不可变撤销原source，来源退役后可按原归档撤销，当前角色重核",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-031",
+      "title": "等锁后核撤销",
+      "constraint": "source SHARE/UPDATE互斥，等锁后fresh READ COMMITTED statement观察已提交撤销",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-032",
+      "title": "提交时屏障",
+      "constraint": "原挑战/观察/证据对/审核/event、当前角色source和原prepare版本截止deferred闭合",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-033",
+      "title": "旧证据关闭",
+      "constraint": "旧直接APPROVED readiness行保历史但不能成为新就绪起点，不自动导入",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-034",
+      "title": "双方就绪消费",
+      "constraint": "DeviceReady/ConfirmReady真实消费原archive；买方确认同时重核原设备证据；只一次开始",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-035",
+      "title": "不倒记开始",
+      "constraint": "最终就绪转换前重读clock_timestamp，锁等待不倒记开始；截止后不启动",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-036",
+      "title": "物理预算分离",
+      "constraint": "观察view一直rental_started=false/budget_released=false；开始/计量/资金和清理分别处理",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-037",
+      "title": "提供方恢复",
+      "constraint": "AEAD journal先存原观察回执/key/body再POST，未知或重开精确重传，不重建prepared owner",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-038",
+      "title": "恢复有界",
+      "constraint": "最多8原ready回报、共享未来receipt容量预留，错scope/pin/内容/别的观察拒绝；父journal取消join",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-039",
+      "title": "双端实际入口",
+      "constraint": "Web独立观察审核/撤销及Web+Taro本人ready/stop页实际挂载，安全原键journal和账户epoch",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-040",
+      "title": "范围如实",
+      "constraint": "literal endpoint观察不证明buyer-local route，独立买方信任配对/Android对应端/可信时段仍待",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-041",
+      "title": "测试只源码",
+      "constraint": "协议/属性/TLS/CLI/node/host配置/HTTP/SQL并发/前端恢复定义均NOT_RUN，无实机媒体结论",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-042",
+      "title": "原冻结范围",
+      "constraint": "001—031和端侧DDL/upstream保原字节；032双份只源码未迁移，后续只新增",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RRP-043",
+      "title": "完整待办",
+      "constraint": "同一R026全56/222继续ACTIVE，CF02后统一验证，DEV55延后/DEV32无真实证明OFF",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    }
+  ],
+  "tests": [
+    {
+      "id": "RRP-T001",
+      "name": "TestPreparationProbeFixedSignatureDomainAndStrictRoundtrip",
+      "source": "dev/src/client/protocol/rentalaccess/readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T002",
+      "name": "TestPreparationProbeChallengeBindsScopeActorCertificateAndSource",
+      "source": "dev/src/client/protocol/rentalaccess/readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T003",
+      "name": "TestPreparationProbeReplyCannotChangePreparedOwnerOrExtendDeadline",
+      "source": "dev/src/client/protocol/rentalaccess/readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T004",
+      "name": "TestPreparationProbeRefusesUnknownFieldsClockAliasesAndExpiredChallenge",
+      "source": "dev/src/client/protocol/rentalaccess/readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T005",
+      "name": "FuzzPreparationProbeSignedScopeCannotBeChanged",
+      "source": "dev/src/client/protocol/rentalaccess/readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T006",
+      "name": "TestPreparationProbeActuallyConnectsFixedTLSAndBindsOriginalSignatures",
+      "source": "dev/src/client/protocol/rentalready/probe_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T007",
+      "name": "TestPreparationProbeRefusesWrongCertificateOrSigningKeyBeforeHTTP",
+      "source": "dev/src/client/protocol/rentalready/probe_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T008",
+      "name": "TestPreparationProbeRejectsRedirectTruncatedAndUnboundedBodiesWithoutRetry",
+      "source": "dev/src/client/protocol/rentalready/probe_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T009",
+      "name": "TestPreparationProbeTargetRejectsUnapprovedNetworkAliases",
+      "source": "dev/src/client/protocol/rentalready/probe_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T010",
+      "name": "TestPreparationProbeCancellationStopsOriginalNetworkRead",
+      "source": "dev/src/client/protocol/rentalready/probe_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T011",
+      "name": "TestReadinessViewSignatureClosureAndExplicitAuthorityFields",
+      "source": "dev/src/client/protocol/rentalready/view_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T012",
+      "name": "TestReadinessDeviceWriteAndReceiptCannotStartOrBillRental",
+      "source": "dev/src/client/protocol/rentalready/view_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T013",
+      "name": "TestReadinessHistoryIsReadableButRetiredSourceCannotCreateDeviceWrite",
+      "source": "dev/src/client/protocol/rentalready/view_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T014",
+      "name": "TestPreparationProbeRequiresTLSFixedRouteAndNoTaskCredentials",
+      "source": "dev/src/client/node/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T015",
+      "name": "TestPreparationProbeCloseCancelsAndJoinsOriginalBodyReader",
+      "source": "dev/src/client/node/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T016",
+      "name": "TestPreparationProbeWithoutOwnedReadyRuntimeCannotSignMetadata",
+      "source": "dev/src/client/node/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T017",
+      "name": "TestPreparationProbeParentCloseRetainsMasterUntilAcceptedRequestJoins",
+      "source": "dev/src/client/node/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T018",
+      "name": "TestPreparationProbeListenerHasBoundedTLSConnectionsAndSingleRelease",
+      "source": "dev/src/client/node/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T019",
+      "name": "TestNodeReadyUnknownReceiptReopensExactOriginalKeyAndBodyWithoutRuntime",
+      "source": "dev/src/client/node/rental_ready_report_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T020",
+      "name": "TestNodeReadyJournalRejectsAlteredEvidenceWithoutPoisoningHealthyState",
+      "source": "dev/src/client/node/rental_ready_report_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T021",
+      "name": "TestNodeReadyRecoveryRequiresIndependentOriginalPlatformPins",
+      "source": "dev/src/client/node/rental_ready_report_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T022",
+      "name": "TestPreparationProbeCLIExplicitConfirmationAndCreateNewBeforeConnecting",
+      "source": "dev/src/client/cmd/p11-node/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T023",
+      "name": "TestPreparationProbeCLIInterruptedOutputNeverSilentlyReprobes",
+      "source": "dev/src/client/cmd/p11-node/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T024",
+      "name": "TestPreparationProbeCLIRejectsMalformedSignerWithoutNetwork",
+      "source": "dev/src/client/cmd/p11-node/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T025",
+      "name": "TestReadinessChallengeOriginalKeyReturnsIdenticalBytesAndDoesNotStartClock",
+      "source": "dev/src/tests/integration/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T026",
+      "name": "TestReadinessPendingArchiveCannotBeSelfReviewedOrDirectlyApproved",
+      "source": "dev/src/tests/integration/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T027",
+      "name": "TestReadinessOriginalSubmissionAndApprovalReplayDoNotDuplicatePair",
+      "source": "dev/src/tests/integration/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T028",
+      "name": "TestReadinessSourceRevokedBetweenPartiesCannotStartPaidClock",
+      "source": "dev/src/tests/integration/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T029",
+      "name": "TestReadinessCannotMixEvidencePairsOrRewriteSignedObservation",
+      "source": "dev/src/tests/integration/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T030",
+      "name": "TestReadinessActionWithoutBothEvidenceChangesAndEventRollsBack",
+      "source": "dev/src/tests/integration/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T031",
+      "name": "TestReadinessCurrentRolesStillRequiredOnReadsAndOldKeys",
+      "source": "dev/src/tests/integration/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T032",
+      "name": "TestReadinessSourceLockWaitObservesCommittedRevocation",
+      "source": "dev/src/tests/integration/rental_readiness_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T033",
+      "name": "TestHTTPReadinessObservationAllControlsRequireIdentity",
+      "source": "dev/src/api/tests/rental_readiness_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T034",
+      "name": "TestHTTPReadinessDisabledHostDoesNotManufactureApprovedProbe",
+      "source": "dev/src/api/tests/rental_readiness_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T035",
+      "name": "TestHTTPReadinessCookieWritesStillRequireExactCSRF",
+      "source": "dev/src/api/tests/rental_readiness_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T036",
+      "name": "TestHTTPReadinessCursorAndSourceDigestAliasesRejected",
+      "source": "dev/src/api/tests/rental_readiness_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T037",
+      "name": "TestRentalReadinessConfigurationRequiresIndependentBoundedPublicSources",
+      "source": "dev/src/api/cmd/p11-api/rental_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T038",
+      "name": "preparation client binds all original scope and triple-record wire hashes",
+      "source": "dev/src/frontend/packages/core/tests/rental-readiness.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T039",
+      "name": "preparation metadata cannot manufacture started time funds self review or a fourth revision",
+      "source": "dev/src/frontend/packages/core/tests/rental-readiness.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T040",
+      "name": "preparation challenge rejects actor-phase mismatch and time aliases",
+      "source": "dev/src/frontend/packages/core/tests/rental-readiness.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T041",
+      "name": "unknown preparation submit resumes exact original key and body after viewing another session",
+      "source": "dev/src/frontend/packages/core/tests/rental-readiness.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T042",
+      "name": "changed independent observation cannot replace original unknown command",
+      "source": "dev/src/frontend/packages/core/tests/rental-readiness.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T043",
+      "name": "wrong successful-looking preparation reply retains original pending operation",
+      "source": "dev/src/frontend/packages/core/tests/rental-readiness.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T044",
+      "name": "unconfirmed observation and observer self approval never produce writes",
+      "source": "dev/src/frontend/packages/core/tests/rental-readiness.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T045",
+      "name": "old observation source cannot start buyer rental and exact budget is preserved on original retry",
+      "source": "dev/src/frontend/packages/core/tests/rental-readiness.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T046",
+      "name": "late preparation reads after logout cannot populate another owner",
+      "source": "dev/src/frontend/packages/core/tests/rental-readiness.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RRP-T047",
+      "name": "preparation recovery rejects injected routes private fields and different origin",
+      "source": "dev/src/frontend/packages/core/tests/rental-readiness.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "controls": [
+    "INT-177",
+    "INT-178",
+    "INT-179",
+    "INT-180",
+    "INT-181",
+    "INT-182",
+    "INT-183",
+    "INT-184"
+  ],
+  "tables": [
+    "DATA-127",
+    "DATA-128",
+    "DATA-129",
+    "DATA-130",
+    "DATA-131"
+  ],
+  "remaining": [
+    "可信可用区间独立生产/小时累计计量、原接受资格/预算账务结算及付费续租资金/附约应用/退款对账",
+    "独立买方本地信任配对和实际原路由探测、受控跨设备relay；当前private/loopback observer连接不代替买方路径",
+    "Android LMA对应三签名准备探测/就绪回报和真机退出恢复；本批native生产支持llama.cpp与Comfy，不宣称Android或LM Studio就绪已交付",
+    "观察来源/批准者/审核者实际资格及人工操作、真实物理GPU/手机/密码/性能/渠道验收；合成三签名不能作此依据",
+    "公开媒体SDK/流式与工具转换、Android LLM音频3D/JNI E2E/分段缓存及controlled旧boot/缺钥/路径/TLS恢复",
+    "低权限完整实际可替换运行包、跨平台LM Studio/原配方、全局内存磁盘背压及其他全56/222生产接线/测试源码",
+    "CF02全量代码齐备后统一构建测试集中修复、真实适用组合验收/媒体和最终完整源码包"
+  ],
+  "validation": "NOT_RUN"
+}

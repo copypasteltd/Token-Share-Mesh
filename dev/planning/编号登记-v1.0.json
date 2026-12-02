@@ -177,7 +177,15 @@
     "reviewRentalCleanupInspection": "INT-173",
     "revokeRentalCleanupInspection": "INT-174",
     "listRentalCleanupInspectionSources": "INT-175",
-    "revokeRentalCleanupInspectionSource": "INT-176"
+    "revokeRentalCleanupInspectionSource": "INT-176",
+    "createRentalReadinessChallenge": "INT-177",
+    "submitRentalReadinessObservation": "INT-178",
+    "getRentalReadinessObservation": "INT-179",
+    "listRentalReadinessObservations": "INT-180",
+    "reviewRentalReadinessObservation": "INT-181",
+    "revokeRentalReadinessObservation": "INT-182",
+    "listRentalReadinessSources": "INT-183",
+    "revokeRentalReadinessSource": "INT-184"
   },
   "tables": {
     "acceptances": "DATA-001",
@@ -305,6 +313,11 @@
     "rental_cleanup_inspection_sources": "DATA-123",
     "rental_cleanup_inspection_source_revocations": "DATA-124",
     "rental_cleanup_inspections": "DATA-125",
-    "rental_cleanup_inspection_actions": "DATA-126"
+    "rental_cleanup_inspection_actions": "DATA-126",
+    "rental_readiness_sources": "DATA-127",
+    "rental_readiness_source_revocations": "DATA-128",
+    "rental_readiness_challenges": "DATA-129",
+    "rental_readiness_observations": "DATA-130",
+    "rental_readiness_actions": "DATA-131"
   }
 }

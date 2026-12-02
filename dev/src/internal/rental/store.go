@@ -357,30 +357,51 @@ AND accounting_profile='ORDER_CAPACITY_1' AND purpose_kind='RENTAL_SESSION' AND 
 	return f, resource, err
 }
 
-// Readiness references are not trusted merely because they look like IDs.
-// They must already be independently corroborated, approved, current evidence
-// for this exact nonce/session/environment/generation and actor. Device
-// submissions alone never create an APPROVED row or an operator role here.
-func readinessTx(ctx context.Context, tx pgx.Tx, r sessionRecord, actor, connection, readiness, kind string, now time.Time) (ReadyProof, error) {
-	v := r.Session
+// Readiness can consume only the exact authenticated observation/evidence pair.
+// Legacy direct APPROVED evidence is retained but grants no new start authority.
+func (s *Service) readinessTx(ctx context.Context, tx pgx.Tx, r sessionRecord, actor, connection, readiness, kind string, now time.Time) (ReadyProof, error) {
 	if !ids.Valid(connection) || !ids.Valid(readiness) || connection == readiness {
 		return ReadyProof{}, fault.New(fault.Invalid, "Two distinct original readiness evidence records required")
 	}
-	scope, _ := json.Marshal(map[string]string{"profile_id": "P11_RENTAL_READINESS_EVIDENCE_1", "session_id": v.ID, "order_id": v.Contract.Order, "buyer_id": v.Contract.Buyer, "seller_id": v.Contract.Seller, "device_id": v.Contract.Device, "resource_id": v.Contract.Resource, "resource_lock_generation": v.Generation, "environment_revision": v.Contract.Environment, "kernel_environment_digest": v.Contract.EnvironmentHash, "manifest_hash": v.Contract.ManifestHash, "connection_ref": r.Connection, "actor_id": actor})
-	for _, proof := range []struct{ id, kind string }{{connection, "RENTAL_CONNECTION"}, {readiness, kind}} {
-		var id string
-		err := tx.QueryRow(ctx, `SELECT e.id FROM p11.evidence e JOIN p11.users u ON u.id=e.reviewed_by
-JOIN p11.role_grants g ON g.user_id=u.id AND g.role_code='OPERATOR' AND g.scope_ref='self'
-WHERE e.id=$1 AND e.evidence_type=$2 AND e.decision='APPROVED' AND e.seller_id=$3 AND e.device_id=$4
-AND e.scope_snapshot @> $5::jsonb AND e.created_at>=$6 AND e.valid_from<=$7 AND e.valid_until>$7
-AND u.state='ACTIVE' AND u.id<>$8 AND u.id<>$9 AND g.revoked_at IS NULL
-AND (g.expires_at IS NULL OR g.expires_at>$7) ORDER BY g.id LIMIT 1 FOR SHARE OF e,u,g`, proof.id, proof.kind, v.Contract.Seller, v.Contract.Device, scope, v.Created, now, v.Contract.Buyer, v.Contract.Seller).Scan(&id)
-		if err == pgx.ErrNoRows {
-			return ReadyProof{}, fault.New(fault.Conflict, "Independently corroborated original readiness evidence required")
-		}
-		if err != nil {
-			return ReadyProof{}, err
-		}
+	var id string
+	e := tx.QueryRow(ctx, `SELECT id FROM p11.rental_readiness_observations WHERE session_id=$1 AND actor_id=$2 AND connection_evidence_id=$3 AND readiness_evidence_id=$4 AND evidence_type=$5`, r.Session.ID, actor, connection, readiness, kind).Scan(&id)
+	if e == pgx.ErrNoRows {
+		return ReadyProof{}, fault.New(fault.Conflict, "Authenticated independent original readiness pair required")
 	}
-	return ReadyProof{Environment: v.Contract.Environment, Generation: v.Generation, Connection: connection, Readiness: readiness, At: now}, nil
+	if e != nil {
+		return ReadyProof{}, e
+	}
+	v, e := s.loadReadinessTx(ctx, tx, id)
+	if e != nil {
+		return ReadyProof{}, e
+	}
+	expectedVersion := r.Session.Version
+	if kind == "RENTAL_DEVICE_READY" && r.Session.State == "READY_WAIT_BUYER" {
+		expectedVersion--
+	}
+	if v.Bundle.Challenge.Version != expectedVersion || v.State != "APPROVED" || !v.SourceCurrent || !now.Before(v.ValidUntil) || v.Bundle.Challenge.Scope != readyScope(r, actor) {
+		return ReadyProof{}, fault.New(fault.Conflict, "Current approved original preparation observation required")
+	}
+	if e = s.verifyReadyBundleTx(ctx, tx, r, v.Bundle, v.Source); e != nil {
+		return ReadyProof{}, e
+	}
+	if e = s.readySourceTx(ctx, tx, v.Source, v.Bundle.Challenge.Scope, false); e != nil {
+		return ReadyProof{}, e
+	}
+	var reviewer string
+	e = tx.QueryRow(ctx, `SELECT u.id FROM p11.users u JOIN p11.role_grants g ON g.user_id=u.id AND g.role_code='OPERATOR' AND g.scope_ref='self' WHERE u.id=$1 AND u.state='ACTIVE' AND g.revoked_at IS NULL AND(g.expires_at IS NULL OR g.expires_at>clock_timestamp()) ORDER BY g.id LIMIT 1 FOR SHARE OF u,g`, v.ReviewedBy).Scan(&reviewer)
+	if e == pgx.ErrNoRows {
+		return ReadyProof{}, fault.New(fault.Conflict, "Current independent preparation reviewer required")
+	}
+	if e != nil {
+		return ReadyProof{}, e
+	}
+	var valid bool
+	if e = tx.QueryRow(ctx, `SELECT clock_timestamp(),p11.rental_readiness_current($1,clock_timestamp())`, id).Scan(&now, &valid); e != nil {
+		return ReadyProof{}, e
+	}
+	if !valid {
+		return ReadyProof{}, fault.New(fault.Conflict, "Original preparation evidence expired or revoked")
+	}
+	return ReadyProof{Environment: r.Session.Contract.Environment, Generation: r.Session.Generation, Connection: connection, Readiness: readiness, At: now}, nil
 }

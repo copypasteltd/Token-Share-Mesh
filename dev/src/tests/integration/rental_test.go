@@ -6,6 +6,9 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"p11.local/compute/client/protocol/rentalaccess"
+	"p11.local/compute/client/protocol/rentalready"
+	"strings"
 	"testing"
 	"time"
 
@@ -22,42 +25,59 @@ import (
 // Every approval/channel fact here is synthetic data in the disposable native
 // test database. These tests cannot qualify a seller, phone, GPU or payment.
 type rentalFixture struct {
-	s         *rental.Service
-	f         testsupport.Offer
-	p, device identity.Principal
-	in        rental.CreateWrite
+	s                               *rental.Service
+	f                               testsupport.Offer
+	p, device                       identity.Principal
+	in                              rental.CreateWrite
+	observer, provisioner, reviewer identity.Principal
+	observerKey                     ed25519.PrivateKey
+	readySource                     rentalready.Source
 }
 
 func newRentalFixture(t *testing.T, state, environment string) rentalFixture {
 	t.Helper()
 	requireDB(t)
 	f := testsupport.SeedNativeRentalOffer(t, ctx, db, ids.New("region"), "openai_nb1")
-	p := buyer(t)
+	payment := machineFixtureOffer(t, f)
+	p := payment.buyer
 	p.Scopes = append(p.Scopes, "rental:create", "rental:read", "rental:ready", "rental:stop", "rental:access")
-	q, err := (trade.Service{DB: db}).CreateQuote(ctx, p, f.Input(), ids.New("quote"))
-	if err != nil {
-		t.Fatal(err)
+	if state == "SETTLED" {
+		_ = payment.paidOriginal(t)
+		if worked, e := payment.machine.RecoverFundingOne(ctx); e != nil || !worked {
+			t.Fatal("original funding allocation", worked, e)
+		}
 	}
-	o, err := (trade.Service{DB: db}).CreateOrder(ctx, p, confirm(q), ids.New("order"))
-	if err != nil {
-		t.Fatal(err)
+	var orderVersion int64
+	var contractRaw []byte
+	if e := db.Pool.QueryRow(ctx, `SELECT version,contract_snapshot FROM p11.orders WHERE id=$1`, payment.order.ID).Scan(&orderVersion, &contractRaw); e != nil {
+		t.Fatal(e)
 	}
-	exec(t, `UPDATE p11.orders SET state='READY',version=version+1 WHERE id=$1`, o.ID)
-	exec(t, `INSERT INTO p11.payments(id,order_id,purpose,purpose_ref,provider,environment,original_request_key,channel_reference,
-product_profile_revision,channel_binding_snapshot,amount_fen,state)
-VALUES($1,$2,'ORDER',$2,'ALIPAY',$3,$4,$4,'SYNTHETIC_NOT_CHANNEL_EVIDENCE','{"fixture":"NOT_CHANNEL_EVIDENCE"}',500,$5)`, ids.New("pay"), o.ID, environment, ids.New("synthetic"), state)
+	var contract trade.Contract
+	if json.Unmarshal(contractRaw, &contract) != nil {
+		t.Fatal("original rental contract")
+	}
+	observer := financeTestActor(t, "OPERATOR", "rental:readiness:observe")
+	provisioner := financeTestActor(t, "OPERATOR", "rental:readiness:review")
+	reviewer := financeTestActor(t, "OPERATOR", "rental:readiness:review")
+	observerPublic, observerKey, e := ed25519.GenerateKey(rand.Reader)
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(func() { clear(observerKey) })
+	now := time.Now().UTC().Truncate(time.Microsecond)
+	source := rentalready.Source{Profile: rentalready.SourceProfile, ID: ids.New("rsource"), KeyID: ids.New("rkey"), Observer: observer.UserID, Provisioner: provisioner.UserID, ProvisioningHash: strings.Repeat("a", 64), PublicKey: base64.RawURLEncoding.EncodeToString(observerPublic), DevicePublicKey: base64.RawURLEncoding.EncodeToString(f.DeviceKey.Public().(ed25519.PublicKey)), Resource: f.Resource, PhysicalHash: strings.Repeat("b", 64), EnvironmentHash: contract.Bindings[0].EnvironmentDigest, CertificateHash: strings.Repeat("c", 64), ValidFrom: now.Add(-time.Minute).Format(time.RFC3339Nano), ValidUntil: now.Add(time.Hour).Format(time.RFC3339Nano)}
 	pub, key, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer clear(key)
-	s, err := rental.NewService(rental.Config{DB: db, PaymentEnvironment: "SANDBOX", Issuer: "rental_test_issuer", KeyID: "rental_test_key", SigningKey: key, IssuerPins: map[string]ed25519.PublicKey{"rental_test_key": pub}})
+	s, err := rental.NewService(rental.Config{ReadinessSources: []rentalready.Source{source}, DB: db, PaymentEnvironment: environment, Issuer: "rental_test_issuer", KeyID: "rental_test_key", SigningKey: key, IssuerPins: map[string]ed25519.PublicKey{"rental_test_key": pub}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(s.Close)
 	device := identity.Principal{UserID: f.Seller.UserID, Kind: identity.Device, DeviceID: f.Device, DeviceFingerprint: outbox.Digest(f.DeviceKey.Public().(ed25519.PublicKey)), Scopes: []string{"device:rental"}, Version: 1}
-	return rentalFixture{s: s, f: f, p: p, device: device, in: rental.CreateWrite{Order: o.ID, OrderVersion: o.Version + 1, Device: f.Device, Environment: f.Terms.Bindings[0].EnvironmentRef, MaximumMS: q.Contract.Spec.DurationMS, Budget: q.Contract.BudgetFen, Disconnect: "STOP_AFTER_GRACE"}}
+	return rentalFixture{observer: observer, provisioner: provisioner, reviewer: reviewer, observerKey: observerKey, readySource: source, s: s, f: f, p: p, device: device, in: rental.CreateWrite{Order: payment.order.ID, OrderVersion: orderVersion, Device: f.Device, Environment: contract.Bindings[0].EnvironmentRef, MaximumMS: contract.Spec.DurationMS, Budget: contract.BudgetFen, Disconnect: "STOP_AFTER_GRACE"}}
 }
 
 func (f rentalFixture) reserve(t *testing.T) rental.View {
@@ -69,27 +89,54 @@ func (f rentalFixture) reserve(t *testing.T) rental.View {
 	return v
 }
 
+// Synthetic device/observer signatures exercise the actual archive/review path;
+// they do not claim that a physical probe, model or hardware was exercised.
+func (f rentalFixture) observation(t *testing.T, id, actor string, approve bool) rental.ReadinessView {
+	return f.observationWithKey(t, id, actor, ids.New("submit"), approve)
+}
+func (f rentalFixture) observationWithKey(t *testing.T, id, actor, key string, approve bool) rental.ReadinessView {
+	t.Helper()
+	var stateRaw, manifestRaw []byte
+	if e := db.Pool.QueryRow(ctx, `SELECT s.authority_snapshot,c.manifest_raw FROM p11.rental_sessions s JOIN p11.rental_authority_contexts c ON c.session_id=s.id WHERE s.id=$1`, id).Scan(&stateRaw, &manifestRaw); e != nil {
+		t.Fatal(e)
+	}
+	var state rental.Session
+	var m rentalaccess.Manifest
+	if json.Unmarshal(stateRaw, &state) != nil || json.Unmarshal(manifestRaw, &m) != nil {
+		t.Fatal("original preparation metadata")
+	}
+	challenge, _, e := f.s.CreateReadinessChallenge(ctx, f.observer, id, rental.ReadinessChallengeWrite{Expected: state.Version, Actor: actor, SourceHash: f.readySource.Digest()}, ids.New("challenge"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	now := time.Now().UTC().Truncate(time.Microsecond)
+	reply, e := rentalaccess.SignReadyReply(f.f.DeviceKey, challenge, rentalaccess.ReadyReply{LocalGeneration: "1", PhysicalHash: f.readySource.PhysicalHash, ApprovalHash: strings.Repeat("d", 64), Engine: m.Engine, Release: m.Release, ModelHash: m.ModelHash, RecipeHash: m.RecipeHash, PreparedUntil: state.PrepareUntil.UTC().Format(time.RFC3339Nano), Observed: now.Format(time.RFC3339Nano)})
+	if e != nil {
+		t.Fatal(e)
+	}
+	bundle, e := rentalready.Sign(f.readySource, f.observerKey, ids.New("observation"), challenge, reply, now, now)
+	if e != nil {
+		t.Fatal(e)
+	}
+	view, e := f.s.SubmitReadinessObservation(ctx, f.observer, id, bundle, key)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if approve {
+		view, e = f.s.ReviewReadinessObservation(ctx, f.reviewer, view.ID, rental.ReadinessReviewWrite{Expected: view.Version, BundleDigest: view.BundleDigest, Decision: "APPROVED", Reason: "ORIGINAL_PREPARATION_PROBE_REVIEWED", ProbeReviewed: true}, ids.New("review"), false)
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	return view
+}
 func (f rentalFixture) proofs(t *testing.T, id, actor, kind string) (string, string) {
 	t.Helper()
-	reviewer := user(t)
-	exec(t, `INSERT INTO p11.role_grants(id,user_id,role_code,scope_ref,granted_by) VALUES($1,$2,'OPERATOR','self',$2)`, ids.New("grant"), reviewer.UserID)
-	var raw []byte
-	var nonce, generation, manifest string
-	if err := db.Pool.QueryRow(ctx, `SELECT s.authority_snapshot,c.connection_ref,s.resource_lock_generation::text,c.manifest_hash
-FROM p11.rental_sessions s JOIN p11.rental_authority_contexts c ON c.session_id=s.id WHERE s.id=$1`, id).Scan(&raw, &nonce, &generation, &manifest); err != nil {
-		t.Fatal(err)
+	view := f.observation(t, id, actor, true)
+	if view.Kind != kind {
+		t.Fatal("wrong original readiness kind")
 	}
-	var session rental.Session
-	if err := json.Unmarshal(raw, &session); err != nil {
-		t.Fatal(err)
-	}
-	scope, _ := json.Marshal(map[string]string{"profile_id": "P11_RENTAL_READINESS_EVIDENCE_1", "session_id": id, "order_id": f.in.Order, "buyer_id": f.p.UserID, "seller_id": f.f.Seller.UserID, "device_id": f.f.Device, "resource_id": f.f.Resource, "resource_lock_generation": generation, "environment_revision": f.in.Environment, "kernel_environment_digest": session.Contract.EnvironmentHash, "manifest_hash": manifest, "connection_ref": nonce, "actor_id": actor})
-	connection, ready := ids.New("evidence"), ids.New("evidence")
-	for _, p := range []struct{ id, kind string }{{connection, "RENTAL_CONNECTION"}, {ready, kind}} {
-		exec(t, `INSERT INTO p11.evidence(id,evidence_type,seller_id,device_id,content_ref,digest,scope_snapshot,decision,reviewed_by,valid_from,valid_until)
-VALUES($1,$2,$3,$4,'SYNTHETIC_NOT_PHYSICAL_EVIDENCE',$5,$6,'APPROVED',$7,clock_timestamp()-interval '1 second',clock_timestamp()+interval '1 hour')`, p.id, p.kind, f.f.Seller.UserID, f.f.Device, outbox.Digest(append(append([]byte(nil), scope...), []byte(p.id)...)), scope, reviewer.UserID)
-	}
-	return connection, ready
+	return view.ConnectionEvidence, view.ReadinessEvidence
 }
 
 func (f rentalFixture) activate(t *testing.T) rental.View {

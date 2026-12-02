@@ -322,6 +322,9 @@ func (s *Store) closeNativeRentalsWithin(ctx context.Context) bool {
 	for _, n := range s.comfyRentals {
 		all = append(all, n)
 	}
+	for p := range s.preparationProbes {
+		all = append(all, p)
+	}
 	s.nativeMu.Unlock()
 	for _, n := range all {
 		n.requestClose()

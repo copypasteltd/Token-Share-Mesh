@@ -1,0 +1,7 @@
+{
+  "source": "docs/技术开发/database/migrations/032_rental_readiness_observations.sql",
+  "source_sha256": "780c70ca83141f82f23fd40ce1303f5674f245802f6cfe4bcd787ff5b6a0eefb",
+  "migration": "032_rental_readiness_observations.sql",
+  "migration_sha256": "780c70ca83141f82f23fd40ce1303f5674f245802f6cfe4bcd787ff5b6a0eefb",
+  "policy": "032 original triple-signed preparation observations, paired pending evidence, distinct review/revocation/current source and atomic both-ready transition; not hardware attestation, billable intervals or funds; SOURCE_ONLY and unapplied"
+}

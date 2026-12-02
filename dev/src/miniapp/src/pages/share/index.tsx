@@ -5,6 +5,7 @@ import { BottomNav, Feedback, LoginGate, PageTitle, PriceBlock, Empty, useApp } 
 import { model } from '../../runtime';
 import { ProviderDevices } from '../../provider';
 import {SellerFinancePanel} from '../../components/seller-finance';
+import {RentalReadinessPanel} from '../../components/rental-readiness';
 export default function Share() {
   const s = useApp();
   const attempted = useRef<string | null>(null);
@@ -21,6 +22,6 @@ export default function Share() {
       <View className='fact'><Text>收益与原渠道核对</Text><Text>按下方原单记录分别查看</Text></View></View><Button className='nb-button' disabled={s.busy} onClick={() => void model.loadSeller()}><Text>刷新本人共享状态</Text></Button></View>
     {!s.listings.length && <Empty>暂无可展示的本人挂牌。完成个人卖家准入及设备配对后，才能设置价格并申请上架。</Empty>}
     {s.listings.map(listing => <View className='ticket' key={listing.listing_id}><View className='panel'><Text className='resource-title'>{listing.definition.title}</Text><Text>{stateLabel(listing.state)} · 修订 {listing.revision}</Text><Text className='caption'>本人设备编号：{listing.definition.device_ids.join(' / ')}</Text></View><View className='detail-prices'><PriceBlock price={listing.definition.price} /></View></View>)}
-    <ProviderDevices /><SellerFinancePanel model={model}/>
+    <ProviderDevices /><SellerFinancePanel model={model}/><RentalReadinessPanel model={model}/>
     </LoginGate><BottomNav active='share' /></View>;
 }
