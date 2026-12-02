@@ -10,16 +10,18 @@ import java.util.Objects;
 public final class MeshRentalControlChannel implements AutoCloseable {
     private static final class Unavailable extends java.io.IOException{Unavailable(){super("MESH_RENTAL_CONTROL_TEMPORARILY_UNAVAILABLE");}}
     public interface Current { void check()throws Exception; }
+    public interface IOOwner { void retain(MeshControlClient client)throws Exception;void release(MeshControlClient client); }
     private final MeshRentalPreparation prepared;
     private final MeshControlClient client;
     private final MeshRentalAuthority authority;
     private final Current current;
+    private final IOOwner ioOwner;
     private volatile boolean closed;
-    private MeshRentalControlChannel(MeshRentalPreparation p,MeshControlClient client,MeshRentalAuthority a,Current current){prepared=p;this.client=client;authority=a;this.current=current;}
-    public static MeshRentalControlChannel open(MeshRentalPreparation p,String originalGrant,byte[] bearer,MeshDeviceIdentity identity,MeshRentalAuthority.Save save,Current current)throws Exception{
-        Objects.requireNonNull(current).check();if(originalGrant==null||!originalGrant.matches("[A-Za-z][A-Za-z0-9_-]{2,127}"))throw MeshRentalCodec.reject();
+    private MeshRentalControlChannel(MeshRentalPreparation p,MeshControlClient client,MeshRentalAuthority a,Current current,IOOwner ioOwner){prepared=p;this.client=client;authority=a;this.current=current;this.ioOwner=ioOwner;}
+    public static MeshRentalControlChannel open(MeshRentalPreparation p,String originalGrant,byte[] bearer,MeshDeviceIdentity identity,MeshRentalAuthority.Save save,Current current,IOOwner ioOwner)throws Exception{
+        Objects.requireNonNull(ioOwner);Objects.requireNonNull(current).check();if(originalGrant==null||!originalGrant.matches("[A-Za-z][A-Za-z0-9_-]{2,127}"))throw MeshRentalCodec.reject();
         MeshControlClient client=new MeshControlClient(p.transportConfig(),identity);MeshRentalAuthority authority=null;
-        try{JSONObject metadata=expectation(client,p,originalGrant);current.check();authority=MeshRentalAuthority.open(p,originalGrant,bearer,metadata,MeshRentalAuthority.SYSTEM,save);return new MeshRentalControlChannel(p,client,authority,current);}catch(Exception error){client.close();if(authority!=null)authority.close();throw error;}
+        try{ioOwner.retain(client);current.check();JSONObject metadata=expectation(client,p,originalGrant);current.check();authority=MeshRentalAuthority.open(p,originalGrant,bearer,metadata,MeshRentalAuthority.SYSTEM,save);return new MeshRentalControlChannel(p,client,authority,current,ioOwner);}catch(Exception error){client.close();try{if(authority!=null)authority.close();}finally{ioOwner.release(client);}throw error;}
     }
     private static JSONObject expectation(MeshControlClient client,MeshRentalPreparation p,String grant)throws Exception{
         MeshControlClient.Reply reply;try{reply=client.request("GET","/v1/p11/runner/rental-sessions/"+p.session+"/access-grants/"+grant,"",null,16384);}catch(java.io.IOException network){throw new Unavailable();}
@@ -43,7 +45,10 @@ public final class MeshRentalControlChannel implements AutoCloseable {
         MeshRentalCodec.fields(r,"expected_version","grant_id","grant_digest","resource_lock_generation","terms_revision","terms_hash","sequence");long version=MeshRentalCodec.integer(r,"expected_version",1,Long.MAX_VALUE);MeshRentalCodec.id(r,"grant_id");for(String name:new String[]{"grant_digest","terms_hash"})MeshRentalCodec.hash(r,name);for(String name:new String[]{"resource_lock_generation","terms_revision","sequence"})MeshRentalCodec.sqlCounter(r,name,false);
         StringBuilder json=new StringBuilder("{\"expected_version\":").append(version);for(String name:new String[]{"grant_id","grant_digest","resource_lock_generation","terms_revision","terms_hash","sequence"})json.append(',').append(JSONObject.quote(name)).append(':').append(JSONObject.quote(r.getString(name)));return (json.append('}').toString()).getBytes(StandardCharsets.US_ASCII);
     }
+    public void requireCredential(String grant,byte[] bearer)throws Exception{if(closed||!authority.grant.equals(grant))throw MeshRentalCodec.reject();current.check();authority.requireCredential(bearer);}
+    public void authenticate(byte[] bearer,String scope)throws Exception{if(closed)throw MeshRentalCodec.reject();current.check();authority.authenticate(bearer,scope);}
+    public String grant(){return authority.grant;}
     public void check(String scope)throws Exception{if(closed)throw MeshRentalCodec.reject();current.check();authority.check(scope);}
     public void cancel(){closed=true;client.cancelInflight();}
-    @Override public void close()throws Exception{cancel();client.close();synchronized(this){authority.close();}}
+    @Override public void close()throws Exception{cancel();client.close();try{synchronized(this){authority.close();}}finally{ioOwner.release(client);}}
 }

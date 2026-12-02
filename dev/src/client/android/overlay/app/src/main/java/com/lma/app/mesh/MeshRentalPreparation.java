@@ -15,7 +15,8 @@ public final class MeshRentalPreparation {
     private final byte[] manifestBytes,pin;
     private final Instant prepareUntil;
     public MeshRentalPreparation(byte[] approved,String deviceKey)throws Exception{
-        JSONObject c=MeshJson.parse(approved,65536);MeshRentalCodec.fields(c,"profile_id","control_origin","allow_development_http","device_public_key","device_version","issuer_id","issuer_key_id","issuer_public_key","connection_ref","physical_digest","prepare_until","original_manifest_utf8","manifest_hash","kernel","conditions");
+        JSONObject c=MeshJson.parse(approved,65536);MeshJson.fields(c,"profile_id","control_origin","allow_development_http","device_public_key","device_version","issuer_id","issuer_key_id","issuer_public_key","connection_ref","physical_digest","prepare_until","original_manifest_utf8","manifest_hash","kernel","conditions","local_ingress");
+        for(String required:new String[]{"profile_id","control_origin","allow_development_http","device_public_key","device_version","issuer_id","issuer_key_id","issuer_public_key","connection_ref","physical_digest","prepare_until","original_manifest_utf8","manifest_hash","kernel","conditions"})if(!c.has(required)||c.isNull(required))throw MeshRentalCodec.reject();MeshRentalIngressPolicy.optional(c);
         if(!PROFILE.equals(c.getString("profile_id"))||!deviceKey.equals(c.getString("device_public_key"))||!(c.get("allow_development_http") instanceof Boolean))throw MeshRentalCodec.reject();
         MeshOwnerConfig.origin(c.getString("control_origin"),c.getBoolean("allow_development_http"));MeshRentalCodec.integer(c,"device_version",1,Integer.MAX_VALUE-1);
         pin=MeshDeviceIdentity.decoded(MeshJson.string(c,"issuer_public_key"),32);issuer=MeshRentalCodec.id(c,"issuer_id");keyID=MeshRentalCodec.id(c,"issuer_key_id");connection=MeshRentalCodec.id(c,"connection_ref");physicalHash=MeshRentalCodec.hash(c,"physical_digest");prepareUntil=MeshRentalCodec.time(c,"prepare_until");
@@ -38,6 +39,7 @@ public final class MeshRentalPreparation {
         if(!(c.get("conditions") instanceof JSONObject))throw MeshRentalCodec.reject();original=MeshJson.copy(c);
     }
     public void prepareAt(Instant now)throws Exception{if(!now.isBefore(prepareUntil)||Duration.between(now,prepareUntil).compareTo(Duration.ofMinutes(2))>0)throw MeshRentalCodec.reject();}
+    public MeshRentalIngressPolicy ingress()throws Exception{return MeshRentalIngressPolicy.optional(original);}
     public JSONObject manifest()throws Exception{return MeshJson.copy(manifest);}
     public JSONObject kernel()throws Exception{return MeshJson.copy(kernel);}
     public JSONObject config()throws Exception{return MeshJson.copy(original);}

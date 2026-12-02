@@ -4,6 +4,47 @@
   "policy": "Exact fixed-source replacements during preparation; no upstream mutation, compilation, execution or model download.",
   "patches": [
     {
+      "path": "app/src/main/java/com/lma/app/core/LocalHttp.java",
+      "replacements": [
+        {
+          "old": "        listener = new ServerSocket(); listener.setReuseAddress(true);",
+          "new": "        listener = tlsContext == null ? new ServerSocket() : tlsContext.getServerSocketFactory().createServerSocket(); listener.setReuseAddress(true);\n        if (listener instanceof javax.net.ssl.SSLServerSocket) {\n            javax.net.ssl.SSLServerSocket secure = (javax.net.ssl.SSLServerSocket) listener;\n            java.util.List<String> protocols = new java.util.ArrayList<>(); for (String protocol : secure.getSupportedProtocols()) if (protocol.equals(\"TLSv1.3\") || protocol.equals(\"TLSv1.2\")) protocols.add(protocol);\n            if (protocols.isEmpty()) { listener.close(); throw new IOException(\"Modern TLS unavailable\"); }\n            secure.setEnabledProtocols(protocols.toArray(new String[0])); secure.setNeedClientAuth(false);\n        }"
+        },
+        {
+          "old": "            Request request;\n            BufferedInputStream input",
+          "new": "            if (client.socket instanceof javax.net.ssl.SSLSocket) ((javax.net.ssl.SSLSocket) client.socket).startHandshake();\n            Request request;\n            BufferedInputStream input"
+        },
+        {
+          "old": "    private final Handler handler;",
+          "new": "    private final Handler handler;\n    private final int maximumBody;\n    private final javax.net.ssl.SSLContext tlsContext;"
+        },
+        {
+          "old": "    public LocalHttp(String host, int port, Handler handler) throws IOException {\n        this.handler = handler;",
+          "new": "    public LocalHttp(String host, int port, Handler handler) throws IOException { this(host, port, MAX_BODY, 12, null, handler); }\n    /** The original non-TLS API retains its default behavior; the rental owner\n     * uses an independently pinned TLS context and narrower bounds. */\n    public LocalHttp(String host, int port, int maximumBody, int maximumClients, javax.net.ssl.SSLContext tls, Handler handler) throws IOException {\n        if (maximumBody < 1 || maximumBody > MAX_BODY || maximumClients < 1 || maximumClients > 12 || handler == null) throw new IOException(\"Invalid local HTTP limits\");\n        this.tlsContext = tls; this.maximumBody = maximumBody; this.handler = handler;"
+        },
+        {
+          "old": "        workers = new ThreadPoolExecutor(0, 12, 30, TimeUnit.SECONDS, new SynchronousQueue<>(), runnable -> {",
+          "new": "        workers = new ThreadPoolExecutor(0, maximumClients, 30, TimeUnit.SECONDS, new SynchronousQueue<>(), runnable -> {"
+        },
+        {
+          "old": "try { request = read(input); client.parsed = true; }",
+          "new": "try { request = read(input, maximumBody); client.parsed = true; }"
+        },
+        {
+          "old": "    private static Request read(InputStream in) throws IOException {",
+          "new": "    private static Request read(InputStream in, int maximumBody) throws IOException {"
+        },
+        {
+          "old": "long size = Long.parseLong(value); if (size > MAX_BODY) throw new Failure(413, \"body_too_large\", \"Request body exceeds 256 KiB\");",
+          "new": "long size = Long.parseLong(value); if (size > maximumBody) throw new Failure(413, \"body_too_large\", \"Request body exceeds the approved listener limit\");"
+        },
+        {
+          "old": "    @Override public void close() {\n        closed = true; try { listener.close(); } catch (IOException ignored) {}\n        for (Client client : clients) client.close(); workers.shutdownNow(); watchdog.shutdownNow();\n    }",
+          "new": "    /** Bounded listener/worker join; callers must not hold their handler monitor. */\n    public void closeAndJoin(long maximumMillis) throws Exception {\n        if (maximumMillis < 1 || maximumMillis > 30000) throw new IOException(\"Invalid HTTP shutdown budget\");\n        close(); long until = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(maximumMillis);\n        if (Thread.currentThread() == acceptor) throw new IOException(\"Cannot join HTTP acceptor from itself\");\n        for (Client client : clients) if (client.handlerThread == Thread.currentThread()) throw new IOException(\"Cannot join HTTP handler from itself\");\n        long left = until - System.nanoTime(); if (left > 0) acceptor.join(Math.max(1, TimeUnit.NANOSECONDS.toMillis(left)));\n        left = until - System.nanoTime(); if (acceptor.isAlive() || left <= 0 || !workers.awaitTermination(left, TimeUnit.NANOSECONDS)) throw new IOException(\"Original HTTP handlers retained\");\n        left = until - System.nanoTime(); if (left <= 0 || !watchdog.awaitTermination(left, TimeUnit.NANOSECONDS)) throw new IOException(\"Original HTTP watchdog retained\");\n    }\n    @Override public void close() {\n        closed = true; try { listener.close(); } catch (IOException ignored) {}\n        for (Client client : clients) client.close(); workers.shutdownNow(); watchdog.shutdownNow();\n    }"
+        }
+      ]
+    },
+    {
       "path": "app/src/main/java/com/lma/app/core/ExecutionGate.java",
       "replacements": [
         {

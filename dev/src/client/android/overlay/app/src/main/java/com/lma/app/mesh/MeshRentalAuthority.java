@@ -89,6 +89,14 @@ public final class MeshRentalAuthority implements AutoCloseable {
         if(seq!=requested)throw MeshRentalCodec.reject();accepted=seq;replyIdentity=identity;stopped="STOP".equals(decision);commit();if(stopped){allowed=false;throw MeshRentalCodec.reject();}
         controlEnd=expires;controlMonoEnd=Math.addExact(clock.monotonic(),Duration.between(now,expires).toNanos());allowed=true;
     }
+    /** Every data request must possess the exact originally verified token.
+     * A valid token from another order or earlier grant is not interchangeable. */
+    public synchronized void authenticate(byte[] bearer,String scope)throws Exception{requireCredential(bearer);check(scope);}
+    public synchronized void requireCredential(byte[] bearer)throws Exception{
+        checkLifetime();if(bearer==null||bearer.length<3||bearer.length>4096)throw MeshRentalCodec.reject();for(byte b:bearer)if(b<0x21||b>0x7e)throw MeshRentalCodec.reject();
+        byte[] expected=digest.getBytes(StandardCharsets.US_ASCII),actual=MeshJournal.sha(bearer).getBytes(StandardCharsets.US_ASCII);
+        try{if(!java.security.MessageDigest.isEqual(expected,actual))throw MeshRentalCodec.reject();}finally{Arrays.fill(actual,(byte)0);Arrays.fill(expected,(byte)0);}
+    }
     public synchronized void check(String scope)throws Exception{checkLifetime();if(!allowed||controlEnd==null||!clock.wall().isBefore(controlEnd)||clock.monotonic()>=controlMonoEnd||!scopes.contains(scope)){if(controlEnd!=null&&(!clock.wall().isBefore(controlEnd)||clock.monotonic()>=controlMonoEnd))stop();throw MeshRentalCodec.reject();}}
     private void checkLifetime()throws Exception{
         Instant now=clock.wall();long nano=clock.monotonic();if(closed||stopped||now.isBefore(lastWall)||!now.isBefore(grantEnd)||nano<lastMono||nano<0||nano>=grantMonoEnd||allowed&&(!now.isBefore(controlEnd)||nano>=controlMonoEnd)){if(!closed&&!stopped)stop();throw MeshRentalCodec.reject();}lastWall=now;lastMono=nano;

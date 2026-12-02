@@ -52,6 +52,10 @@ public final class MeshProviderActivity extends Activity {
             withControl(c->observe(c.enable(),value->show("本机已准备；市场接单仍需通过设备资格核验")));
         });
         button("暂停共享",Color.rgb(255,151,183),()->withControl(c->observe(c.disable(),value->show("正在停止接单并处理原任务"))));
+        button("初始化本机数据通道证书",Color.WHITE,()->withControl(c->observe(c.initializeRentalTls(),pin->{
+            ((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("本机TLS证书指纹",pin));
+            new AlertDialog.Builder(this).setTitle("核对本机数据通道身份").setMessage("证书SHA-256已复制；请通过独立可信方式写入本人配置及原客户端。不会打开端口或启用接单。\n\n"+pin).setPositiveButton("我知道了",null).show();
+        })));
         button("导入小时租赁配置",Color.WHITE,()->{Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(intent,IMPORT_RENTAL);});
         button("准备原小时租赁",Color.rgb(217,255,102),()->withControl(c->observe(c.prepareRental(),value->show("已保留原租赁准备，等待就绪确认"))));
         button("同步原租赁状态",Color.WHITE,()->withControl(c->observe(c.refreshRentalControl(),value->show("已同步原租赁状态"))));
@@ -70,7 +74,7 @@ public final class MeshProviderActivity extends Activity {
     private <T> void observe(CompletableFuture<T> future,Success<T> success){future.whenComplete((value,error)->main.post(()->{if(destroyed)return;if(error!=null){show(friendly(error));return;}success.accept(value);refresh();}));}
     private void refresh(){if(controller==null||status==null)return;JSONObject state=controller.status();String phase=state.optString("state");
         String label="DISABLED".equals(phase)?"共享已关闭":"APPROVED".equals(phase)?"配置已批准":"READY".equals(phase)?"本机已准备":"EXECUTING".equals(phase)?"正在执行原任务":"QUARANTINED".equals(phase)?"原任务需要恢复":"正在处理";
-        if("RENTAL_APPROVED".equals(phase))label="小时租赁配置已批准";if("RENTAL_PREPARED".equals(phase))label="原租赁已保留准备";if("RENTAL_CONTROLLED".equals(phase))label="原租赁状态已确认";
+        if("RENTAL_APPROVED".equals(phase))label="小时租赁配置已批准";if("RENTAL_PREPARED".equals(phase))label="原租赁已保留准备";if("RENTAL_CONTROLLED".equals(phase))label="原租赁状态已确认";if("RENTAL_EXECUTING".equals(phase))label="正在执行原会话调用";
         status.setText(label+"\n"+state.optString("model_name")+"\n"+(state.optBoolean("market_qualified")?"设备资格已确认":"市场接单尚未开放"));
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
@@ -79,7 +83,9 @@ public final class MeshProviderActivity extends Activity {
         files.execute(()->{byte[] raw=null;try(InputStream input=getContentResolver().openInputStream(uri);ByteArrayOutputStream output=new ByteArrayOutputStream()){
             if(input==null)throw new IOException("MESH_CONFIG_IMPORT");byte[] buffer=new byte[4096];int count;while((count=input.read(buffer))!=-1){if(output.size()+count>65536)throw new IOException("MESH_CONFIG_IMPORT_LIMIT");output.write(buffer,0,count);}raw=output.toByteArray();JSONObject config=MeshJson.parse(raw,65536),approval=config.getJSONObject(rental?"kernel":"approval");
             String issuer=MeshJournal.sha(MeshDeviceIdentity.decoded(config.getString("issuer_public_key"),32));
-            String message="请确认这是你本人选择的配置，并从可信渠道核对签发公钥指纹。\n\n服务："+config.getString("control_origin")+"\n模型："+approval.getString("bundle_id")+"\n后端："+approval.getString("backend")+"\n签发公钥指纹：\n"+issuer;
+            com.lma.app.mesh.MeshRentalIngressPolicy ingress=rental?com.lma.app.mesh.MeshRentalIngressPolicy.optional(config):null;
+            String local=ingress==null?"不打开租赁数据监听":"明确允许本机STANDARD数据入口："+ingress.origin()+"\n固定证书SHA-256："+ingress.certificateSha256+"\n（仅本机、无LAN；每次仍核原Bearer；不要把凭据粘贴到页面）";
+            String message="请确认这是你本人选择的配置，并从可信渠道核对签发公钥指纹。\n\n服务："+config.getString("control_origin")+"\n模型："+approval.getString("bundle_id")+"\n后端："+approval.getString("backend")+"\n"+local+"\n签发公钥指纹：\n"+issuer;
             final byte[] chosen=raw;raw=null;main.post(()->{
                 if(destroyed){Arrays.fill(chosen,(byte)0);return;}
                 new AlertDialog.Builder(this).setTitle("确认本人批准的配置").setMessage(message).setPositiveButton("已核对，批准",(dialog,which)->{
@@ -93,6 +99,8 @@ public final class MeshProviderActivity extends Activity {
         Throwable cause=error;while(cause.getCause()!=null)cause=cause.getCause();String code=cause.getMessage();
         if(code!=null&&code.contains("REBOOT_REQUIRED"))return "请先重启手机，再恢复原任务；不会强行清空占用";
         if(code!=null&&(code.contains("DISABLE_BEFORE")||code.contains("DISABLE_AND_CLEAN")))return "请先暂停共享，并完成原任务清理";
+        if(code!=null&&code.contains("RENTAL_TLS_NOT_INITIALIZED"))return "请先显式初始化本机数据通道证书，再独立核对指纹并导入配置";
+        if(code!=null&&code.contains("RENTAL_TLS_APPROVAL_MISMATCH"))return "本机数据通道证书与批准指纹不符；不要发送凭据，请独立核对身份";
         if(code!=null&&code.contains("NOT_INITIALIZED"))return "请先创建设备公钥，再导入本人批准的配置";
         if(code!=null&&code.contains("NOTIFICATIONS_REQUIRED"))return "请先允许共享通知，以便随时查看并停止共享";
         if(code!=null&&code.contains("APPROVAL_MISMATCH"))return "已安装的模型或内核与批准配置不符，请重新核对";

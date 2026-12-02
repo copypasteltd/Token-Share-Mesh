@@ -1,0 +1,418 @@
+{
+  "schema": "p11.android-authenticated-ingress-source/1",
+  "authority": "docs/技术开发/附录-Android原会话认证入口与本机接收源码.md",
+  "upstream_commit": "0ca9445b1196ebd808b7c186ceda6ca79ffe0831",
+  "development_phase": "CODE_FIRST",
+  "requirements": [
+    {
+      "id": "AGI-001",
+      "title": "范围",
+      "constraint": "仅原GPU_RENTAL/STANDARD手机父会话，不制造T1租约或租内单件收费",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-002",
+      "title": "本人启用",
+      "constraint": "缺local_ingress不启动监听；必须明确enabled及固定127.0.0.1/port",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-003",
+      "title": "独立TLS身份",
+      "constraint": "单独显式初始化AndroidKeyStore EC用途钥；不复用控制签名钥、内容钥或个人API key",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-004",
+      "title": "身份预登记",
+      "constraint": "原根OS锁；CREATING先写，READY后可用，未知提交/丢锚/丢钥不静默自建",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-005",
+      "title": "独立pin",
+      "constraint": "本人核对证书完整DER SHA-256；不从正文入口发现可信证书",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-006",
+      "title": "安全握手",
+      "constraint": "TLS1.2/1.3，客户端握手核pin后才发送Bearer/结果key；不回落明文",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-007",
+      "title": "回环边界",
+      "constraint": "不绑定LAN/通配/默认端口，不借DNS/代理/redirect/Cookie",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-008",
+      "title": "输入前限额",
+      "constraint": "固定HTTP补丁在分配前限制16KiB，最多3连接，保留个人API默认行为",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-009",
+      "title": "HTTP解析",
+      "constraint": "上游有界ASCII头/唯一header/query/Content-Length，body严格UTF8/JSON",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-010",
+      "title": "原scope路径",
+      "constraint": "精确session/invocation，拒绝额外query、编码路径和未知字段",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-011",
+      "title": "浏览器隔离",
+      "constraint": "Origin/Referer/Cookie/代理/Range头拒绝，不添加CORS或WebView桥",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-012",
+      "title": "原token",
+      "constraint": "常量时间原digest核对，签名和目录来自独立原设备控制；token只驻内存",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-013",
+      "title": "权限分离",
+      "constraint": "INVOKE/QUEUE_SELF/CANCEL_SELF/EXPORT_SELF逐操作检查",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-014",
+      "title": "激活恢复",
+      "constraint": "同原grant/token恢复既有窗口，不创建新grant或按重放延长截止",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-015",
+      "title": "网络归属",
+      "constraint": "激活中的原控制client先交父owner持有，停止可cancel并等迟到激活结束",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-016",
+      "title": "持久先接单",
+      "constraint": "RESERVED/HMAC原body/key在HTTP202前提交，进程worker属于session",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-017",
+      "title": "断线语义",
+      "constraint": "HTTP断线不取消已接任务，不重推理；原ID改body/key冲突",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-018",
+      "title": "单调用",
+      "constraint": "父槽内串行；最多16个原记录；完整结果最坏预算先预留",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-019",
+      "title": "取消持久",
+      "constraint": "cancel_requested先持久，先真实停工再清理；成功终态取消只读",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-020",
+      "title": "父槽不释放",
+      "constraint": "子取消不释租赁父槽；老cleanup票据不能碰下一owner",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-021",
+      "title": "reaper等待",
+      "constraint": "原child-stop工作者结束后才能写清理终态",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-022",
+      "title": "关闭屏障",
+      "constraint": "先拒绝/取消接单，再join监听/控制/调用/stopper，未知保留owner",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-023",
+      "title": "旧journal",
+      "constraint": "原记录没有cancel_requested时按false读取；不篡改旧归档",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-024",
+      "title": "原状态查询",
+      "constraint": "只返回原安全元数据；无prompt/key/日志/path/个人历史",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-025",
+      "title": "内容限流",
+      "constraint": "控制120次/分钟；已认证密文2048块/128MiB每分钟，单块<=64KiB",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-026",
+      "title": "应答鉴权",
+      "constraint": "实际Body.write前重核原scope，撤权无伪造成功正文",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-027",
+      "title": "原客户端",
+      "constraint": "明确原订单/session/resource/双代数/manifest/invocation及批准pin",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-028",
+      "title": "客户端限制",
+      "constraint": "直接literal loopback TLS，3秒connect/12秒read/15秒总截止/最多2活动线程",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-029",
+      "title": "原号未知",
+      "constraint": "发送后失败按原响应未知，不自动新号/新支付/新调用",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-030",
+      "title": "接收前状态",
+      "constraint": "必须SUCCEEDED且未取消，原字节摘要长度及scope完整绑定",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-031",
+      "title": "接收分帧",
+      "constraint": "MESHRES1/64KiB/连续序号/最终位/总长/AEAD context严格核验",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-032",
+      "title": "结果密钥域",
+      "constraint": "HMAC-SHA256原32byte结果root与原租赁完整context派生数据钥",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-033",
+      "title": "完整成功",
+      "constraint": "完整密文SHA/无多余尾/force/实际close/末状态及当前权威后才返回",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-034",
+      "title": "私有暂存",
+      "constraint": "CREATE_NEW无符号链接、原父目录；失败删本次创建；不覆写既有文件",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-035",
+      "title": "明确发布",
+      "constraint": "本次返回私有暂存，不自动共享/导出/签收/记账",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-036",
+      "title": "客户端关闭",
+      "constraint": "关闭原socket/阻止新操作并等待接收清理及截止线程，未知保留owner",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-037",
+      "title": "界面说明",
+      "constraint": "独立证书初始化、pin公开展示、导入批准范围和原调用状态；不展示token",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-038",
+      "title": "测试源码",
+      "constraint": "6项AR新增及12项AIG组合定义；生成边界域逆性质和篡改测试，未运行",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-039",
+      "title": "统一验证",
+      "constraint": "CF-02全部代码/依赖/测试源码后才编译/核验/迁移/真机/浏览器验证",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "AGI-040",
+      "title": "完整待办",
+      "constraint": "全部56/222保留；DEV55延后/DEV32无证明OFF，本批不是最终交付",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    }
+  ],
+  "local_dispatch": [
+    {
+      "method": "POST",
+      "path": "/v1/p11/local/rental-sessions/{session}/activate",
+      "scope": "ORIGINAL_GRANT_AND_INVOKE",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/p11/local/rental-sessions/{session}/invocations/{invocation}",
+      "scope": "INVOKE+QUEUE_SELF+EXPORT_SELF",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/p11/local/rental-sessions/{session}/invocations/{invocation}",
+      "scope": "QUEUE_SELF",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/p11/local/rental-sessions/{session}/invocations/{invocation}",
+      "scope": "CANCEL_SELF",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/p11/local/rental-sessions/{session}/invocations/{invocation}/ciphertext?offset={offset}&maximum={maximum}",
+      "scope": "EXPORT_SELF",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "owner_optional_policy": {
+    "profile_id": "P11_ANDROID_RENTAL_LOOPBACK_TLS_1",
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": "EXPLICIT_1024_65535",
+    "certificate_sha256": "INDEPENDENTLY_APPROVED_64_LOWER_HEX"
+  },
+  "tests": [
+    {
+      "id": "AR-T023",
+      "name": "originalDataCredential",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T024",
+      "name": "ingressApproval",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T025",
+      "name": "cancelIntent",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T026",
+      "name": "receiverRoundtrip",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T027",
+      "name": "receiverRejectsMutation",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AR-T028",
+      "name": "receiverExclusiveAndCancel",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/mesh/MeshRentalBoundaryCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AIG-001",
+      "name": "authentication",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/MeshRentalIngressCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AIG-002",
+      "name": "requestShape",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/MeshRentalIngressCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AIG-003",
+      "name": "dispatchAndRange",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/MeshRentalIngressCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AIG-004",
+      "name": "ownedClose",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/MeshRentalIngressCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AIG-005",
+      "name": "duplicateHeader",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/MeshRentalIngressCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AIG-006",
+      "name": "writeTimeRevocation",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/MeshRentalIngressCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AIG-007",
+      "name": "bodyLimit",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/MeshRentalIngressCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AIG-008",
+      "name": "clientRoundtrip",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/MeshRentalIngressCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AIG-009",
+      "name": "wrongPin",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/MeshRentalIngressCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AIG-010",
+      "name": "originalTlsRoot",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/MeshRentalIngressCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AIG-011",
+      "name": "clientResultReceive",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/MeshRentalIngressCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "AIG-012",
+      "name": "clientCloseDuringRead",
+      "source": "dev/src/client/android/overlay/app/src/androidTest/java/com/lma/app/MeshRentalIngressCases.java",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "limits": {
+    "request_bytes": 16384,
+    "connections": 3,
+    "cipher_chunk": 65536,
+    "client_connect_ms": 3000,
+    "client_read_ms": 12000,
+    "client_request_ms": 15000,
+    "client_close_ms": 15000,
+    "control_requests_per_minute": 120,
+    "cipher_requests_per_minute": 2048,
+    "cipher_bytes_per_minute": 134217728
+  },
+  "remaining": [
+    "公开标准SDK媒体兼容/买方UI及跨设备无钥relay到手机执行；当前回环库和专用原会话端点不替代该接线",
+    "认证素材引用、图编辑与视频reference、Android LLM/音频/3D实际profile和媒体映射",
+    "Android JNI网络E2E/独立买方信任与配对、本地分段加密随机读取缓存及全局预算",
+    "双方ready/真实可用区间/独立可信小时计量、付费续租/资金与平台独立清理ACK及预算释放",
+    "同启动周期进程崩溃、未知根/丢钥/路径冲突/身份轮换与证书到期的受控恢复和历史归档",
+    "全部其余56任务/222子项生产接线/依赖/测试源码；之后集中编译/测试/真机/密码/性能/渠道与实际媒体验收"
+  ],
+  "product_validation": "NOT_RUN"
+}

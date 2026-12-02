@@ -50,9 +50,10 @@ public final class MeshRentalStore implements AutoCloseable {
         boolean rowsPresent=o.has("invocations"),activePresent=o.has("active_invocation");if(rowsPresent!=activePresent)throw MeshRentalCodec.reject();if(!rowsPresent)return;
         JSONObject rows=o.getJSONObject("invocations");String active=MeshJson.string(o,"active_invocation");if(rows.length()>16||!active.isEmpty()&&!rows.has(active))throw MeshRentalCodec.reject();
         for(java.util.Iterator<String> it=rows.keys();it.hasNext();){String id=it.next();if(!id.matches("[A-Za-z][A-Za-z0-9_-]{2,127}"))throw MeshRentalCodec.reject();JSONObject r=rows.getJSONObject(id);
-            MeshRentalCodec.fields(r,"phase","input_identity","private_directory","engine_workspaces","result_name","ciphertext_sha256","ciphertext_bytes","plaintext_bytes","cleanup_hash","path_conflict");
+            MeshJson.fields(r,"phase","input_identity","private_directory","engine_workspaces","result_name","ciphertext_sha256","ciphertext_bytes","plaintext_bytes","cleanup_hash","path_conflict","cancel_requested");
+            for(String name:new String[]{"phase","input_identity","private_directory","engine_workspaces","result_name","ciphertext_sha256","ciphertext_bytes","plaintext_bytes","cleanup_hash","path_conflict"})if(!r.has(name)||r.isNull(name))throw MeshRentalCodec.reject();
             if(!MeshJson.string(r,"input_identity").matches("[A-Za-z0-9_-]{43}")||!MeshJson.string(r,"private_directory").matches("[a-f0-9-]{36}")||!MeshJson.string(r,"result_name").matches("[a-f0-9]{32}\\.aead"))throw MeshRentalCodec.reject();
-            if(!(r.get("path_conflict") instanceof Boolean))throw MeshRentalCodec.reject();
+            if(!(r.get("path_conflict") instanceof Boolean)||r.has("cancel_requested")&&!(r.get("cancel_requested") instanceof Boolean))throw MeshRentalCodec.reject();
             String phase=MeshJson.string(r,"phase");boolean terminal=Arrays.asList("SUCCEEDED","FAILED","RETIRED").contains(phase);if(!terminal&&!Arrays.asList("RESERVED","RUNNING","RESULT_WRITTEN").contains(phase)||terminal&&id.equals(active)||!terminal&&!id.equals(active))throw MeshRentalCodec.reject();
             if(terminal?!MeshJson.string(r,"cleanup_hash").matches("[a-f0-9]{64}"):!MeshJson.string(r,"cleanup_hash").isEmpty())throw MeshRentalCodec.reject();if(terminal&&r.getBoolean("path_conflict"))throw MeshRentalCodec.reject();
             boolean result=Arrays.asList("RESULT_WRITTEN","SUCCEEDED").contains(phase);long cipher=MeshRentalCodec.integer(r,"ciphertext_bytes",0,65L*1024*1024),plain=MeshRentalCodec.integer(r,"plaintext_bytes",0,64L*1024*1024);String hash=MeshJson.string(r,"ciphertext_sha256");
@@ -110,7 +111,7 @@ public final class MeshRentalStore implements AutoCloseable {
         if(reserved>64L*1024*1024)throw new IOException("MESH_RENTAL_RESULT_CAPACITY");
         String directory=UUID.randomUUID().toString(),result=UUID.randomUUID().toString().replace("-","")+".aead";
         JSONObject record=new JSONObject().put("phase","RESERVED").put("input_identity",identity).put("private_directory",directory).put("engine_workspaces",new JSONArray()).put("result_name",result)
-                .put("ciphertext_sha256","").put("ciphertext_bytes",0).put("plaintext_bytes",0).put("cleanup_hash","").put("path_conflict",false);
+                .put("ciphertext_sha256","").put("ciphertext_bytes",0).put("plaintext_bytes",0).put("cleanup_hash","").put("path_conflict",false).put("cancel_requested",false);
         rows.put(id,record);o.put("active_invocation",id);persist();return MeshJson.copy(record).put("new_submission",true);
     }
     public synchronized void invocationWorkspace(MeshRentalPreparation p,String local,String id,String name)throws Exception{
@@ -121,14 +122,21 @@ public final class MeshRentalStore implements AutoCloseable {
         current(p,local);JSONObject r=invocation(p,local,id);if(!"RESERVED".equals(r.getString("phase")))throw MeshRentalCodec.reject();r.put("phase","RUNNING");persist();
     }
     public synchronized void invocationResult(MeshRentalPreparation p,String local,String id,MeshResultCipher.Result result)throws Exception{
-        current(p,local);JSONObject r=invocation(p,local,id);if(!"RUNNING".equals(r.getString("phase"))||result==null||!r.getString("result_name").equals(result.ciphertext.getName())||result.ciphertextBytes<1||result.plaintextBytes>p.kernel().getLong("maximum_result_bytes"))throw MeshRentalCodec.reject();
+        current(p,local);JSONObject r=invocation(p,local,id);if(r.optBoolean("cancel_requested",false)||!"RUNNING".equals(r.getString("phase"))||result==null||!r.getString("result_name").equals(result.ciphertext.getName())||result.ciphertextBytes<1||result.plaintextBytes>p.kernel().getLong("maximum_result_bytes"))throw MeshRentalCodec.reject();
         r.put("phase","RESULT_WRITTEN").put("ciphertext_sha256",result.ciphertextSha256).put("ciphertext_bytes",result.ciphertextBytes).put("plaintext_bytes",result.plaintextBytes);persist();
     }
     public synchronized void invocationCleaned(MeshRentalPreparation p,String local,String id,String cleanupHash,boolean successful)throws Exception{
-        JSONObject o=owner(p,local),r=invocation(p,local,id);if(r.getBoolean("path_conflict")||!id.equals(o.getString("active_invocation"))||!cleanupHash.matches("[a-f0-9]{64}")||successful&&!"RESULT_WRITTEN".equals(r.getString("phase")))throw MeshRentalCodec.reject();
+        JSONObject o=owner(p,local),r=invocation(p,local,id);if(r.getBoolean("path_conflict")||!id.equals(o.getString("active_invocation"))||!cleanupHash.matches("[a-f0-9]{64}")||successful&&(r.optBoolean("cancel_requested",false)||!"RESULT_WRITTEN".equals(r.getString("phase"))))throw MeshRentalCodec.reject();
         r.put("cleanup_hash",cleanupHash).put("phase",successful?"SUCCEEDED":"FAILED");if(!successful)r.put("ciphertext_sha256","").put("ciphertext_bytes",0).put("plaintext_bytes",0);o.put("active_invocation","");persist();
     }
+    public synchronized JSONObject cancelInvocation(MeshRentalPreparation p,String local,String id)throws Exception{
+        current(p,local);JSONObject row=invocation(p,local,id);if(!Arrays.asList("SUCCEEDED","FAILED","RETIRED").contains(row.getString("phase"))&&!row.optBoolean("cancel_requested",false)){row.put("cancel_requested",true);persist();}return MeshJson.copy(row);
+    }
     public synchronized void invocationPathConflict(MeshRentalPreparation p,String local,String id)throws Exception{JSONObject row=invocation(p,local,id);row.put("path_conflict",true);persist();}
+    /** No reservation or execution side effect: verify an already saved request. */
+    public synchronized JSONObject matchInvocation(MeshRentalPreparation p,String local,String id,byte[] body,byte[] key)throws Exception{
+        current(p,local);JSONObject r=invocation(p,local,id);if(!fingerprint(body,key).equals(r.getString("input_identity")))throw new IOException("MESH_RENTAL_ORIGINAL_REQUEST_CHANGED");return MeshJson.copy(r);
+    }
     public synchronized JSONObject invocationRecord(MeshRentalPreparation p,String local,String id)throws Exception{return MeshJson.copy(invocation(p,local,id));}
     public synchronized void retireInvocation(MeshRentalPreparation p,String local,String id)throws Exception{
         JSONObject r=invocation(p,local,id);if(r.getBoolean("path_conflict")||!Arrays.asList("SUCCEEDED","FAILED","RETIRED").contains(r.getString("phase")))throw MeshRentalCodec.reject();r.put("phase","RETIRED").put("ciphertext_sha256","").put("ciphertext_bytes",0).put("plaintext_bytes",0);persist();

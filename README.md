@@ -2,6 +2,12 @@
 
 <!-- Generated from dev/repository/README.en.md.in; run dev/tools/构建仓库文档.py. -->
 
+<!-- R026-AGI-CURRENT -->
+AGI source wires an owner-opted-in STANDARD loopback TLS ingress for the original Android rental: an independently initialized AndroidKeyStore EC certificate with an OS root lock and CREATING/READY anchor, explicit port/certificate SHA-256 approval, and a pinned TLS handshake before sending the original bearer or result key. Per-scope checks, durable RESERVED before asynchronous replies, read-only original replays, durable cancellation/status/ciphertext chunks, owned listener/child reaper joins, bounded native client deadlines and close, and complete AES-GCM reception with final digest/force/close/current-state barriers are implemented in source. All 18 added test definitions remain uncompiled/unexecuted. This is loopback only, not public SDK compatibility, network E2E, marketplace/meter/acceptance/fund qualification. Assets, LLM/JNI, readiness, paid renewal, platform cleanup ACK and every remaining 56-task/222-step obligation stay open. No SQL, migration, device/model/browser or new media validation ran.
+
+[AGI源码约束 / source](docs/技术开发/附录-Android原会话认证入口与本机接收源码.md) · [完整56任务 / backlog](dev/progress/R026-恢复后的全量开发台账.md)
+<!-- /R026-AGI-CURRENT -->
+
 <!-- R026-AR-CURRENT -->
 The user explicitly resumed full-scope development: ACTIVE, in the same R026 with all 56 tasks/222 steps retained. AR registers the original phone owner approval and signed grant/control source, the actual mesh_rental shared-gate patch, and a session-owned serial invocation inbox. Prompt-only installed image/video engines run through the real LocalEngine.Context without fabricated T1 attempts. Independent rental result-key domains, exclusive force/close before journal result commits, bounded ciphertext ranges/original retries, owned process cancellation/join and boot-count-advanced exact cleanup are source-wired. No per-result rental charge, market qualification, availability, trusted usage, acceptance or fund release is implied. All source and tests remain uncompiled/unexecuted. Public/SDK authenticated dispatch/assets, LLM/JNI/E2E, readiness/hour meters/paid renewal/platform cleanup ACK and the rest of all 56/222 stay open. No SQL/migration/device/model/browser/media ran; this is not a completed development round.
 

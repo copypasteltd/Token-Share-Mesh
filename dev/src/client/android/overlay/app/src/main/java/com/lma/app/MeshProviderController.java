@@ -46,6 +46,12 @@ public final class MeshProviderController implements AutoCloseable {
     }
     /** Explicit owner action only. Opening the app/service never creates an identity or enables sharing. */
     public CompletableFuture<String> initializeIdentity(){return enqueue(()->{openIdentity(true);return identity.publicKey();});}
+    /** Owner action only. This initializes a separate local TLS identity, not a
+     * listener, model, rental, payment or hardware-confidentiality label. */
+    public CompletableFuture<String> initializeRentalTls(){return enqueue(()->{
+        if(enabled||busy.get()||rentalOwner!=null||rentalStore!=null&&rentalStore.held())throw new IOException("MESH_DISABLE_AND_CLEAN_BEFORE_APPROVAL");
+        try(MeshRentalTls tls=new MeshRentalTls(app.getNoBackupFilesDir(),true)){return tls.fingerprint();}
+    });}
     public CompletableFuture<String> publicKey(){return enqueue(()->{openIdentity(false);return identity.publicKey();});}
     public CompletableFuture<JSONObject> describe(String bundle,String task){return enqueue(()->new MeshLmaDescriptors(app).describe(bundle,task));}
     public CompletableFuture<JSONObject> importApproval(byte[] bytes){
@@ -133,7 +139,7 @@ public final class MeshProviderController implements AutoCloseable {
     private void legacyBarrier()throws Exception{java.io.File root=new java.io.File(app.getNoBackupFilesDir(),"share-mesh");if(journal==null&&java.nio.file.Files.exists(root.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)){openIdentity(false);JSONObject saved=config.load(identity.publicKey()).getJSONObject("approval");journal=new MeshJournal(app.getNoBackupFilesDir(),new JSONObject().put("seller_id",saved.getString("seller_id")).put("device_id",saved.getString("device_id")).put("resource_id",saved.getString("resource_id")),false);}if(journal!=null&&journal.held())throw new IOException("MESH_ORIGINAL_OWNER_REQUIRES_RECOVERY");}
     public CompletableFuture<JSONObject> importRentalApproval(byte[] bytes){byte[] own=bytes.clone();return enqueue(()->{try{
         legacyBarrier();
-        if(enabled||busy.get()||journal!=null&&journal.held()||rentalOwner!=null)throw new IOException("MESH_DISABLE_AND_CLEAN_BEFORE_APPROVAL");openRental(true);MeshRentalPreparation prepared=new MeshRentalPreparation(own,identity.publicKey());MeshRentalOwner.installed(app,prepared);new MeshSharePolicy(app,prepared.config().getJSONObject("conditions"));rentalStore.approve(own,identity.publicKey());rentalRecovery=null;state="RENTAL_APPROVED";return rentalStore.snapshot();
+        if(enabled||busy.get()||journal!=null&&journal.held()||rentalOwner!=null)throw new IOException("MESH_DISABLE_AND_CLEAN_BEFORE_APPROVAL");openRental(true);MeshRentalPreparation prepared=new MeshRentalPreparation(own,identity.publicKey());if(prepared.ingress()!=null)try(MeshRentalTls tls=new MeshRentalTls(app.getNoBackupFilesDir(),false)){tls.matches(prepared.ingress());}MeshRentalOwner.installed(app,prepared);new MeshSharePolicy(app,prepared.config().getJSONObject("conditions"));rentalStore.approve(own,identity.publicKey());rentalRecovery=null;state="RENTAL_APPROVED";return rentalStore.snapshot();
     }finally{Arrays.fill(own,(byte)0);}}).whenComplete((value,error)->Arrays.fill(own,(byte)0));}
     public CompletableFuture<JSONObject> prepareRental(){long choice=ownerChoice.incrementAndGet();return enqueue(()->{
         notifications();
@@ -169,7 +175,7 @@ public final class MeshProviderController implements AutoCloseable {
     public CompletableFuture<JSONObject> recoverRentalAfterReboot(){return enqueue(()->{legacyBarrier();if(enabled||busy.get()||rentalOwner!=null)throw new IOException("MESH_DISABLE_BEFORE_RECOVERY");openRental(false);if(rentalRecovery==null)rentalRecovery=new MeshRentalRecovery(app,resident,rentalStore);rentalRecovery.afterReboot(rentalStore.approval(identity.publicKey()));state="DISABLED";return rentalStore.snapshot();});}
     public boolean keepAlive(){return enabled||busy.get()||rentalOwner!=null;}
     public JSONObject status(){
-        try{JSONObject result=new JSONObject().put("profile","P11_ANDROID_PROVIDER_STATUS_1").put("model_name",Build.MANUFACTURER+" "+Build.MODEL).put("state",state).put("sharing_enabled",enabled).put("busy",busy.get()).put("safe_reason_code",reason).put("content_preview_available",false).put("market_qualified",false);MeshRentalOwner rental=rentalOwner;if(rental!=null)try{result.put("rental",rental.snapshot());}catch(Exception unavailable){result.put("state","QUARANTINED").put("safe_reason_code","MESH_RENTAL_ORIGINAL_STORE_UNAVAILABLE");}return result;}
+        try{JSONObject result=new JSONObject().put("profile","P11_ANDROID_PROVIDER_STATUS_1").put("model_name",Build.MANUFACTURER+" "+Build.MODEL).put("state",state).put("sharing_enabled",enabled).put("busy",busy.get()).put("safe_reason_code",reason).put("content_preview_available",false).put("market_qualified",false);MeshRentalOwner rental=rentalOwner;if(rental!=null)try{JSONObject actual=rental.snapshot();result.put("rental",actual);if(!"QUARANTINED".equals(state)){if(actual.optBoolean("invocation_busy"))result.put("state","RENTAL_EXECUTING").put("busy",true);else if(actual.optBoolean("live_control"))result.put("state","RENTAL_CONTROLLED");}}catch(Exception unavailable){result.put("state","QUARANTINED").put("safe_reason_code","MESH_RENTAL_ORIGINAL_STORE_UNAVAILABLE");}return result;}
         catch(Exception impossible){throw new IllegalStateException("MESH_STATUS");}
     }
     private static String safeCode(Exception error){String value=error.getMessage();return value!=null&&value.matches("MESH_[A-Z0-9_]{1,96}")?value:"MESH_CONTROL_ACTION_FAILED";}
