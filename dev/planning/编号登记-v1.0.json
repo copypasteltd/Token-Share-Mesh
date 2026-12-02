@@ -167,7 +167,10 @@
     "querySettlementBatch": "INT-163",
     "getSellerFinanceHistory": "INT-164",
     "getSellerFinanceItems": "INT-165",
-    "getSellerFinanceIssues": "INT-166"
+    "getSellerFinanceIssues": "INT-166",
+    "confirmRentalCleanup": "INT-167",
+    "getRentalCleanup": "INT-168",
+    "getRentalCleanupContext": "INT-169"
   },
   "tables": {
     "acceptances": "DATA-001",
@@ -289,6 +292,8 @@
     "finance_actions": "DATA-117",
     "finance_refund_mirrors": "DATA-118",
     "finance_issues": "DATA-119",
-    "finance_dispatches": "DATA-120"
+    "finance_dispatches": "DATA-120",
+    "rental_cleanup_reports": "DATA-121",
+    "rental_cleanup_decisions": "DATA-122"
   }
 }

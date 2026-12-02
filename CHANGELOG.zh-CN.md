@@ -1,5 +1,7 @@
 # 更新说明
 
+- RLC新增原设备固定ASCII/LF清理签名、完整原会话scope与独立控制上下文、不可变报告/决定及同事务history/outbox/撤权、当前独立OPERATOR停工和残留证据核验、原物理代数CAS释放；拒绝保留隔离，预算不释放。原生端仅凭本机CLEANED历史准备报告，原加密journal网络前保存签名正文和幂等键、UNKNOWN重传原请求、拒绝后显式新报告、父关闭取消并实际join。030仅前向源码、未迁移；新增INT167—169/DATA121—122，169规划控制/230 schema/122平台表/141控制HTTP。所有测试定义未编译运行，完整56任务222子项仍开放；Android报告、独立证据生产/审核台、双方ready/可信小时/付费续租/资金结算及其余完整接线继续待。
+
 - ARI在原手机STANDARD租赁父槽内新增认证素材输入：精确请求字节/有序素材集合/原结果root的HMAC身份、INPUT_PENDING先于目录创建、最多4素材/总32MiB/16KiB块、原journal钥分域AEAD暂存、先force/close再提交水位和同原块比对重放。完整摘要与原key校验后持久领取一次RESERVED执行权，实际LocalEngine.Context.input按role读取、技术格式/recipe合同复核，取消/关闭/BOOT_COUNT恢复清理原素材路径。原pin TLS三操作/客户端及12项测试源码已写，全部未编译运行。不是公开标准SDK/跨设备relay/网络E2E、买方缓存或计费资格；全部56/222、LLM/JNI/ready/可信小时/续租/平台清理ACK及其余接线保持开放，无SQL/迁移/模型/真机/浏览器或新媒体验收。
 
 - AGI新增原手机STANDARD会话的本人可选回环TLS入口：独立AndroidKeyStore EC证书/原根锁/先CREATING后READY，批准固定端口与证书SHA-256，TLS握手核pin后才发送原Bearer及结果钥。原grant逐scope核验、异步RESERVED先于应答、原请求重放不重推理、持久取消/查询/密文块取回、子reaper和监听实际join后才允许父槽清理，原生客户端总截止与关闭等待、完整AES-GCM结果接收/最终摘要/force/close/末状态及失败暂存清理已有源码。新增18项测试定义全未编译运行。入口仅本机、非公开SDK兼容或网络E2E；无可售/可信小时/资金/签收资格。素材/LLM/JNI/ready/续租/平台清理ACK及全部56/222仍开放，无SQL/迁移/真机/模型/浏览器或新媒体验收。

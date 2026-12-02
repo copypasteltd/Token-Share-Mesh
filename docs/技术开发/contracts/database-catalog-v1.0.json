@@ -7,7 +7,7 @@
   "source": "docs/技术开发/database/schema-draft.sql",
   "source_sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1",
   "ddl_statements": 106,
-  "catalog_statements": 507,
+  "catalog_statements": 522,
   "base_table_count": 60,
   "tables": [
     {
@@ -34742,6 +34742,922 @@
           "initially_deferred": false
         }
       ]
+    },
+    {
+      "name": "rental_cleanup_reports",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/030_rental_cleanup_confirmation.sql",
+      "columns": [
+        {
+          "name": "id",
+          "sql": "id p11.entity_id PRIMARY KEY",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "session_id",
+          "sql": "session_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "session_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "order_id",
+          "sql": "order_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "order_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "buyer_id",
+          "sql": "buyer_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "buyer_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "seller_id",
+          "sql": "seller_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "seller_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "device_id",
+          "sql": "device_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "device_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "resource_id",
+          "sql": "resource_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "resource_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "resource_lock_generation",
+          "sql": "resource_lock_generation p11.counter NOT NULL CHECK (resource_lock_generation > 0)",
+          "type": "p11.counter",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "resource_lock_generation"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (resource_lock_generation > 0)",
+              "columns": [
+                "resource_lock_generation"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "execution_manifest_hash",
+          "sql": "execution_manifest_hash p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "execution_manifest_hash"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "cleanup_manifest_hash",
+          "sql": "cleanup_manifest_hash p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "cleanup_manifest_hash"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "expected_session_version",
+          "sql": "expected_session_version bigint NOT NULL CHECK (expected_session_version BETWEEN 1 AND 2147483645)",
+          "type": "bigint",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "expected_session_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (expected_session_version BETWEEN 1 AND 2147483645)",
+              "columns": [
+                "expected_session_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "submitted_session_version",
+          "sql": "submitted_session_version bigint NOT NULL CHECK (submitted_session_version = expected_session_version + 1)",
+          "type": "bigint",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "submitted_session_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (submitted_session_version = expected_session_version + 1)",
+              "columns": [
+                "submitted_session_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "device_public_key",
+          "sql": "device_public_key text NOT NULL CHECK (device_public_key ~ '^[A-Za-z0-9_-]{43}$')",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "device_public_key"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (device_public_key ~ '^[A-Za-z0-9_-]{43}$')",
+              "columns": [
+                "device_public_key"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "device_fingerprint",
+          "sql": "device_fingerprint p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "device_fingerprint"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "key_digest",
+          "sql": "key_digest p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "key_digest"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "request_digest",
+          "sql": "request_digest p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "request_digest"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "signed_request",
+          "sql": "signed_request bytea NOT NULL CHECK (octet_length(signed_request) BETWEEN 1 AND 4096)",
+          "type": "bytea",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "signed_request"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (octet_length(signed_request) BETWEEN 1 AND 4096)",
+              "columns": [
+                "signed_request"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "safe_response",
+          "sql": "safe_response jsonb NOT NULL CHECK (jsonb_typeof(safe_response) = 'object')",
+          "type": "jsonb",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "safe_response"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (jsonb_typeof(safe_response) = 'object')",
+              "columns": [
+                "safe_response"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "reported_at",
+          "sql": "reported_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "reported_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "writer_xact",
+          "sql": "writer_xact xid8 NOT NULL DEFAULT pg_current_xact_id()",
+          "type": "xid8",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "writer_xact"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT pg_current_xact_id()",
+              "columns": [
+                "writer_xact"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (session_id, order_id) REFERENCES p11.rental_sessions (id, order_id)",
+          "columns": [
+            "session_id",
+            "order_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "rental_sessions",
+          "target_columns": [
+            "id",
+            "order_id"
+          ]
+        },
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (session_id, resource_id) REFERENCES p11.rental_sessions (id, resource_id)",
+          "columns": [
+            "session_id",
+            "resource_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "rental_sessions",
+          "target_columns": [
+            "id",
+            "resource_id"
+          ]
+        },
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (order_id, buyer_id, seller_id) REFERENCES p11.orders (id, buyer_id, seller_id)",
+          "columns": [
+            "order_id",
+            "buyer_id",
+            "seller_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "orders",
+          "target_columns": [
+            "id",
+            "buyer_id",
+            "seller_id"
+          ]
+        },
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (resource_id, device_id, seller_id) REFERENCES p11.resources (id, device_id, seller_id)",
+          "columns": [
+            "resource_id",
+            "device_id",
+            "seller_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "resources",
+          "target_columns": [
+            "id",
+            "device_id",
+            "seller_id"
+          ]
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (buyer_id <> seller_id)",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (request_digest = encode(sha256(signed_request), 'hex'))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (device_fingerprint = encode(sha256(decode(translate(device_public_key, '-_', '+/') || '=', 'base64')), 'hex'))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK (encode(decode(translate(device_public_key, '-_', '+/') || '=', 'base64'), 'base64') = translate(device_public_key, '-_', '+/') || '=')",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (session_id, expected_session_version)",
+          "columns": [
+            "session_id",
+            "expected_session_version"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (id, session_id)",
+          "columns": [
+            "id",
+            "session_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
+    },
+    {
+      "name": "rental_cleanup_decisions",
+      "schema": "p11",
+      "source": "docs/技术开发/database/migrations/030_rental_cleanup_confirmation.sql",
+      "columns": [
+        {
+          "name": "id",
+          "sql": "id p11.entity_id PRIMARY KEY",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_PRIMARY",
+              "name": null,
+              "sql": "PRIMARY KEY",
+              "columns": [
+                "id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "report_id",
+          "sql": "report_id p11.entity_id NOT NULL UNIQUE",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "report_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_UNIQUE",
+              "name": null,
+              "sql": "UNIQUE",
+              "columns": [
+                "report_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "session_id",
+          "sql": "session_id p11.entity_id NOT NULL",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "session_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "reviewer_id",
+          "sql": "reviewer_id p11.entity_id NOT NULL REFERENCES p11.users (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "reviewer_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.users (id)",
+              "columns": [
+                "reviewer_id"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "users",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "decision",
+          "sql": "decision text NOT NULL CHECK (decision IN ('CONFIRMED', 'REJECTED'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "decision"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (decision IN ('CONFIRMED', 'REJECTED'))",
+              "columns": [
+                "decision"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "reason_code",
+          "sql": "reason_code text NOT NULL CHECK (reason_code IN ('ORIGINAL_CLEANUP_CORROBORATED', 'INSUFFICIENT_EVIDENCE', 'ORIGINAL_RESIDUALS_UNRESOLVED'))",
+          "type": "text",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "reason_code"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (reason_code IN ('ORIGINAL_CLEANUP_CORROBORATED', 'INSUFFICIENT_EVIDENCE', 'ORIGINAL_RESIDUALS_UNRESOLVED'))",
+              "columns": [
+                "reason_code"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "session_version",
+          "sql": "session_version bigint NOT NULL CHECK (session_version BETWEEN 3 AND 2147483647)",
+          "type": "bigint",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "session_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (session_version BETWEEN 3 AND 2147483647)",
+              "columns": [
+                "session_version"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "stopped_evidence_ref",
+          "sql": "stopped_evidence_ref p11.entity_id REFERENCES p11.evidence (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.evidence (id)",
+              "columns": [
+                "stopped_evidence_ref"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "evidence",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "residual_evidence_ref",
+          "sql": "residual_evidence_ref p11.entity_id REFERENCES p11.evidence (id)",
+          "type": "p11.entity_id",
+          "constraints": [
+            {
+              "kind": "CONSTR_FOREIGN",
+              "name": null,
+              "sql": "REFERENCES p11.evidence (id)",
+              "columns": [
+                "residual_evidence_ref"
+              ],
+              "deferrable": false,
+              "initially_deferred": false,
+              "target_table": "evidence",
+              "target_columns": [
+                "id"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "key_digest",
+          "sql": "key_digest p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "key_digest"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "request_digest",
+          "sql": "request_digest p11.sha256_hex NOT NULL",
+          "type": "p11.sha256_hex",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "request_digest"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "safe_response",
+          "sql": "safe_response jsonb NOT NULL CHECK (jsonb_typeof(safe_response) = 'object')",
+          "type": "jsonb",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "safe_response"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_CHECK",
+              "name": null,
+              "sql": "CHECK (jsonb_typeof(safe_response) = 'object')",
+              "columns": [
+                "safe_response"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "decided_at",
+          "sql": "decided_at timestamptz NOT NULL",
+          "type": "timestamptz",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "decided_at"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        },
+        {
+          "name": "writer_xact",
+          "sql": "writer_xact xid8 NOT NULL DEFAULT pg_current_xact_id()",
+          "type": "xid8",
+          "constraints": [
+            {
+              "kind": "CONSTR_NOTNULL",
+              "name": null,
+              "sql": "NOT NULL",
+              "columns": [
+                "writer_xact"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            },
+            {
+              "kind": "CONSTR_DEFAULT",
+              "name": null,
+              "sql": "DEFAULT pg_current_xact_id()",
+              "columns": [
+                "writer_xact"
+              ],
+              "deferrable": false,
+              "initially_deferred": false
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "kind": "CONSTR_FOREIGN",
+          "name": null,
+          "sql": "FOREIGN KEY (report_id, session_id) REFERENCES p11.rental_cleanup_reports (id, session_id)",
+          "columns": [
+            "report_id",
+            "session_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false,
+          "target_table": "rental_cleanup_reports",
+          "target_columns": [
+            "id",
+            "session_id"
+          ]
+        },
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (session_id, session_version)",
+          "columns": [
+            "session_id",
+            "session_version"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_UNIQUE",
+          "name": null,
+          "sql": "UNIQUE (id, session_id)",
+          "columns": [
+            "id",
+            "session_id"
+          ],
+          "deferrable": false,
+          "initially_deferred": false
+        },
+        {
+          "kind": "CONSTR_CHECK",
+          "name": null,
+          "sql": "CHECK ((decision = 'CONFIRMED' AND reason_code = 'ORIGINAL_CLEANUP_CORROBORATED' AND stopped_evidence_ref IS NOT NULL AND residual_evidence_ref IS NOT NULL AND stopped_evidence_ref <> residual_evidence_ref) OR (decision = 'REJECTED' AND reason_code IN ('INSUFFICIENT_EVIDENCE', 'ORIGINAL_RESIDUALS_UNRESOLVED') AND stopped_evidence_ref IS NULL AND residual_evidence_ref IS NULL))",
+          "columns": [],
+          "deferrable": false,
+          "initially_deferred": false
+        }
+      ]
     }
   ],
   "foreign_keys": [
@@ -39784,6 +40700,140 @@
       "target_columns": [
         "id"
       ]
+    },
+    {
+      "table": "rental_cleanup_reports",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (session_id, order_id) REFERENCES p11.rental_sessions (id, order_id)",
+      "columns": [
+        "session_id",
+        "order_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "rental_sessions",
+      "target_columns": [
+        "id",
+        "order_id"
+      ]
+    },
+    {
+      "table": "rental_cleanup_reports",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (session_id, resource_id) REFERENCES p11.rental_sessions (id, resource_id)",
+      "columns": [
+        "session_id",
+        "resource_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "rental_sessions",
+      "target_columns": [
+        "id",
+        "resource_id"
+      ]
+    },
+    {
+      "table": "rental_cleanup_reports",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (order_id, buyer_id, seller_id) REFERENCES p11.orders (id, buyer_id, seller_id)",
+      "columns": [
+        "order_id",
+        "buyer_id",
+        "seller_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "orders",
+      "target_columns": [
+        "id",
+        "buyer_id",
+        "seller_id"
+      ]
+    },
+    {
+      "table": "rental_cleanup_reports",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (resource_id, device_id, seller_id) REFERENCES p11.resources (id, device_id, seller_id)",
+      "columns": [
+        "resource_id",
+        "device_id",
+        "seller_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "resources",
+      "target_columns": [
+        "id",
+        "device_id",
+        "seller_id"
+      ]
+    },
+    {
+      "table": "rental_cleanup_decisions",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.users (id)",
+      "columns": [
+        "reviewer_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "users",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "rental_cleanup_decisions",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.evidence (id)",
+      "columns": [
+        "stopped_evidence_ref"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "evidence",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "rental_cleanup_decisions",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "REFERENCES p11.evidence (id)",
+      "columns": [
+        "residual_evidence_ref"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "evidence",
+      "target_columns": [
+        "id"
+      ]
+    },
+    {
+      "table": "rental_cleanup_decisions",
+      "kind": "CONSTR_FOREIGN",
+      "name": null,
+      "sql": "FOREIGN KEY (report_id, session_id) REFERENCES p11.rental_cleanup_reports (id, session_id)",
+      "columns": [
+        "report_id",
+        "session_id"
+      ],
+      "deferrable": false,
+      "initially_deferred": false,
+      "target_table": "rental_cleanup_reports",
+      "target_columns": [
+        "id",
+        "session_id"
+      ]
     }
   ],
   "indexes": [
@@ -40686,6 +41736,29 @@
         "CreateTrigStmt",
         "CreateTrigStmt",
         "CreateTrigStmt",
+        "CreateTrigStmt"
+      ],
+      "runtime_validation_in_this_build": "NOT_EXECUTED"
+    },
+    {
+      "source": "docs/技术开发/database/migrations/030_rental_cleanup_confirmation.sql",
+      "source_sha256": "279c610ce2520144c004361b75a2b7bedb2b8b2a1b910286a1dae9ebf64662bc",
+      "statement_count": 15,
+      "statement_types": [
+        "CreateStmt",
+        "CreateStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
+        "CreateFunctionStmt",
+        "CreateTrigStmt",
+        "CreateTrigStmt",
+        "CreateFunctionStmt",
         "CreateTrigStmt"
       ],
       "runtime_validation_in_this_build": "NOT_EXECUTED"

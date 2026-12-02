@@ -1,0 +1,425 @@
+{
+  "schema": "p11.rental-cleanup-source/1",
+  "authority": "docs/技术开发/附录-原租赁清理签名与独立物理确认源码.md",
+  "phase": "CODE_FIRST",
+  "requirements": [
+    {
+      "id": "RLC-001",
+      "title": "原C2C范围",
+      "constraint": "原order/buyer/seller/device/session/resource/generation/environment/manifest完整绑定，禁止跨卖家或新执行",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-002",
+      "title": "签名分域",
+      "constraint": "P11_RENTAL_DEVICE_CLEANUP_ED25519_1固定ASCII/LF，有序完整scope、version、真事实及cleanup SHA，末尾LF",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-003",
+      "title": "独立摘要",
+      "constraint": "执行manifest hash与真实cleanup hash分义，不以两个相同hash冒充真实清理",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-004",
+      "title": "原设备钥",
+      "constraint": "独立控制Ed25519当前公钥与fingerprint复核；私钥公私半部一致，base64url64签名",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-005",
+      "title": "原版本",
+      "constraint": "公开VERSION2147483647上限，报告最多2147483645，决定保留下一版；generation canonical BIGINT",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-006",
+      "title": "报告前置",
+      "constraint": "只接受原已STOPPING/QUARANTINED并有durable stopped_at的owner，不凭TTL或连接退出",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-007",
+      "title": "真实本机账证",
+      "constraint": "原生端只从CLEANED历史及完整原manifest/approval生成报告，不借后续物理owner",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-008",
+      "title": "独立控制context",
+      "constraint": "原签名设备通过预先批准control origin读取，逐字段核原scope；不是平台回包签名/执行权",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-009",
+      "title": "当前角色",
+      "constraint": "写报告及原重放都重新核当前设备/卖家角色/公钥；拒绝匿名买方伪造",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-010",
+      "title": "原幂等",
+      "constraint": "原主体/operation/resource/key/body；同版本换key或改body冲突",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-011",
+      "title": "先保存后发送",
+      "constraint": "原生AEAD日志持久保存精确签名business body和原key，才允许网络发送",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-012",
+      "title": "UNKNOWN",
+      "constraint": "未知或503保留原记录；不刷新context、不换原key、不重新推理/收费",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-013",
+      "title": "transport proof",
+      "constraint": "每次传输新nonce和完整method/URI/body/header绑定，business signature不变",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-014",
+      "title": "原报告",
+      "constraint": "不可变report保存原public/fingerprint/request digest/signed bytes、安全收据和原tuple",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-015",
+      "title": "待核验",
+      "constraint": "报告仅转CLEANING/PENDING，撤所有应用grant；保留原物理owner和全预算",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-016",
+      "title": "独立审核",
+      "constraint": "当前OPERATOR及rental:cleanup:review，审核人不得等于buyer或seller",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-017",
+      "title": "两份证据",
+      "constraint": "RENTAL_WORK_STOPPED与RENTAL_RESIDUALS_CLEARED distinct current APPROVED引用",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-018",
+      "title": "原证据scope",
+      "constraint": "完整session/order/双方/device/resource/gen/env/plan/cleanup/report/digest绑定",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-019",
+      "title": "证据时序",
+      "constraint": "证据created_at不早于报告，valid_from/valid_until覆盖审核与提交；无证据不能成功",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-020",
+      "title": "证据审核人",
+      "constraint": "每份证据reviewed_by为当前独立OPERATOR，非buyer/seller且当前有效",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-021",
+      "title": "审核锁",
+      "constraint": "原order/session/resource与证据/审核人/角色行锁保证撤销不能与决定穿插",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-022",
+      "title": "不变决定",
+      "constraint": "每报告只允许一条不可变CONFIRMED/REJECTED决定，明确reason与原version",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-023",
+      "title": "确认原子",
+      "constraint": "归档重验签名、原cleanup摘要、submitted version、未决定、当前CLEANING及全部grant已撤销",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-024",
+      "title": "精准释放",
+      "constraint": "同事务先原决定与CLOSED，再原resource/session/generation/CLEANING CAS FREE，无代数回绕",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-025",
+      "title": "提交屏障",
+      "constraint": "数据库deferred检查原会话/history/outbox/revocation/physical；提交时证据/角色仍有效",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-026",
+      "title": "拒绝隔离",
+      "constraint": "REJECTED保留QUARANTINED/FAILED及原物理owner，明确不足证据或残留未明原因",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-027",
+      "title": "显式重报",
+      "constraint": "只有持久原REJECTED及同原清理账证/current version，明确重报新签名；旧报告保留",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-028",
+      "title": "资金分离",
+      "constraint": "无budget release/可信usage/费用/退款/支付状态写；物理FREE不代表资金成功",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-029",
+      "title": "安全回执",
+      "constraint": "固定profile/scope/report/digest/clock，PENDING/CONFIRMED/REJECTED版本及字段严格一致",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-030",
+      "title": "完整字段",
+      "constraint": "false physical/budget也要求出现，拒绝重复/unknown/null/scalar别名，bounded16384",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-031",
+      "title": "原回执变化",
+      "constraint": "只允许原PENDING向同原终态前进，已保存终态不得由迟到回包改写",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-032",
+      "title": "只读状态",
+      "constraint": "原当前身份查询latest immutable receipt，归档业务签名重验；状态读取不授执行/资金",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-033",
+      "title": "日志容量",
+      "constraint": "最多16原报告/最多4在途control调用/35秒总期限，满或poisoned停新操作",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-034",
+      "title": "父关闭",
+      "constraint": "同journal关闭先阻止新报告/撤权并取消全部报告请求，实际WaitGroup后释放钥和根",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-035",
+      "title": "真实入口",
+      "constraint": "四清理HTTP同已有rental Service，原生两个明确CLI命令，无另起产品服务",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-036",
+      "title": "契约权威",
+      "constraint": "改scripts白皮书契约源，INT167—169 DATA121—122追加不回收，重新生成映射",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-037",
+      "title": "前向迁移",
+      "constraint": "030双份原字节和SHA source登记；001—029及端侧DDL原字节不改",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-038",
+      "title": "测试源码",
+      "constraint": "协议签名/回执、当前鉴权/重放、原生AEAD/UNKNOWN/join、数据库原子和预算分别定义",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-039",
+      "title": "未代替生产证据",
+      "constraint": "构造approved SQL或合成HTTP不证明真实停工/残留/可售/真实资金；证据生产工作台仍待",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RLC-040",
+      "title": "完整范围",
+      "constraint": "同一R026完整56/222保持ACTIVE；CF02后统一验证，DEV55延后/DEV32无证明OFF",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    }
+  ],
+  "tests": [
+    {
+      "id": "RLC-T001",
+      "name": "TestRentalCleanupFixedMessageAndDeterministicOriginalSignature",
+      "source": "dev/src/client/protocol/rentalaccess/cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T002",
+      "name": "TestRentalCleanupEveryScopeFieldAndAssertionIsBound",
+      "source": "dev/src/client/protocol/rentalaccess/cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T003",
+      "name": "TestRentalCleanupRejectsOverflowAliasesAndInconsistentSigningKey",
+      "source": "dev/src/client/protocol/rentalaccess/cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T004",
+      "name": "TestRentalCleanupReceiptCannotReleaseFundsOrPendingPhysicalOwner",
+      "source": "dev/src/client/protocol/rentalaccess/cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T005",
+      "name": "TestRentalCleanupReceiptStrictDecodeRequiresFalseAuthorityFields",
+      "source": "dev/src/client/protocol/rentalaccess/cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T006",
+      "name": "TestRentalCleanupContextIsStoppedOriginalMetadataNotExecution",
+      "source": "dev/src/client/protocol/rentalaccess/cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T007",
+      "name": "TestNativeCleanupOriginalSignatureBodyKeyAndFreshTransportNonce",
+      "source": "dev/src/client/protocol/devicecontrol/rental_cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T008",
+      "name": "TestNativeCleanupContextRejectsChangedOriginalScope",
+      "source": "dev/src/client/protocol/devicecontrol/rental_cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T009",
+      "name": "TestRentalCleanupReportOnlyEntersPendingAndPreservesClockBudget",
+      "source": "dev/src/internal/rental/cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T010",
+      "name": "TestRentalCleanupReportRejectsStaleAndWrongPhysicalOwner",
+      "source": "dev/src/internal/rental/cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T011",
+      "name": "TestRentalCleanupConfirmationBindsExecutionPlanSeparateFromCleanupDigest",
+      "source": "dev/src/internal/rental/cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T012",
+      "name": "TestRentalCleanupIndependentDecisionRequiresDistinctEvidenceAndBoundReason",
+      "source": "dev/src/internal/rental/cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T013",
+      "name": "TestRentalCleanupReceiptHasNoSyntheticUsageChargeOrFundRelease",
+      "source": "dev/src/internal/rental/cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T014",
+      "name": "TestNodeCleanupLostReceiptReopensExactOriginalBusinessRequest",
+      "source": "dev/src/client/node/rental_cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T015",
+      "name": "TestNodeCleanupJournalCloseCancelsAndJoinsOriginalUse",
+      "source": "dev/src/client/node/rental_cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T016",
+      "name": "TestNodeCleanupReceiptOnlyMovesOriginalPendingTowardImmutableDecision",
+      "source": "dev/src/client/node/rental_cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T017",
+      "name": "TestRentalCleanupReportIsImmutablePendingAndCannotUnlockOrReleaseBudget",
+      "source": "dev/src/tests/integration/rental_cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T018",
+      "name": "TestRentalCleanupRequiresDistinctCurrentIndependentEvidenceBeforeExactPhysicalRelease",
+      "source": "dev/src/tests/integration/rental_cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T019",
+      "name": "TestRentalCleanupRejectionRetainsOwnerAndNewOriginalReportNeedsNewVersion",
+      "source": "dev/src/tests/integration/rental_cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T020",
+      "name": "TestRentalCleanupWrongOriginalSignatureAndLiveContextCannotEnterCleaning",
+      "source": "dev/src/tests/integration/rental_cleanup_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T021",
+      "name": "TestHTTPRentalCleanupRoutesRequireCurrentIdentity",
+      "source": "dev/src/api/tests/rental_cleanup_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T022",
+      "name": "TestHTTPRentalCleanupMissingHostCannotFabricateReceipt",
+      "source": "dev/src/api/tests/rental_cleanup_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T023",
+      "name": "TestHTTPRentalCleanupCookieWritesKeepCSRFProtection",
+      "source": "dev/src/api/tests/rental_cleanup_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RLC-T024",
+      "name": "TestHTTPRentalCleanupRejectsQueryBeforeDisabledService",
+      "source": "dev/src/api/tests/rental_cleanup_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "platform_controls": [
+    {
+      "operation_id": "recordRentalCleanup",
+      "id": "INT-072"
+    },
+    {
+      "operation_id": "confirmRentalCleanup",
+      "id": "INT-167"
+    },
+    {
+      "operation_id": "getRentalCleanup",
+      "id": "INT-168"
+    },
+    {
+      "operation_id": "getRentalCleanupContext",
+      "id": "INT-169"
+    }
+  ],
+  "tables": [
+    "DATA-121",
+    "DATA-122"
+  ],
+  "remaining": [
+    "Android原已清理会话的business signature/journal原报告重传及真实owner/controller消费者；本RLC不声称Android清理ACK已接通",
+    "独立物理停工/残留证据实际生产、审核和撤销工作台；不能以设备自报或测试SQL构造证据代替",
+    "双方ready生产/独立可用区间和可信小时计量、付费续租及其资金和原条款应用",
+    "预算/计量资格/累计账务/费用退款与真实个人卖家收款佣金到账对账；物理槽释放不代替资金关闭",
+    "公开标准媒体SDK/跨设备原会话relay/买方配对UI，Android LLM/音频/3D/JNI E2E及本地分段缓存",
+    "低权限完整原生运行包、跨平台LM Studio/实际配方、全局内存磁盘背压、旧进程/丢钥/路径冲突/历史明确恢复",
+    "同一R026其余全56/222生产/接线和测试源码；CF02全量后集中构建测试修复/适用真实组合/媒体及最终源码交付"
+  ],
+  "product_validation": "NOT_RUN"
+}

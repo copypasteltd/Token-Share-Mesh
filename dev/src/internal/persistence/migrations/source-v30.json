@@ -1,0 +1,7 @@
+{
+  "source": "docs/技术开发/database/migrations/030_rental_cleanup_confirmation.sql",
+  "source_sha256": "279c610ce2520144c004361b75a2b7bedb2b8b2a1b910286a1dae9ebf64662bc",
+  "migration": "030_rental_cleanup_confirmation.sql",
+  "migration_sha256": "279c610ce2520144c004361b75a2b7bedb2b8b2a1b910286a1dae9ebf64662bc",
+  "policy": "030 original rental cleanup: signed original device assertion, independent current evidence and physical generation CAS; no budget release; SOURCE_ONLY and unapplied"
+}

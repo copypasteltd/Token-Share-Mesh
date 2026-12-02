@@ -399,7 +399,7 @@ func Tick(s Session, r ResourceSnapshot, now time.Time, buyerDisconnectedAt *tim
 }
 
 type CleanupProof struct {
-	Session, Generation, ManifestHash                               string
+	Session, Generation, ManifestHash, ExecutionManifestHash        string
 	WorkStopped, TokensRevoked, WorkspaceCleared, ResidualsVerified bool
 }
 
@@ -407,7 +407,7 @@ type CleanupProof struct {
 // residue checks must be corroborated before constructing this proof; neither
 // TTL, HTTP close, missing PID nor the owner's assertion supplies those facts.
 func CloseAfterCleanup(s Session, expected int64, r ResourceSnapshot, p CleanupProof) (Session, error) {
-	if s.revision(expected) != nil || !r.owned(s) || (s.State != "STOPPING" && s.State != "CLEANING" && s.State != "QUARANTINED") || (r.Phase != "STOPPING" && r.Phase != "CLEANING" && r.Phase != "QUARANTINED") || p.Session != s.ID || p.Generation != s.Generation || !executionlease.Hash(p.ManifestHash) {
+	if s.revision(expected) != nil || !r.owned(s) || (s.State != "STOPPING" && s.State != "CLEANING" && s.State != "QUARANTINED") || (r.Phase != "STOPPING" && r.Phase != "CLEANING" && r.Phase != "QUARANTINED") || p.Session != s.ID || p.Generation != s.Generation || !executionlease.Hash(p.ManifestHash) || !executionlease.Hash(p.ExecutionManifestHash) || p.ExecutionManifestHash != s.Contract.ManifestHash {
 		return Session{}, ErrSession
 	}
 	s = s.clone()

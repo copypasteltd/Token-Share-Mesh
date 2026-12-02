@@ -312,6 +312,34 @@
       "anonymous": false
     },
     {
+      "operation_id": "getRentalCleanupContext",
+      "method": "GET",
+      "path": "/runner/rental-sessions/{session_id}/cleanup-context",
+      "handler": "getRentalCleanupContext",
+      "anonymous": false
+    },
+    {
+      "operation_id": "recordRentalCleanup",
+      "method": "POST",
+      "path": "/rental-sessions/{session_id}/cleanup",
+      "handler": "recordRentalCleanup",
+      "anonymous": false
+    },
+    {
+      "operation_id": "confirmRentalCleanup",
+      "method": "POST",
+      "path": "/rental-sessions/{session_id}/cleanup/confirm",
+      "handler": "confirmRentalCleanup",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getRentalCleanup",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/cleanup",
+      "handler": "getRentalCleanup",
+      "anonymous": false
+    },
+    {
       "operation_id": "recordRentalDeviceReady",
       "method": "POST",
       "path": "/rental-sessions/{session_id}/device-ready",

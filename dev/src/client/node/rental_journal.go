@@ -1,6 +1,7 @@
 package node
 
 import (
+	"context"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
@@ -33,6 +34,7 @@ type rentalJournalState struct {
 	Binding      string                    `json:"binding_digest"`
 	Entries      []rentalEntry             `json:"anchors"`
 	Preparations []rentalPreparationRecord `json:"rental_preparations,omitempty"`
+	Cleanups     []rentalCleanupRecord     `json:"cleanup_reports,omitempty"`
 }
 
 // RentalJournal shares the original node's OS process lock and private root;
@@ -40,16 +42,18 @@ type rentalJournalState struct {
 // OS-protected node master and an explicitly initialized random journal ID.
 // The parent Store must outlive it. No Bearer, prompt or result is persisted.
 type RentalJournal struct {
-	mu        sync.Mutex
-	node      *Store
-	key       []byte
-	s         rentalJournalState
-	active    map[string]bool
-	controls  map[*RentalControl]bool
-	closeOnce sync.Once
-	closing   bool
-	closed    bool
-	poisoned  bool
+	mu          sync.Mutex
+	node        *Store
+	key         []byte
+	s           rentalJournalState
+	active      map[string]bool
+	controls    map[*RentalControl]bool
+	cleanupUses map[string]context.CancelFunc
+	cleanupWG   sync.WaitGroup
+	closeOnce   sync.Once
+	closing     bool
+	closed      bool
+	poisoned    bool
 }
 
 func (s *Store) rentalBinding() string {
@@ -143,12 +147,19 @@ func (s *Store) OpenRentalJournal() (*RentalJournal, error) {
 		}
 		seen[e.Expected.Grant] = true
 	}
+	if j.validateCleanupsLocked() != nil {
+		j.Close()
+		return nil, ErrRentalJournal
+	}
 	s.rentals = j
 	return j, nil
 }
 
 func (j *RentalJournal) persistLocked() error {
 	if j.closed || j.poisoned || j.node.root == nil || len(j.s.Entries) > MaximumRentalAnchors || len(j.s.Preparations) > MaximumRentalPreparations {
+		return ErrRentalJournal
+	}
+	if j.validateCleanupsLocked() != nil {
 		return ErrRentalJournal
 	}
 	plain, err := json.Marshal(j.s)
@@ -193,12 +204,20 @@ func (j *RentalJournal) Close() {
 		for control := range j.controls {
 			controls = append(controls, control)
 		}
+		cancels := make([]context.CancelFunc, 0, len(j.cleanupUses))
+		for _, cancel := range j.cleanupUses {
+			cancels = append(cancels, cancel)
+		}
 		j.mu.Unlock()
+		for _, cancel := range cancels {
+			cancel()
+		}
 		// Do not hold journal.mu while a window flushes its permanent STOP. The
 		// original root/process lock remains held until every child key is closed.
 		for _, control := range controls {
 			control.Close()
 		}
+		j.cleanupWG.Wait()
 		j.mu.Lock()
 		j.closed = true
 		clear(j.key)

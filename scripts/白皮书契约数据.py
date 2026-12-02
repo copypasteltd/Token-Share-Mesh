@@ -936,7 +936,7 @@ def extend_endpoint_directory_contracts(api: dict) -> dict:
 
 
 def make_openapi() -> dict:
-    return extend_original_seller_finance_contracts(extend_original_dispute_contracts(extend_trade_reputation_contracts(extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer())))))))
+    return extend_rental_cleanup_contracts(extend_original_seller_finance_contracts(extend_original_dispute_contracts(extend_trade_reputation_contracts(extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer()))))))))
 
 
 def extend_blind_transfer_contracts(api: dict) -> dict:
@@ -1318,6 +1318,57 @@ def extend_original_seller_finance_contracts(api: dict) -> dict:
         paths.setdefault(path,{})[method]=item
     return api
 
+
+
+def extend_rental_cleanup_contracts(api: dict) -> dict:
+    """RLC original device assertions and separately reviewed physical cleanup.
+    Source-only. No evidence production, trusted meter, budget or funds release.
+    """
+    s,paths=api['components']['schemas'],api['paths']
+    version={'type':'integer','minimum':1,'maximum':2147483645}
+    generation={'type':'string','pattern':'^[1-9][0-9]{0,18}$','maxLength':19,
+        'description':'Canonical positive BIGINT, at most 9223372036854775807.'}
+    s['RentalCleanupWrite']=obj({'expected_version':version,'resource_lock_generation':generation,
+        'work_stopped':{'const':True},'tokens_revoked':{'const':True},'workspace_cleared':{'const':True},
+        'cleanup_manifest_hash':HASH,'signature_profile_id':{'const':'P11_RENTAL_DEVICE_CLEANUP_ED25519_1'},
+        'signature':{'type':'string','pattern':'^[A-Za-z0-9_-]{86}$','minLength':86,'maxLength':86}},
+        description='Original current device ED25519 business signature over fixed ASCII/LF scope and original cleanup digest. This is only a device assertion: receipt is CLEANING/PENDING; it cannot release physical ownership or budget. Failure never fabricates this successful assertion.')
+    s['RentalCleanupScope']=obj({**{key:ID for key in ['session_id','order_id','buyer_id','seller_id','device_id','resource_id','environment_revision']},
+        'resource_lock_generation':generation,'kernel_environment_digest':HASH,'execution_manifest_hash':HASH})
+    s['RentalCleanupContext']=obj({'profile_id':{'const':'P11_RENTAL_CLEANUP_CONTEXT_1'},'scope':ref('RentalCleanupScope'),
+        'session_version':version,'state':enum('STOPPING','QUARANTINED'),'cleanup_state':enum('PENDING','FAILED'),'stopped_at':TIME},
+        description='Read over independently provisioned control origin by original signed device; not a platform-signed response or execution/cleanup authority. Must match independently approved original scope.')
+    fields={'profile_id':{'const':'P11_RENTAL_CLEANUP_REPORT_1'},'report_id':ID,'scope':ref('RentalCleanupScope'),
+        'session':ref('RentalSession'),'verification_state':enum('PENDING','CONFIRMED','REJECTED'),
+        'cleanup_manifest_hash':HASH,'report_digest':HASH,'reported_at':TIME,'decision_id':ID,
+        'physical_released':BOOL,'budget_released':{'const':False}}
+    s['RentalCleanupReceipt']=obj(fields,[key for key in fields if key!='decision_id'],
+        description='Immutable original report or independent decision. PENDING cannot release; CONFIRMED releases only the matching physical generation after current independent stopped-work/residual evidence, revocation and same-transaction history/event. Budget/meter/charge/refund stay separate.')
+    decision_version={'type':'integer','minimum':2,'maximum':2147483646}
+    s['RentalCleanupReviewWrite']=obj({'expected_version':decision_version,'report_id':ID,'decision':enum('CONFIRMED','REJECTED'),
+        'reason_code':enum('ORIGINAL_CLEANUP_CORROBORATED','INSUFFICIENT_EVIDENCE','ORIGINAL_RESIDUALS_UNRESOLVED'),
+        'stopped_evidence_ref':ID,'residual_evidence_ref':ID},['expected_version','report_id','decision','reason_code'],
+        oneOf=[{'properties':{'decision':{'const':'CONFIRMED'},'reason_code':{'const':'ORIGINAL_CLEANUP_CORROBORATED'}},'required':['stopped_evidence_ref','residual_evidence_ref']},
+            {'properties':{'decision':{'const':'REJECTED'},'reason_code':enum('INSUFFICIENT_EVIDENCE','ORIGINAL_RESIDUALS_UNRESOLVED')},'not':{'anyOf':[{'required':['stopped_evidence_ref']},{'required':['residual_evidence_ref']}]}}],
+        description='Independent current OPERATOR user, different from original buyer and seller. Confirmation requires two distinct current approved evidence refs fully bound to original report/plan/generation and reviewer roles. No direct device approval.')
+    rows=[('/rental-sessions/{session_id}/cleanup','post','recordRentalCleanup','RentalCleanupWrite','RentalCleanupReceipt','device:rental'),
+        ('/rental-sessions/{session_id}/cleanup/confirm','post','confirmRentalCleanup','RentalCleanupReviewWrite','RentalCleanupReceipt','rental:cleanup:review'),
+        ('/rental-sessions/{session_id}/cleanup','get','getRentalCleanup',None,'RentalCleanupReceipt','rental:read'),
+        ('/runner/rental-sessions/{session_id}/cleanup-context','get','getRentalCleanupContext',None,'RentalCleanupContext','device:rental')]
+    for path,method,operation,request,response,scope in rows:
+        params=[{'in':'path','name':'session_id','required':True,'schema':ID}]
+        if method=='post':params.append({'in':'header','name':'Idempotency-Key','required':True,'schema':{'type':'string','minLength':8,'maxLength':128}})
+        item={'operationId':operation,'tags':['Rental'],'summary':operation,'description':'Original rental cleanup: signed device assertion, independent physical confirmation, original immutable recovery; no budget or fund release.',
+            'security':[{'BearerAuth':[]}]+([{'BrowserCookie':[]}] if scope!='device:rental' else []),
+            'x-required-scopes':[scope],'x-source-status':'SOURCE_ONLY_UNCOMPILED_UNEXECUTED','parameters':params,
+            'responses':{'200':{'description':'Safe original cleanup metadata; receipt, independent verification and financial qualification are separate.','content':{'application/json':{'schema':ref(response)}}},
+                **{str(code):{'$ref':'#/components/responses/'+str(code)} for code in [400,401,403,404,409,429,503]}}}
+        if request:item['requestBody']={'required':True,'content':{'application/json':{'schema':ref(request)}}}
+        if scope=='device:rental':item['x-device-proof-profile']='P11_DEVICE_ED25519_1'
+        if operation=='getRentalCleanup':item['x-scope-alternatives']=['current original signed device: device:rental','current independent OPERATOR: rental:cleanup:review','current original buyer/seller: rental:read']
+        if scope!='device:rental':item['x-browser-csrf']='Exact Origin and current session-bound CSRF on writes'
+        paths.setdefault(path,{})[method]=item
+    return api
 
 def make_cipher_schema() -> dict:
     context = obj({"contract_hash": HASH, "order_id": ID, "seller_id": ID, "recipient_id": ID,

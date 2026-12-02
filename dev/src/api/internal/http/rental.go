@@ -209,6 +209,74 @@ func (s *Server) confirmRentalControl(w http.ResponseWriter, r *http.Request, a 
 	writeJSON(w, http.StatusOK, v.Receipt)
 }
 
+func (s *Server) recordRentalCleanup(w http.ResponseWriter, r *http.Request, a actor) {
+	if !s.noQuery(w, r) || !s.rentalAvailable(w, r) {
+		return
+	}
+	var in rentalaccess.CleanupWrite
+	if !s.body(w, r, &in) {
+		return
+	}
+	key, ok := s.idempotency(w, r)
+	if !ok {
+		return
+	}
+	v, e := s.c.Rentals.RecordCleanup(r.Context(), a.p, rentalID(r), in, key)
+	if e != nil {
+		s.appError(w, r, e)
+		return
+	}
+	cleanupResponse(w, v)
+}
+func (s *Server) confirmRentalCleanup(w http.ResponseWriter, r *http.Request, a actor) {
+	if !s.noQuery(w, r) || !s.rentalAvailable(w, r) {
+		return
+	}
+	var in rental.CleanupReviewWrite
+	if !s.body(w, r, &in) {
+		return
+	}
+	key, ok := s.idempotency(w, r)
+	if !ok {
+		return
+	}
+	v, e := s.c.Rentals.ConfirmCleanup(r.Context(), a.p, rentalID(r), in, key)
+	if e != nil {
+		s.appError(w, r, e)
+		return
+	}
+	cleanupResponse(w, v)
+}
+func (s *Server) getRentalCleanupContext(w http.ResponseWriter, r *http.Request, a actor) {
+	if !s.noQuery(w, r) || !s.rentalAvailable(w, r) {
+		return
+	}
+	v, e := s.c.Rentals.CleanupContext(r.Context(), a.p, rentalID(r))
+	if e != nil {
+		s.appError(w, r, e)
+		return
+	}
+	writeJSON(w, http.StatusOK, v)
+}
+func (s *Server) getRentalCleanup(w http.ResponseWriter, r *http.Request, a actor) {
+	if !s.noQuery(w, r) || !s.rentalAvailable(w, r) {
+		return
+	}
+	v, e := s.c.Rentals.CleanupStatus(r.Context(), a.p, rentalID(r))
+	if e != nil {
+		s.appError(w, r, e)
+		return
+	}
+	cleanupResponse(w, v)
+}
+func cleanupResponse(w http.ResponseWriter, v rental.CleanupView) {
+	if v.Replayed {
+		w.Header().Set("Idempotency-Replayed", "true")
+	}
+	w.Header().Set("ETag", strconv.Quote(strconv.FormatInt(v.Session.Version, 10)))
+	writeJSON(w, http.StatusOK, v)
+}
+
 func (s *Server) getRentalGrantExpectation(w http.ResponseWriter, r *http.Request, a actor) {
 	if !s.noQuery(w, r) || !s.rentalAvailable(w, r) {
 		return

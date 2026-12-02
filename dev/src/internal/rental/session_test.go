@@ -164,7 +164,7 @@ func TestRentalDeadlineDisconnectAndCleanupKeepUnknownOwner(t *testing.T) {
 	if e != nil || stopped.State != "STOPPING" || !stopped.Stopped.Equal(s.Started.Add(70*time.Second)) || stopped.Cleanup != "PENDING" {
 		t.Fatal("detection delay increased billable upper bound", stopped, e)
 	}
-	p := rental.CleanupProof{Session: s.ID, Generation: s.Generation, ManifestHash: strings.Repeat("d", 64), WorkStopped: true, TokensRevoked: true, WorkspaceCleared: true}
+	p := rental.CleanupProof{Session: s.ID, Generation: s.Generation, ManifestHash: strings.Repeat("d", 64), ExecutionManifestHash: s.Contract.ManifestHash, WorkStopped: true, TokensRevoked: true, WorkspaceCleared: true}
 	quarantined, e := rental.CloseAfterCleanup(stopped, stopped.Version, owner(stopped, "STOPPING"), p)
 	if e != nil || quarantined.State != "QUARANTINED" || quarantined.Cleanup != "FAILED" {
 		t.Fatal("unverified residue freed original owner", quarantined, e)

@@ -2,6 +2,12 @@
 
 <!-- Generated from dev/repository/README.en.md.in; run dev/tools/构建仓库文档.py. -->
 
+<!-- R026-RLC-CURRENT -->
+RLC adds the original device ASCII/LF cleanup signature and complete original session scope, authenticated cleanup context, immutable reports/decisions with atomic history/outbox/revocation, current independent OPERATOR stopped-work and residual evidence, and physical release by the original generation CAS. Rejection retains quarantine; budget stays held. Native reporting requires retained local CLEANED history; the encrypted journal saves exact signed body/key before network I/O, UNKNOWN resends the original request, explicit retry after rejection creates a new report, and parent close cancels and joins report I/O. Forward migration 030 is source-only/unapplied; INT167–169 and DATA121–122 are registered, with 169 planned controls/230 schemas/122 platform tables/141 HTTP controls. Every new test definition is uncompiled/unexecuted. All 56 tasks/222 steps remain open, including Android reporting, independent evidence production/review, both-ready, trusted hourly usage, paid renewal, financial closure and all remaining production integration.
+
+[RLC source / 原清理源码](docs/技术开发/附录-原租赁清理签名与独立物理确认源码.md) · [Full 56-task backlog / 全量待办](dev/progress/R026-恢复后的全量开发台账.md)
+<!-- /R026-RLC-CURRENT -->
+
 <!-- R026-ARI-CURRENT -->
 ARI source wires original authenticated media inputs within the same Android STANDARD rental owner: exact request bytes, ordered asset descriptors and the original result root are HMAC-bound; INPUT_PENDING precedes directory creation; up to four assets/32 MiB total use 16 KiB blocks; the original journal key seals domain-bound segments, force/close precedes committed progress, and retries compare immutable original blocks. Complete input hashes and the original key precede one durable RESERVED execution claim; the real LocalEngine.Context resolves private input roles with actual media/recipe checks. Cancellation, parent close and boot-count recovery clean only registered original input paths. Three pinned-loopback TLS operations, their native client and 12 test definitions are source-wired, all uncompiled/unexecuted. This is not public SDK/cross-device relay/network E2E, buyer caching or billing qualification. Every remaining 56-task/222-step obligation, LLM/JNI/readiness/trusted hours/renewal/platform cleanup ACK remains open; no SQL, migration, model/device/browser or new media validation ran.
 

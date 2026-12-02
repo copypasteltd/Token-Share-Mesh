@@ -107,22 +107,7 @@ type StopWrite struct {
 // Unconfirmed meter fields are absent, never synthesized as zero. An unstarted
 // reservation has no paid hard deadline; its separate preparation TTL is not
 // represented as an already started rental clock.
-type View struct {
-	ID           string     `json:"session_id"`
-	Order        string     `json:"order_id"`
-	Seller       string     `json:"seller_id"`
-	Device       string     `json:"device_id"`
-	Version      int64      `json:"version"`
-	State        string     `json:"state"`
-	Environment  string     `json:"environment_revision"`
-	HardDeadline *time.Time `json:"hard_deadline_at,omitempty"`
-	Started      *time.Time `json:"started_at,omitempty"`
-	Budget       money.Fen  `json:"confirmed_budget_fen"`
-	VerifiedMS   *int64     `json:"verified_available_ms,omitempty"`
-	Charge       *money.Fen `json:"charge_fen,omitempty"`
-	Cleanup      string     `json:"cleanup_state"`
-	Replayed     bool       `json:"-"`
-}
+type View = rentalaccess.SessionView
 
 func timePointer(t time.Time) *time.Time {
 	if t.IsZero() {

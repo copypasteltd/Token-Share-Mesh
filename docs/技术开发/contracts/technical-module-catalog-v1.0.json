@@ -348,12 +348,16 @@
         "availability_intervals",
         "rental_authority_contexts",
         "rental_session_history",
-        "rental_control_history"
+        "rental_control_history",
+        "rental_cleanup_reports",
+        "rental_cleanup_decisions"
       ],
       "application_services": [
         "SessionCoordinator",
         "WorkspaceGrant",
-        "AvailabilityMeter"
+        "AvailabilityMeter",
+        "CleanupReport",
+        "IndependentCleanupConfirmation"
       ],
       "dependencies": [
         "MOD-04",

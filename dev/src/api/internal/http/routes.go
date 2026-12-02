@@ -232,6 +232,14 @@ func (s *Server) handlerNamed(name string) handler {
 		return s.confirmRentalControl
 	case "claimRentalPreparation":
 		return s.claimRentalPreparation
+	case "recordRentalCleanup":
+		return s.recordRentalCleanup
+	case "confirmRentalCleanup":
+		return s.confirmRentalCleanup
+	case "getRentalCleanupContext":
+		return s.getRentalCleanupContext
+	case "getRentalCleanup":
+		return s.getRentalCleanup
 	case "recordRentalDeviceReady":
 		return s.recordRentalDeviceReady
 	case "confirmRentalReady":
