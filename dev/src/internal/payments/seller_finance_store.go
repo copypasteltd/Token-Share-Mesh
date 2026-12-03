@@ -71,6 +71,7 @@ func financeRecordTx(ctx context.Context, tx pgx.Tx, id string) (financeRecord, 
 
 type financeSource struct {
 	ID, Journal, Qualification, Acceptance, Usage, Evidence string
+	Rental                                                  bool `json:",omitempty"`
 	Gross, Commission, Net                                  money.Fen
 }
 type financeRefund struct {
@@ -130,7 +131,9 @@ func (s *SellerFinanceService) factsTx(ctx context.Context, tx pgx.Tx, o machine
 	if e := financeNotHeldTx(ctx, tx, o); e != nil {
 		return snap, nil, nil, e
 	}
-	rows, e := tx.Query(ctx, `SELECT u.id,u.journal_id,u.qualification_id,u.acceptance_id,u.usage_id,u.evidence_hash,u.gross_fen,u.commission_fen,u.provisional_seller_fen FROM p11.accepted_usage_settlements u JOIN p11.trade_qualifications q ON q.id=u.qualification_id AND q.order_id=u.order_id AND q.gross_fen=u.gross_fen AND q.evidence_hash=u.evidence_hash JOIN p11.journal_transactions j ON j.id=u.journal_id AND j.order_id=u.order_id AND j.source_type='P11_ACCEPTED_USAGE_1' AND j.source_id=q.id WHERE u.order_id=$1 AND u.gross_fen>0 ORDER BY u.id LIMIT 5001`, o.ID)
+	rows, e := tx.Query(ctx, `SELECT original.id,original.journal_id,original.qualification_id,original.acceptance_id,original.usage_id,original.evidence_hash,original.gross_fen,original.commission_fen,original.provisional_seller_fen,original.rental FROM (
+ SELECT u.id,u.journal_id,u.qualification_id,u.acceptance_id,u.usage_id,u.evidence_hash,u.gross_fen,u.commission_fen,u.provisional_seller_fen,false AS rental FROM p11.accepted_usage_settlements u JOIN p11.trade_qualifications q ON q.id=u.qualification_id AND q.order_id=u.order_id AND q.gross_fen=u.gross_fen AND q.evidence_hash=u.evidence_hash JOIN p11.journal_transactions j ON j.id=u.journal_id AND j.order_id=u.order_id AND j.source_type='P11_ACCEPTED_USAGE_1' AND j.source_id=q.id WHERE u.order_id=$1 AND u.gross_fen>0
+ UNION ALL SELECT u.id,u.journal_id,u.qualification_id,u.decision_id,u.meter_id,u.evidence_hash,u.gross_fen,u.commission_fen,u.provisional_seller_fen,true FROM p11.accepted_rental_settlements u JOIN p11.trade_qualifications q ON q.id=u.qualification_id AND q.order_id=u.order_id AND q.gross_fen=u.gross_fen AND q.evidence_hash=u.evidence_hash JOIN p11.journal_transactions j ON j.id=u.journal_id AND j.order_id=u.order_id AND j.source_type='P11_ACCEPTED_RENTAL_HISTORY_1' AND j.source_id=q.id WHERE u.order_id=$1 AND u.gross_fen>0)original ORDER BY original.id LIMIT 5001`, o.ID)
 	if e != nil {
 		return snap, nil, nil, e
 	}
@@ -139,7 +142,7 @@ func (s *SellerFinanceService) factsTx(ctx context.Context, tx pgx.Tx, o machine
 	_, _ = h.Write([]byte("P11/FINANCE/QUALIFICATIONS/1\x00"))
 	for rows.Next() {
 		var x financeSource
-		if e = rows.Scan(&x.ID, &x.Journal, &x.Qualification, &x.Acceptance, &x.Usage, &x.Evidence, &x.Gross, &x.Commission, &x.Net); e != nil {
+		if e = rows.Scan(&x.ID, &x.Journal, &x.Qualification, &x.Acceptance, &x.Usage, &x.Evidence, &x.Gross, &x.Commission, &x.Net, &x.Rental); e != nil {
 			rows.Close()
 			return snap, nil, nil, e
 		}
@@ -162,7 +165,7 @@ func (s *SellerFinanceService) factsTx(ctx context.Context, tx pgx.Tx, o machine
 	snap.SellerNet = snap.Gross - snap.Commission
 	var consumed, qualified, accounted int64
 	var unmatched bool
-	e = tx.QueryRow(ctx, `SELECT o.budget_consumed_fen,COALESCE((SELECT sum(gross_fen::numeric) FROM p11.trade_qualifications WHERE order_id=o.id),0)::bigint,COALESCE((SELECT sum(consumed_fen::numeric) FROM p11.budget_reservations WHERE order_id=o.id AND accounting_profile='ORDER_CAPACITY_1' AND state IN('CONSUMED','RELEASED')),0)::bigint,EXISTS(SELECT 1 FROM p11.trade_qualifications q WHERE q.order_id=o.id AND NOT EXISTS(SELECT 1 FROM p11.accepted_usage_settlements a WHERE a.qualification_id=q.id)) FROM p11.orders o WHERE o.id=$1`, o.ID).Scan(&consumed, &qualified, &accounted, &unmatched)
+	e = tx.QueryRow(ctx, `SELECT o.budget_consumed_fen,COALESCE((SELECT sum(gross_fen::numeric) FROM p11.trade_qualifications WHERE order_id=o.id),0)::bigint,COALESCE((SELECT sum(consumed_fen::numeric) FROM p11.budget_reservations WHERE order_id=o.id AND accounting_profile='ORDER_CAPACITY_1' AND state IN('CONSUMED','RELEASED')),0)::bigint,EXISTS(SELECT 1 FROM p11.trade_qualifications q WHERE q.order_id=o.id AND NOT EXISTS(SELECT 1 FROM p11.accepted_usage_settlements a WHERE a.qualification_id=q.id) AND NOT EXISTS(SELECT 1 FROM p11.accepted_rental_settlements a WHERE a.qualification_id=q.id)) FROM p11.orders o WHERE o.id=$1`, o.ID).Scan(&consumed, &qualified, &accounted, &unmatched)
 	if e != nil {
 		return snap, nil, nil, e
 	}

@@ -1,0 +1,7 @@
+{
+  "source": "docs/技术开发/database/migrations/035_rental_complete_meter.sql",
+  "source_sha256": "05fca5ce84868fb2ea0294ca6e149a5cad3d955ad3c0cb9078589fcb526249ea",
+  "migration": "035_rental_complete_meter.sql",
+  "migration_sha256": "05fca5ce84868fb2ea0294ca6e149a5cad3d955ad3c0cb9078589fcb526249ea",
+  "policy": "035 immutable complete rental calculations/items/buyer decisions/accepted financial mirrors and safe events, whole-session rounding, current original evidence/funding/qualification; SOURCE_ONLY/unapplied; no channel call or physical release"
+}

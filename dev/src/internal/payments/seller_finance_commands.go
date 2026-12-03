@@ -183,7 +183,13 @@ func (s *SellerFinanceService) Prepare(ctx context.Context, p identity.Principal
 			if e != nil {
 				return e
 			}
-			_, e = tx.Exec(ctx, `INSERT INTO p11.finance_item_contexts(item_id,batch_id,order_id,qualification_id,accepted_usage_id) VALUES($1,$2,$3,$4,$5)`, item, r.ID, o.ID, x.Qualification, x.ID)
+			var usage, rental *string
+			if x.Rental {
+				rental = &x.ID
+			} else {
+				usage = &x.ID
+			}
+			_, e = tx.Exec(ctx, `INSERT INTO p11.finance_item_contexts(item_id,batch_id,order_id,qualification_id,accepted_usage_id,accepted_rental_id) VALUES($1,$2,$3,$4,$5,$6)`, item, r.ID, o.ID, x.Qualification, usage, rental)
 			if e != nil {
 				return e
 			}

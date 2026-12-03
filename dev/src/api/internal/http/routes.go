@@ -224,6 +224,16 @@ func (s *Server) handlerNamed(name string) handler {
 		return s.getPayment
 	case "createRentalSession":
 		return s.createRentalSession
+	case "calculateRentalMeterStatement":
+		return s.calculateRentalMeterStatement
+	case "getRentalMeterStatement":
+		return s.getRentalMeterStatement
+	case "getRentalMeterCalculation":
+		return s.getRentalMeterCalculation
+	case "listRentalMeterCalculationItems":
+		return s.listRentalMeterCalculationItems
+	case "decideRentalMeterStatement":
+		return s.decideRentalMeterStatement
 	case "getRentalSession":
 		return s.getRentalSession
 	case "getRentalGrantExpectation":

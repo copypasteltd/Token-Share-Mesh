@@ -44,7 +44,7 @@ func newRentalFixtureWithMeter(t *testing.T, state, environment string, meter fu
 	f := testsupport.SeedNativeRentalOffer(t, ctx, db, ids.New("region"), "openai_nb1")
 	payment := machineFixtureOffer(t, f)
 	p := payment.buyer
-	p.Scopes = append(p.Scopes, "rental:create", "rental:read", "rental:ready", "rental:stop", "rental:access")
+	p.Scopes = append(p.Scopes, "rental:create", "rental:read", "rental:ready", "rental:stop", "rental:access", "rental:meter:decide")
 	if state == "SETTLED" {
 		_ = payment.paidOriginal(t)
 		if worked, e := payment.machine.RecoverFundingOne(ctx); e != nil || !worked {

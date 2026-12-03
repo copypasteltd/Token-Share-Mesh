@@ -87,7 +87,7 @@ P11｜v3.0｜2026-10-29｜设计草案；没有已部署服务。仅检查结构
 | POST | `/rental-sessions/{session_id}/cleanup` | recordRentalCleanup | `recordRentalCleanup` |
 | GET | `/rental-sessions/{session_id}/cleanup` | getRentalCleanup | `getRentalCleanup` |
 | POST | `/rental-sessions/{session_id}/access-grants` | 签发不超已确认期限的会话受控权限 | `createRentalAccessGrant` |
-| GET | `/rental-sessions/{session_id}/statement` | 查询整会话计时与金额证据 | `getRentalMeterStatement` |
+| GET | `/rental-sessions/{session_id}/statement` | getRentalMeterStatement | `getRentalMeterStatement` |
 | GET | `/route-contracts` | 读取本人已确认调用路由 | `listRouteContracts` |
 | POST | `/route-contracts` | 冻结实际卖家/模式与自动调用授权 | `createRouteContract` |
 | GET | `/route-contracts/{route_id}` | 查询路由授权及剩余预算 | `getRouteContract` |
@@ -214,6 +214,10 @@ P11｜v3.0｜2026-10-29｜设计草案；没有已部署服务。仅检查结构
 | POST | `/admin/rental-interval-verifications/{verification_id}/review` | reviewRentalIntervalVerification | `reviewRentalIntervalVerification` |
 | POST | `/admin/rental-interval-verifications/{verification_id}/revoke` | revokeRentalIntervalVerification | `revokeRentalIntervalVerification` |
 | GET | `/rental-sessions/{session_id}/verified-availability` | getRentalVerifiedAvailability | `getRentalVerifiedAvailability` |
+| POST | `/rental-sessions/{session_id}/meter-calculations` | calculateRentalMeterStatement | `calculateRentalMeterStatement` |
+| GET | `/rental-sessions/{session_id}/meter-calculations/{calculation_id}` | getRentalMeterCalculation | `getRentalMeterCalculation` |
+| GET | `/rental-sessions/{session_id}/meter-calculations/{calculation_id}/items` | listRentalMeterCalculationItems | `listRentalMeterCalculationItems` |
+| POST | `/rental-sessions/{session_id}/meter-decision` | decideRentalMeterStatement | `decideRentalMeterStatement` |
 
 ## 实施前必须验证的语义
 

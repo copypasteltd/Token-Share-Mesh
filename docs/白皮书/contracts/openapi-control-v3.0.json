@@ -6657,26 +6657,14 @@
     "/rental-sessions/{session_id}/statement": {
       "get": {
         "operationId": "getRentalMeterStatement",
+        "summary": "getRentalMeterStatement",
         "tags": [
           "Rental"
         ],
-        "summary": "查询整会话计时与金额证据",
-        "description": "主体scope与资源所有权同时验证；不把元数据合法等同为已经执行/收费成功。",
-        "security": [
-          {
-            "BearerAuth": []
-          },
-          {
-            "BrowserCookie": []
-          }
-        ],
-        "x-required-scopes": [
-          "rental:read"
-        ],
         "parameters": [
           {
-            "name": "session_id",
             "in": "path",
+            "name": "session_id",
             "required": true,
             "schema": {
               "type": "string",
@@ -6685,23 +6673,22 @@
             }
           }
         ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Complete original hourly history/explicit buyer bill, not a sum of current-page millisecond totals. Original C2C session/scope/price/terms/funding and independent source/current eligibility required. All immutable item/calculation/decision/qualification/ledger/event writes atomic. Same original key/body recovers original receipt. No channel calls or physical owner release.",
         "responses": {
           "200": {
-            "description": "设计响应；不是运行证据。跨对象归属、状态与资金门槛仍在服务端验证。",
-            "headers": {
-              "X-Request-ID": {
-                "schema": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-                  "maxLength": 128
-                }
-              },
-              "Date": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
+            "description": "Original complete calculation or buyer decision",
             "content": {
               "application/json": {
                 "schema": {
@@ -6722,13 +6709,21 @@
           "404": {
             "$ref": "#/components/responses/404"
           },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
           "429": {
             "$ref": "#/components/responses/429"
           },
           "503": {
             "$ref": "#/components/responses/503"
           }
-        }
+        },
+        "x-scope-alternatives": [
+          "original buyer/seller rental:read",
+          "original signed device device:rental",
+          "current independent meter/operator with original scope"
+        ]
       }
     },
     "/route-contracts": {
@@ -17367,6 +17362,361 @@
           "independent current METER_AUTHORITY/METER_REVIEWER or OPERATOR rental:availability:read"
         ]
       }
+    },
+    "/rental-sessions/{session_id}/meter-calculations": {
+      "post": {
+        "operationId": "calculateRentalMeterStatement",
+        "summary": "calculateRentalMeterStatement",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Complete original hourly history/explicit buyer bill, not a sum of current-page millisecond totals. Original C2C session/scope/price/terms/funding and independent source/current eligibility required. All immutable item/calculation/decision/qualification/ledger/event writes atomic. Same original key/body recovers original receipt. No channel calls or physical owner release.",
+        "responses": {
+          "200": {
+            "description": "Original complete calculation or buyer decision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeterStatement"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalMeterCalculateWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie writes",
+        "x-scope-alternatives": [
+          "original buyer/seller rental:read",
+          "original signed device device:rental",
+          "current independent meter/operator with original scope"
+        ]
+      }
+    },
+    "/rental-sessions/{session_id}/meter-calculations/{calculation_id}": {
+      "get": {
+        "operationId": "getRentalMeterCalculation",
+        "summary": "getRentalMeterCalculation",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "calculation_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Complete original hourly history/explicit buyer bill, not a sum of current-page millisecond totals. Original C2C session/scope/price/terms/funding and independent source/current eligibility required. All immutable item/calculation/decision/qualification/ledger/event writes atomic. Same original key/body recovers original receipt. No channel calls or physical owner release.",
+        "responses": {
+          "200": {
+            "description": "Original complete calculation or buyer decision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeterStatement"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-scope-alternatives": [
+          "original buyer/seller rental:read",
+          "original signed device device:rental",
+          "current independent meter/operator with original scope"
+        ]
+      }
+    },
+    "/rental-sessions/{session_id}/meter-calculations/{calculation_id}/items": {
+      "get": {
+        "operationId": "listRentalMeterCalculationItems",
+        "summary": "listRentalMeterCalculationItems",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "calculation_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "after_sequence",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,4})$",
+              "description": "Canonical0..65536 bounded by actual original calculation count."
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Complete original hourly history/explicit buyer bill, not a sum of current-page millisecond totals. Original C2C session/scope/price/terms/funding and independent source/current eligibility required. All immutable item/calculation/decision/qualification/ledger/event writes atomic. Same original key/body recovers original receipt. No channel calls or physical owner release.",
+        "responses": {
+          "200": {
+            "description": "Original complete calculation or buyer decision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalMeterCalculationItems"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-scope-alternatives": [
+          "original buyer/seller rental:read",
+          "original signed device device:rental",
+          "current independent meter/operator with original scope"
+        ]
+      }
+    },
+    "/rental-sessions/{session_id}/meter-decision": {
+      "post": {
+        "operationId": "decideRentalMeterStatement",
+        "summary": "decideRentalMeterStatement",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:meter:decide"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Complete original hourly history/explicit buyer bill, not a sum of current-page millisecond totals. Original C2C session/scope/price/terms/funding and independent source/current eligibility required. All immutable item/calculation/decision/qualification/ledger/event writes atomic. Same original key/body recovers original receipt. No channel calls or physical owner release.",
+        "responses": {
+          "200": {
+            "description": "Original complete calculation or buyer decision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalMeterBuyerDecision"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalMeterDecideWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie writes"
+      }
     }
   },
   "components": {
@@ -23907,6 +24257,14 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_METER_CALCULATION_1"
+          },
+          "calculation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
           "session_id": {
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
@@ -23915,110 +24273,38 @@
           "revision": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 2147483647
+            "maximum": 128
           },
-          "verified_billable_ms": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "confirmed_budget_fen": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "charge_fen": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "paid_fen": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "refund_fen": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "intervals": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "sequence": {
-                  "type": "string",
-                  "pattern": "^(0|[1-9][0-9]{0,19})$"
-                },
-                "starts_at": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "ends_at": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "verified_ms": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "evidence_ref": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-                  "maxLength": 128
-                }
-              },
-              "required": [
-                "sequence",
-                "starts_at",
-                "ends_at",
-                "verified_ms",
-                "evidence_ref"
-              ]
-            },
-            "minItems": 0,
-            "maxItems": 100
-          },
-          "interval_cursor": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "maxLength": 512
-          },
-          "price_segment_refs": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-              "maxLength": 128
-            },
-            "minItems": 1,
-            "maxItems": 100
-          },
-          "calculation_evidence_ref": {
+          "calculation_sha256": {
             "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-            "maxLength": 128
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/RentalCompleteHistorySummary"
+          },
+          "original_history_current": {
+            "type": "boolean"
+          },
+          "buyer_decision": {
+            "$ref": "#/components/schemas/RentalMeterBuyerDecision"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
           }
         },
         "required": [
+          "profile_id",
+          "calculation_id",
           "session_id",
           "revision",
-          "verified_billable_ms",
-          "confirmed_budget_fen",
-          "charge_fen",
-          "paid_fen",
-          "refund_fen",
-          "intervals",
-          "interval_cursor",
-          "price_segment_refs",
-          "calculation_evidence_ref"
+          "calculation_sha256",
+          "summary",
+          "original_history_current",
+          "created_at"
         ],
-        "description": "区间分页不改变整会话累计计费；同价续租只累计取整一次，修订追加冲正。"
+        "description": "Existing INT getRentalMeterStatement now returns an explicit persisted full-session calculation. GET never calculates or accepts. Empty history returns404 until original explicit POST; max128 immutable revisions. Original safe receipt is replayable; currentness is separately refreshed. Source revocation/config removal, new reports/reviews/terms/version or financial hold invalidate original acceptance eligibility. Full historical bytes stay readable; accepted fact stays historical after later source revocation."
       },
       "RecipientWrite": {
         "type": "object",
@@ -33033,6 +33319,517 @@
           "budget_released"
         ],
         "description": "At most 20 rows / 131072 row bytes, one final database snapshot/time rechecks all included current authorities after lock waits. Page totals are exact nanoseconds, not a complete session statement or bill. Do NOT sum separately floored milliseconds across pages. through_sequence bounds original reports only and is not a frozen review snapshot; refresh rather than accept stale pages."
+      },
+      "RentalCompleteHistorySummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_COMPLETE_HISTORY_NS_CEIL_1"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/RentalCleanupScope"
+          },
+          "session_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "upper_bound": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "hard_deadline_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "terms_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            },
+            "minItems": 1,
+            "maxItems": 128
+          },
+          "price": {
+            "$ref": "#/components/schemas/NBPrice"
+          },
+          "confirmed_budget_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "paid_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "funding_snapshot_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "candidate_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65536
+          },
+          "qualified_candidate_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65536
+          },
+          "last_report_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "available_ns": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,16})$",
+            "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+          },
+          "fault_ns": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,16})$",
+            "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+          },
+          "unknown_ns": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,16})$",
+            "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+          },
+          "unreported_ns": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,16})$",
+            "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+          },
+          "verified_billable_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "discarded_submillisecond_ns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "charge_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "refund_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "context_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "last_item_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "history_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PROVISIONAL",
+              "AWAITING_INDEPENDENT_EVIDENCE",
+              "PENDING_BUYER"
+            ]
+          },
+          "original_session_stopped": {
+            "type": "boolean"
+          },
+          "buyer_accepted": {
+            "const": false
+          },
+          "budget_released": {
+            "const": false
+          }
+        },
+        "required": [
+          "profile_id",
+          "scope",
+          "session_version",
+          "upper_bound",
+          "observed_at",
+          "terms_refs",
+          "price",
+          "confirmed_budget_fen",
+          "paid_fen",
+          "funding_snapshot_sha256",
+          "candidate_count",
+          "qualified_candidate_count",
+          "last_report_sha256",
+          "available_ns",
+          "fault_ns",
+          "unknown_ns",
+          "unreported_ns",
+          "context_sha256",
+          "last_item_sha256",
+          "history_sha256",
+          "state",
+          "original_session_stopped",
+          "buyer_accepted",
+          "budget_released"
+        ],
+        "description": "Entire original contiguous sequence/hash/capture chain, at most65536 candidates; <=32 joined original reports/bundles and <=32 ordered pending INSERTs in memory. Original platform/device/prepared signatures, grant issue session/expiry and exact source configuration/current independent qualifications are rechecked. Available/fault/unknown nanoseconds conserve the complete session window; unreported gaps remain UNKNOWN. Milliseconds floor ONCE over all AVAILABLE nanoseconds; original hourly rational amount ceilings ONCE and caps original reservation. Monetary fields absent when no qualified evidence; final refund absent unless stopped and complete known time. Never-started stopped session is independently explicit zero. Context anchor plus every item hash-chain and fixed ASCII/LF footer produce history_sha256; observed_at is excluded from original history identity. No acceptance, channel operation or physical release here."
+      },
+      "RentalAcceptedBilling": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_ACCEPTED_RENTAL_HISTORY_1"
+          },
+          "qualification_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "final_meter_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "journal_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "gross_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "commission_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "provisional_seller_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "refund_due_fen": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "meaning": {
+            "const": "ACCEPTED_EARNED_MIRROR_REFUND_AND_CHANNEL_CREDIT_SEPARATE"
+          }
+        },
+        "required": [
+          "profile_id",
+          "qualification_id",
+          "final_meter_id",
+          "gross_fen",
+          "commission_fen",
+          "provisional_seller_fen",
+          "refund_due_fen",
+          "meaning"
+        ],
+        "description": "One original buyer ACCEPT, final meter, FINAL_RENTAL_METER qualification, reserved-capacity consumption and balanced noncustodial mirror commit together. Zero releases financial capacity only and has no journal; positive gross equals seller+commission. Refund due is NOT successful refund, wallet or channel credit; original physical cleanup/owner stays separate."
+      },
+      "RentalMeterBuyerDecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "calculation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "ACCEPT",
+              "REJECT"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "ORIGINAL_COMPLETE_HOURLY_METER_ACCEPTED",
+              "ORIGINAL_DURATION_DISPUTED",
+              "INDEPENDENT_EVIDENCE_DISPUTED"
+            ]
+          },
+          "buyer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "billing": {
+            "$ref": "#/components/schemas/RentalAcceptedBilling"
+          }
+        },
+        "required": [
+          "decision_id",
+          "calculation_id",
+          "decision",
+          "reason_code",
+          "buyer_id",
+          "created_at"
+        ],
+        "description": "Original current BUYER only, later transaction than calculation, one immutable decision per calculation. Accept requires latest complete stopped current calculation, exact hashes and fresh recomputation, no unknown or unreported time, and no refund/dispute hold. Reject preserves full reservation. Same original key/body replays original historical receipt without new calculations/billing. HTTP200 or UI parse cannot prove channel funds."
+      },
+      "RentalMeterCalculationItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_COMPLETE_HISTORY_NS_CEIL_1"
+          },
+          "session_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "sequence": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$"
+          },
+          "interval_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "report_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "verification_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "verification_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "bundle_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "verification_state": {
+            "type": "string",
+            "enum": [
+              "UNVERIFIED",
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "REVOKED",
+              "APPROVED_NOT_CURRENT"
+            ]
+          },
+          "source_configured": {
+            "type": "boolean"
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalIndependentIntervalSegment"
+            },
+            "minItems": 0,
+            "maxItems": 5
+          },
+          "within_window_ns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000000
+          },
+          "available_ns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000000
+          },
+          "fault_ns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000000
+          },
+          "unknown_ns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000000
+          },
+          "previous_item_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "profile_id",
+          "session_id",
+          "sequence",
+          "interval_id",
+          "report_sha256",
+          "verification_state",
+          "source_configured",
+          "eligible",
+          "starts_at",
+          "ends_at",
+          "segments",
+          "within_window_ns",
+          "available_ns",
+          "fault_ns",
+          "unknown_ns",
+          "previous_item_sha256"
+        ],
+        "description": "Immutable original candidate decision used in ONE complete calculation. Ordered original item hash chain, exact candidate report, latest original review and independent segments. Host source_configured is retained separately from DB eligibility; missing/revoked/expired source remains UNKNOWN. SQL independently recomputes clipped candidate/segment nanoseconds and conserved sums. No mutation or append to committed calculations."
+      },
+      "RentalMeterCalculationItems": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "calculation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalMeterCalculationItem"
+            },
+            "minItems": 0,
+            "maxItems": 32
+          },
+          "next_sequence": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,19})$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "calculation_id",
+          "items",
+          "next_sequence"
+        ],
+        "description": "<=32 original items <=8192 bytes each. Decimal after_sequence0..65536; no cursor beyond original count. Pages never alter total duration/rounding. Shared frontend uses BigInt full-session totals, atomic page validation, original context/tail and exact totals before buyer acceptance; only current page is retained."
+      },
+      "RentalMeterCalculateWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_session_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "expected_session_version"
+        ],
+        "description": "Explicit current original session version; POST with original idempotency key. Calculation source/config/funding/terms/history and item/event archives are one transaction. Result UNKNOWN recovers same key/body, never new calculation identity."
+      },
+      "RentalMeterDecideWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "calculation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 128
+          },
+          "calculation_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "history_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "ACCEPT",
+              "REJECT"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "ORIGINAL_COMPLETE_HOURLY_METER_ACCEPTED",
+              "ORIGINAL_DURATION_DISPUTED",
+              "INDEPENDENT_EVIDENCE_DISPUTED"
+            ]
+          },
+          "complete_history_reviewed": {
+            "const": true
+          }
+        },
+        "required": [
+          "calculation_id",
+          "expected_revision",
+          "calculation_sha256",
+          "history_sha256",
+          "decision",
+          "reason_code",
+          "complete_history_reviewed"
+        ],
+        "description": "No amount supplied by caller. Original hashes and whole history confirmation only. Current calculation is recomputed from independently qualified original evidence at ACCEPT. Amount/hash/source/version changes reject old statement; no implicit retry, automatic acceptance or physical release."
       }
     },
     "responses": {

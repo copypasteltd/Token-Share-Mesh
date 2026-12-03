@@ -96,7 +96,7 @@ func (s *SellerFinanceService) OrderFinance(ctx context.Context, p identity.Prin
 			return e
 		}
 		v.Order, v.Version, v.Closed, v.Meaning = o.ID, o.Version, o.State == "CLOSED", "EARNED_PROVISIONAL_AND_ORIGINAL_CHANNEL_FACTS_ARE_SEPARATE"
-		e = tx.QueryRow(ctx, `SELECT COALESCE(sum(gross_fen),0)::bigint,COALESCE(sum(commission_fen),0)::bigint,COALESCE(sum(provisional_seller_fen),0)::bigint FROM p11.accepted_usage_settlements WHERE order_id=$1`, id).Scan(&v.Gross, &v.Commission, &v.Provisional)
+		e = tx.QueryRow(ctx, `SELECT COALESCE(sum(gross_fen),0)::bigint,COALESCE(sum(commission_fen),0)::bigint,COALESCE(sum(provisional_seller_fen),0)::bigint FROM(SELECT gross_fen,commission_fen,provisional_seller_fen FROM p11.accepted_usage_settlements WHERE order_id=$1 UNION ALL SELECT gross_fen,commission_fen,provisional_seller_fen FROM p11.accepted_rental_settlements WHERE order_id=$1) accepted`, id).Scan(&v.Gross, &v.Commission, &v.Provisional)
 		if e != nil {
 			return e
 		}

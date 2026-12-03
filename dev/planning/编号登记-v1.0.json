@@ -198,7 +198,11 @@
     "listRentalIntervalVerifications": "INT-194",
     "reviewRentalIntervalVerification": "INT-195",
     "revokeRentalIntervalVerification": "INT-196",
-    "getRentalVerifiedAvailability": "INT-197"
+    "getRentalVerifiedAvailability": "INT-197",
+    "calculateRentalMeterStatement": "INT-198",
+    "getRentalMeterCalculation": "INT-199",
+    "listRentalMeterCalculationItems": "INT-200",
+    "decideRentalMeterStatement": "INT-201"
   },
   "tables": {
     "acceptances": "DATA-001",
@@ -337,6 +341,10 @@
     "rental_interval_meter_source_reviews": "DATA-134",
     "rental_interval_meter_source_revocations": "DATA-135",
     "rental_interval_verifications": "DATA-136",
-    "rental_interval_verification_actions": "DATA-137"
+    "rental_interval_verification_actions": "DATA-137",
+    "rental_meter_calculations": "DATA-138",
+    "rental_meter_calculation_items": "DATA-139",
+    "rental_meter_decisions": "DATA-140",
+    "accepted_rental_settlements": "DATA-141"
   }
 }

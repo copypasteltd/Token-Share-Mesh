@@ -1035,12 +1035,17 @@
       "authoritative_tables": [
         "usage_evidence",
         "meter_statements",
-        "native_usage_verifications"
+        "native_usage_verifications",
+        "rental_meter_calculations",
+        "rental_meter_calculation_items",
+        "rental_meter_decisions"
       ],
       "application_services": [
         "UsageVerifier",
         "MeterStatement",
-        "PriceCalculator"
+        "PriceCalculator",
+        "CompleteRentalHistoryCalculator",
+        "OriginalBuyerMeterDecision"
       ],
       "dependencies": [
         "MOD-04",
@@ -1094,6 +1099,7 @@
         "settlement_batches",
         "batch_items",
         "accepted_usage_settlements",
+        "accepted_rental_settlements",
         "finance_order_closures",
         "finance_batch_contexts",
         "finance_item_contexts",
@@ -6175,7 +6181,11 @@
         "getRentalIntervalVerification",
         "reviewRentalIntervalVerification",
         "revokeRentalIntervalVerification",
-        "getRentalVerifiedAvailability"
+        "getRentalVerifiedAvailability",
+        "calculateRentalMeterStatement",
+        "getRentalMeterCalculation",
+        "listRentalMeterCalculationItems",
+        "decideRentalMeterStatement"
       ],
       "conditional_branch": false,
       "milestone_id": "MS-05"
@@ -11819,7 +11829,7 @@
       "operation_id": "getRentalMeterStatement",
       "method": "GET",
       "path": "/rental-sessions/{session_id}/statement",
-      "summary": "查询整会话计时与金额证据",
+      "summary": "getRentalMeterStatement",
       "module_id": "MOD-12",
       "task_id": "DEV-34",
       "planned_handler": "dev/src/api/internal/http/mod_12/getRentalMeterStatement.go",
@@ -11828,10 +11838,10 @@
       ],
       "security": [
         {
-          "BearerAuth": []
+          "BrowserCookie": []
         },
         {
-          "BrowserCookie": []
+          "BearerAuth": []
         }
       ],
       "request_schema": null,
@@ -11841,6 +11851,7 @@
         "401",
         "403",
         "404",
+        "409",
         "429",
         "503"
       ],
@@ -11869,10 +11880,16 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "845efb7de3c49626ea72bbbad9e581dbe9ff6a8bc6d5c46ee70a4df9332c8908",
+      "canonical_operation_sha256": "91f628a87c1f93927f4e8edb9300a92e172c87aef038d732a6203a1b3e5f89d2",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
-      "runtime_registration": null,
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getRentalMeterStatement",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
       "id": "INT-045"
     },
     {
@@ -22504,6 +22521,278 @@
         "evidence_authority": "dev/progress/implementation-status.json"
       },
       "id": "INT-197"
+    },
+    {
+      "operation_id": "calculateRentalMeterStatement",
+      "method": "POST",
+      "path": "/rental-sessions/{session_id}/meter-calculations",
+      "summary": "calculateRentalMeterStatement",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/calculateRentalMeterStatement.go",
+      "required_scopes": [
+        "rental:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/RentalMeterCalculateWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "cdbb0624c3ee275939724d4eef0468c6a48aef7a179dbd8909f6ee8a1d65cbfb",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "calculateRentalMeterStatement",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-198"
+    },
+    {
+      "operation_id": "getRentalMeterCalculation",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/meter-calculations/{calculation_id}",
+      "summary": "getRentalMeterCalculation",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/getRentalMeterCalculation.go",
+      "required_scopes": [
+        "rental:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "b96fd8938d954074fe8498ec44b014084928753782749b5ad397bf895d203356",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getRentalMeterCalculation",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-199"
+    },
+    {
+      "operation_id": "listRentalMeterCalculationItems",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/meter-calculations/{calculation_id}/items",
+      "summary": "listRentalMeterCalculationItems",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/listRentalMeterCalculationItems.go",
+      "required_scopes": [
+        "rental:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "3f02a7deae91a91f0628b5c20e60f6c255336a1c516a44c3a78e8cb29232510d",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listRentalMeterCalculationItems",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-200"
+    },
+    {
+      "operation_id": "decideRentalMeterStatement",
+      "method": "POST",
+      "path": "/rental-sessions/{session_id}/meter-decision",
+      "summary": "decideRentalMeterStatement",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/decideRentalMeterStatement.go",
+      "required_scopes": [
+        "rental:meter:decide"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/RentalMeterDecideWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "54e9be6ea63ebe7b101c5a24a1c13c8024ba313cda0bdd21d4672a8b8a42ae8b",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "decideRentalMeterStatement",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-201"
     }
   ],
   "tables": [
@@ -22515,6 +22804,16 @@
       "column_count": 13,
       "foreign_key_count": 2,
       "source_document": "docs/技术开发/database/schema-draft.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-141",
+      "name": "accepted_rental_settlements",
+      "schema": "p11",
+      "module_id": "MOD-15",
+      "column_count": 17,
+      "foreign_key_count": 6,
+      "source_document": "docs/技术开发/database/migrations/035_rental_complete_meter.sql",
       "runtime_validation": "NOT_EXECUTED"
     },
     {
@@ -23072,8 +23371,8 @@
       "name": "finance_item_contexts",
       "schema": "p11",
       "module_id": "MOD-15",
-      "column_count": 5,
-      "foreign_key_count": 4,
+      "column_count": 6,
+      "foreign_key_count": 5,
       "source_document": "docs/技术开发/database/migrations/029_original_seller_finance.sql",
       "runtime_validation": "NOT_EXECUTED"
     },
@@ -23212,8 +23511,8 @@
       "name": "meter_statements",
       "schema": "p11",
       "module_id": "MOD-14",
-      "column_count": 8,
-      "foreign_key_count": 1,
+      "column_count": 11,
+      "foreign_key_count": 3,
       "source_document": "docs/技术开发/database/schema-draft.sql",
       "runtime_validation": "NOT_EXECUTED"
     },
@@ -23615,6 +23914,36 @@
       "column_count": 17,
       "foreign_key_count": 5,
       "source_document": "docs/技术开发/database/migrations/034_rental_interval_verifications.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-139",
+      "name": "rental_meter_calculation_items",
+      "schema": "p11",
+      "module_id": "MOD-14",
+      "column_count": 15,
+      "foreign_key_count": 3,
+      "source_document": "docs/技术开发/database/migrations/035_rental_complete_meter.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-138",
+      "name": "rental_meter_calculations",
+      "schema": "p11",
+      "module_id": "MOD-14",
+      "column_count": 29,
+      "foreign_key_count": 3,
+      "source_document": "docs/技术开发/database/migrations/035_rental_complete_meter.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-140",
+      "name": "rental_meter_decisions",
+      "schema": "p11",
+      "module_id": "MOD-14",
+      "column_count": 14,
+      "foreign_key_count": 3,
+      "source_document": "docs/技术开发/database/migrations/035_rental_complete_meter.sql",
       "runtime_validation": "NOT_EXECUTED"
     },
     {
@@ -24675,6 +25004,7 @@
         "settlement_batches",
         "batch_items",
         "accepted_usage_settlements",
+        "accepted_rental_settlements",
         "finance_order_closures",
         "finance_batch_contexts",
         "finance_item_contexts",
@@ -24962,12 +25292,19 @@
         "getRentalIntervalVerification",
         "reviewRentalIntervalVerification",
         "revokeRentalIntervalVerification",
-        "getRentalVerifiedAvailability"
+        "getRentalVerifiedAvailability",
+        "calculateRentalMeterStatement",
+        "getRentalMeterCalculation",
+        "listRentalMeterCalculationItems",
+        "decideRentalMeterStatement"
       ],
       "tables": [
         "usage_evidence",
         "meter_statements",
         "native_usage_verifications",
+        "rental_meter_calculations",
+        "rental_meter_calculation_items",
+        "rental_meter_decisions",
         "quotes",
         "orders",
         "route_contracts",
@@ -24981,6 +25318,7 @@
         "settlement_batches",
         "batch_items",
         "accepted_usage_settlements",
+        "accepted_rental_settlements",
         "finance_order_closures",
         "finance_batch_contexts",
         "finance_item_contexts",
@@ -25078,6 +25416,7 @@
         "settlement_batches",
         "batch_items",
         "accepted_usage_settlements",
+        "accepted_rental_settlements",
         "finance_order_closures",
         "finance_batch_contexts",
         "finance_item_contexts",
@@ -25166,6 +25505,7 @@
         "settlement_batches",
         "batch_items",
         "accepted_usage_settlements",
+        "accepted_rental_settlements",
         "finance_order_closures",
         "finance_batch_contexts",
         "finance_item_contexts",
@@ -25622,6 +25962,9 @@
         "usage_evidence",
         "meter_statements",
         "native_usage_verifications",
+        "rental_meter_calculations",
+        "rental_meter_calculation_items",
+        "rental_meter_decisions",
         "quotes",
         "orders",
         "route_contracts",
@@ -26493,6 +26836,7 @@
         "settlement_batches",
         "batch_items",
         "accepted_usage_settlements",
+        "accepted_rental_settlements",
         "finance_order_closures",
         "finance_batch_contexts",
         "finance_item_contexts",
@@ -26965,12 +27309,19 @@
         "getRentalIntervalVerification",
         "reviewRentalIntervalVerification",
         "revokeRentalIntervalVerification",
-        "getRentalVerifiedAvailability"
+        "getRentalVerifiedAvailability",
+        "calculateRentalMeterStatement",
+        "getRentalMeterCalculation",
+        "listRentalMeterCalculationItems",
+        "decideRentalMeterStatement"
       ],
       "tables": [
         "usage_evidence",
         "meter_statements",
         "native_usage_verifications",
+        "rental_meter_calculations",
+        "rental_meter_calculation_items",
+        "rental_meter_decisions",
         "quotes",
         "orders",
         "route_contracts",
@@ -27163,7 +27514,11 @@
         "getRentalIntervalVerification",
         "reviewRentalIntervalVerification",
         "revokeRentalIntervalVerification",
-        "getRentalVerifiedAvailability"
+        "getRentalVerifiedAvailability",
+        "calculateRentalMeterStatement",
+        "getRentalMeterCalculation",
+        "listRentalMeterCalculationItems",
+        "decideRentalMeterStatement"
       ],
       "tables": [
         "rental_sessions",
@@ -27781,6 +28136,7 @@
         "settlement_batches",
         "batch_items",
         "accepted_usage_settlements",
+        "accepted_rental_settlements",
         "finance_order_closures",
         "finance_batch_contexts",
         "finance_item_contexts",
@@ -27802,7 +28158,10 @@
         "refund_applications",
         "usage_evidence",
         "meter_statements",
-        "native_usage_verifications"
+        "native_usage_verifications",
+        "rental_meter_calculations",
+        "rental_meter_calculation_items",
+        "rental_meter_decisions"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -27984,6 +28343,7 @@
         "settlement_batches",
         "batch_items",
         "accepted_usage_settlements",
+        "accepted_rental_settlements",
         "finance_order_closures",
         "finance_batch_contexts",
         "finance_item_contexts",
@@ -28320,12 +28680,19 @@
         "getRentalIntervalVerification",
         "reviewRentalIntervalVerification",
         "revokeRentalIntervalVerification",
-        "getRentalVerifiedAvailability"
+        "getRentalVerifiedAvailability",
+        "calculateRentalMeterStatement",
+        "getRentalMeterCalculation",
+        "listRentalMeterCalculationItems",
+        "decideRentalMeterStatement"
       ],
       "tables": [
         "usage_evidence",
         "meter_statements",
         "native_usage_verifications",
+        "rental_meter_calculations",
+        "rental_meter_calculation_items",
+        "rental_meter_decisions",
         "quotes",
         "orders",
         "route_contracts",
@@ -29671,11 +30038,11 @@
   "source_manifest": [
     {
       "path": "AGENTS.md",
-      "sha256": "b12433de6bab8a47a509c93fb510c2ae9f9d07f4ce06d9912200113a4ef4ed94"
+      "sha256": "0f8b1c087de96cf68af97ef55781e7a280bbb3a0f33d94f3e8f7ed849b28e02e"
     },
     {
       "path": "dev/AGENTS.md",
-      "sha256": "b575252faaa79b76d567b66df92420512c56aa540fce7e0298bc7b1e637a6ba4"
+      "sha256": "1f844c7503287e7f8f45242838f115ae8a6d4421462f4b0033033160582363f6"
     },
     {
       "path": "dev/planning/开发细则源数据.py",
@@ -29683,11 +30050,11 @@
     },
     {
       "path": "dev/planning/编号登记-v1.0.json",
-      "sha256": "256725bdf59326f57e3876bdb41c5a3716ec0e55f0028f2fa424a68039b62e90"
+      "sha256": "7f593087dd51f80a54cbe30c84c00f8f70722675694e6d20e5c73f3c14480361"
     },
     {
       "path": "dev/src/api/internal/http/routes.json",
-      "sha256": "0637d64e07f698add9c62e4583c4cd0d8b1e1317a75799578e0021dba2a59864"
+      "sha256": "c870b4460426455f97a16db8b0bcad3cba3ee057f0451c9c6b3cdd44563a0222"
     },
     {
       "path": "dev/tools/构建开发细则.py",
@@ -29779,11 +30146,11 @@
     },
     {
       "path": "docs/技术开发/contracts/api-implementation-map-v1.0.json",
-      "sha256": "822630017414a7a0fa949229f2d071c7d67cca09e757a5d16afc39244dcb750d"
+      "sha256": "1f822771b64f7d57a4d1d78477ab3eb8ffe551469da444898d49e89539dfab60"
     },
     {
       "path": "docs/技术开发/contracts/database-catalog-v1.0.json",
-      "sha256": "2cc43daea1561c784000950295cda0a9ba651abf5dfd1915578cc92e16a5c2b5"
+      "sha256": "f57197bdac31f75fc3ad8c12e0507f3e2997b092fbc376ed9305d9535d628b30"
     },
     {
       "path": "docs/技术开发/contracts/development-backlog-v1.0.json",
@@ -29791,11 +30158,11 @@
     },
     {
       "path": "docs/技术开发/contracts/requirement-technical-map-v1.0.json",
-      "sha256": "18ee8d72215e0f3af12671f2baf9e85a4f1346e37b0286c95abaae8e18edf613"
+      "sha256": "7708bb94aa11228cd64856780bd518eb8c4d638a6ddee5035258758cf30588a0"
     },
     {
       "path": "docs/技术开发/contracts/technical-module-catalog-v1.0.json",
-      "sha256": "0c02e3cb861baf3c84d31d42b4d669ef4343b3af906703d8fa5d6db729528367"
+      "sha256": "ca2dfe03a065fad9218c8989d5a164262cff17148ca10eb87a907c9d57caef84"
     },
     {
       "path": "docs/技术开发/database/migrations/002_nb_contract_guards.sql",
@@ -29930,6 +30297,10 @@
       "sha256": "916ee9126c7454ab8993a83f044d9940b46c4229edb8723ed09018cbd84461d2"
     },
     {
+      "path": "docs/技术开发/database/migrations/035_rental_complete_meter.sql",
+      "sha256": "05fca5ce84868fb2ea0294ca6e149a5cad3d955ad3c0cb9078589fcb526249ea"
+    },
+    {
       "path": "docs/技术开发/database/schema-draft.sql",
       "sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1"
     },
@@ -29983,7 +30354,7 @@
     },
     {
       "path": "docs/白皮书/contracts/openapi-control-v3.0.json",
-      "sha256": "f9090398fc185aef0cdef80f75aef4e7e37f3ac6f11d83013d8e24d8589874ed"
+      "sha256": "3bfdb8afc1a66e46c64cee3106bb46a1b07803a7531b6920024e3af11d2ae853"
     },
     {
       "path": "docs/需求推进/NB-1.0/04-计价与账单衔接.md",
@@ -30003,7 +30374,7 @@
     },
     {
       "path": "scripts/技术开发数据.py",
-      "sha256": "9f2958f0360c2c213bd6bdd928698abe5139920a1ce0e5634eeb12d6c6bcb23b"
+      "sha256": "a0e86c2407994466a412b8be2d36800dfa70eb4955dc367547a78b84fde56dfe"
     },
     {
       "path": "scripts/端对端加密数据.py",
@@ -30015,8 +30386,8 @@
     "tasks": 56,
     "steps": 222,
     "constraints": 47,
-    "control_operations": 197,
-    "tables": 137,
+    "control_operations": 201,
+    "tables": 141,
     "requirements": 80,
     "acceptance_cases": 80,
     "current_tasks": 55,

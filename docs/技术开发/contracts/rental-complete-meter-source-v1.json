@@ -1,0 +1,451 @@
+{
+  "schema": "p11.rental-complete-meter-source/1",
+  "authority": "docs/技术开发/附录-完整历史小时计量与买方接受源码.md",
+  "phase": "CODE_FIRST",
+  "requirements": [
+    {
+      "id": "RCM-001",
+      "title": "完整原范围",
+      "constraint": "原C2C订单/双方/device/resource/remote generation/environment/manifest不换方不补造执行",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-002",
+      "title": "原资金",
+      "constraint": "只读原SETTLED与VERIFIED_PAID及唯一order_funding原字节/SHA，历史读取不授新执行权",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-003",
+      "title": "初条款",
+      "constraint": "version1原Session/初terms hash由原Reserve规范复算，原合同保持不变",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-004",
+      "title": "续租历史",
+      "constraint": "只读APPLIED续租原支付/条款链、same-price/environment/递增budget/deadline；完整付费续租生产仍待",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-005",
+      "title": "完整候选链",
+      "constraint": "1..65536原sequence连续/hash/capture不倒退，原报告bytes/signature/准备档/ALLOW/grant/session全部绑定",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-006",
+      "title": "有界读取",
+      "constraint": "最多32条原report/bundle同时读取，最多64来源128角色；无全会话大数组",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-007",
+      "title": "有界写入",
+      "constraint": "最多32计算item待写，SendBatch保持有序且逐结果收齐，错误回滚整声明",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-008",
+      "title": "历史摘要",
+      "constraint": "原context SHA→逐item previous/hash→固定ASCII/LF汇总seal，尾report/hash/计数精确联核",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-009",
+      "title": "来源配置",
+      "constraint": "宿主source配置与数据库审批角色/设备/期限/撤销分别核验并保留source_configured快照",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-010",
+      "title": "时间窗口",
+      "constraint": "统一观测时点、原started/hard/stopped较早上界，未启动停止固定stop，读写耗时不延租",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-011",
+      "title": "逐项守恒",
+      "constraint": "SQL独立复核原candidate夹取窗口及每个独立分段AVAILABLE/FAULT/UNKNOWN数值和状态",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-012",
+      "title": "全会话守恒",
+      "constraint": "可用+故障+未知=原会话窗口；未报告空档<=未知，未上报不填空",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-013",
+      "title": "统一取整",
+      "constraint": "全会话AVAILABLE纳秒只floor一次毫秒，费率只ceil一次，commission按原BPS一次floor",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-014",
+      "title": "精确时长",
+      "constraint": "整会话ns以canonical decimal string传输，JS用BigInt；单item<=10秒安全整数",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-015",
+      "title": "未知金额",
+      "constraint": "无qualified证据则金额/verified_ms缺省，不把未知当零；部分已核金额可暂计但退款缺省",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-016",
+      "title": "已知零",
+      "constraint": "原从未started且已停止、无候选为明确零，不等于物理清理或渠道退款",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-017",
+      "title": "显式计算",
+      "constraint": "POST显式expected session version/idempotency key；GET只读、不创建或更新计算",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-018",
+      "title": "版本有界",
+      "constraint": "每会话最多128immutable计算修订、原每条计算最多65536item；超限明确拒绝不删旧账",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-019",
+      "title": "当前失效",
+      "constraint": "原source/config/角色期限、新报告/审核/条款/版本/退款变化使旧声明不能新接受",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-020",
+      "title": "历史读取",
+      "constraint": "计算/接受回执原字节保留，后来失效不删历史或回滚已接受金融事实",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-021",
+      "title": "买方权限",
+      "constraint": "仅原current BUYER本人明确review complete history，不取caller amount或acceptance bool替证据",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-022",
+      "title": "独立提交",
+      "constraint": "原计算须先提交，后来决定另事务；latest计算/原revision/hash需完整匹配",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-023",
+      "title": "接受重算",
+      "constraint": "ACCEPT前完整重算history hash，unknown/unreported非零或原状态不完整保留整预算",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-024",
+      "title": "拒绝保留",
+      "constraint": "REJECT只记原决定和事件，无金融资格/预算/退款/物理释放，补证后显式新计算",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-025",
+      "title": "唯一接受",
+      "constraint": "每calculation唯一决定、每session唯一accepted settlement和final meter；并发只一winner",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-026",
+      "title": "原子账务",
+      "constraint": "原buyer decision/final meter/FINAL_RENTAL_METER qualification/预算完成/镜像账/event同事务",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-027",
+      "title": "镜像账守恒",
+      "constraint": "positive gross=seller+commission平衡、原非托管账户；zero无journal；不是钱包/银行到账",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-028",
+      "title": "待退分层",
+      "constraint": "refund_due只是完整已接受账单后待退目标，退款审批/渠道原号恢复实际成功另核对",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-029",
+      "title": "物理分层",
+      "constraint": "财务预算零释放或消耗不能释放resource owner、断言停工/清理或清下一代次",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-030",
+      "title": "财务消费者",
+      "constraint": "小时已接受来源与既有accepted token用量分支并列，历史token snapshot字段不改",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-031",
+      "title": "原退款消费者",
+      "constraint": "已有未用余额退款规则继续要求CLOSED/实际清理/已解预算/qualification守恒，无隐式退款",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-032",
+      "title": "真实channel限制",
+      "constraint": "仍显式零费用SELLER_DIRECT_NO_FEE的当前Machine资格，不借镜像账开放未获准费用或出款",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-033",
+      "title": "五HTTP",
+      "constraint": "既有INT045与新增INT198—201由同原Service挂载，严格body/query/原路径/current角色",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-034",
+      "title": "双端账单",
+      "constraint": "Web账户和Taro订单真实挂载共模型，小时/M token单位和个人seller固定",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-035",
+      "title": "完整页面核对",
+      "constraint": "逐页<=32原item/context/tail/最后report hash/全会话BigInt总量核对后才允许accept",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-036",
+      "title": "页面原子",
+      "constraint": "失败页不推进chain/counters，不把不完整页总量当账单；只保留当前页",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-037",
+      "title": "恢复原键",
+      "constraint": "POST前保存owner/base/session/body/key，UNKNOWN/401/403/429保留，不随机重建原业务",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-038",
+      "title": "晚到隔离",
+      "constraint": "owner/epoch拒绝登出/换会话晚到，跨session恢复先清旧投影，回执再读原calculation核金额",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-039",
+      "title": "前向冻结",
+      "constraint": "001—034/native DDL/upstream不改；035仅双份source未迁移，保存后也冻结只增036+",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-040",
+      "title": "全量门槛",
+      "constraint": "同一R026/56任务222子项仍未收口，先全部生产接线测试源码后统一验证；无虚拟化子代理",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-041",
+      "title": "真实资格",
+      "constraint": "现有签名只认证外部record，不证明物理真值；所有fixture/tests源码不当真实计量渠道或80/96验收",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RCM-042",
+      "title": "后续空档",
+      "constraint": "正常采样首尾/断网空档保留UNKNOWN，独立空档证据与故障归责下一步补齐，不能强行accept",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    }
+  ],
+  "tests": [
+    {
+      "id": "RCM-T001",
+      "name": "TestCompleteMeterRoundsSubmillisecondRemainderOnceAcrossOriginalReports",
+      "source": "dev/src/internal/rental/meter_history_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T002",
+      "name": "TestCompleteMeterUnknownGapsAndUnqualifiedCandidateKeepFinalRefundAbsent",
+      "source": "dev/src/internal/rental/meter_history_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T003",
+      "name": "TestCompleteMeterMissingSourceConfigurationNeverCountsApprovedAppearance",
+      "source": "dev/src/internal/rental/meter_history_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T004",
+      "name": "TestCompleteMeterRejectsBrokenOriginalSequenceHashOverlapAndScope",
+      "source": "dev/src/internal/rental/meter_history_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T005",
+      "name": "TestCompleteMeterNeverStartedStoppedSessionIsExplicitZeroWithoutPhysicalRelease",
+      "source": "dev/src/internal/rental/meter_history_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T006",
+      "name": "TestCompleteMeterSummaryRejectsTamperedMoneyContextAndSeal",
+      "source": "dev/src/internal/rental/meter_history_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T007",
+      "name": "FuzzCompleteMeterSummaryCanonicalCounters",
+      "source": "dev/src/internal/rental/meter_history_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T008",
+      "name": "TestCompleteRentalMeterCalculationOriginalKeyReplayAndHistoricalReceipt",
+      "source": "dev/src/tests/integration/rental_meter_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T009",
+      "name": "TestCompleteRentalMeterNeverStartedBuyerAcceptanceConsumesQualifiedZeroOnly",
+      "source": "dev/src/tests/integration/rental_meter_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T010",
+      "name": "TestCompleteRentalMeterUnknownDurationKeepsReservationAndMonetaryFieldsAbsent",
+      "source": "dev/src/tests/integration/rental_meter_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T011",
+      "name": "TestCompleteRentalMeterIndependentSourceWithdrawalChangesOnlyCurrentEligibility",
+      "source": "dev/src/tests/integration/rental_meter_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T012",
+      "name": "TestCompleteRentalMeterConcurrentBuyerAcceptRejectHasOneDecisionAndAtMostOneQualification",
+      "source": "dev/src/tests/integration/rental_meter_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T013",
+      "name": "TestCompleteRentalMeterRejectsSellerOutsiderAndChangedOriginalCalculation",
+      "source": "dev/src/tests/integration/rental_meter_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T014",
+      "name": "TestCompleteRentalMeterHistoryReadsRejectCrossOwnerAndInvalidCursors",
+      "source": "dev/src/tests/integration/rental_meter_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T015",
+      "name": "TestCompleteRentalMeterSQLCannotRewriteHistoryOrInsertFinalBillWithoutBuyerDecision",
+      "source": "dev/src/tests/integration/rental_meter_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T016",
+      "name": "TestHTTPCompleteHourlyMeterControlsRequireIdentityAndConfiguredHost",
+      "source": "dev/src/api/tests/rental_meter_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T017",
+      "name": "TestHTTPCompleteHourlyMeterCookieWritesRequireOriginAndCSRF",
+      "source": "dev/src/api/tests/rental_meter_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T018",
+      "name": "TestHTTPCompleteHourlyMeterRejectsAmbiguousAndMoneyOverrideQueries",
+      "source": "dev/src/api/tests/rental_meter_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T019",
+      "name": "complete history canonical context seal and Go field order bind exact charge",
+      "source": "dev/src/frontend/packages/core/tests/rental-billing.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T020",
+      "name": "unknown full-session duration never infers zero charge or final refund",
+      "source": "dev/src/frontend/packages/core/tests/rental-billing.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T021",
+      "name": "known partial amount retains unknown time without manufacturing final refund",
+      "source": "dev/src/frontend/packages/core/tests/rental-billing.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T022",
+      "name": "bill acceptance only after every original page validates summary tail and totals",
+      "source": "dev/src/frontend/packages/core/tests/rental-billing.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T023",
+      "name": "failed original page cannot advance chain and can be re-read exactly",
+      "source": "dev/src/frontend/packages/core/tests/rental-billing.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T024",
+      "name": "unknown buyer decision recovers original key body and original calculation",
+      "source": "dev/src/frontend/packages/core/tests/rental-billing.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T025",
+      "name": "unknown calculation keeps exact original version and key through reload",
+      "source": "dev/src/frontend/packages/core/tests/rental-billing.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T026",
+      "name": "source removal and unknown meter state keep accept action closed",
+      "source": "dev/src/frontend/packages/core/tests/rental-billing.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T027",
+      "name": "late calculation receipt cannot restore cleared account projection",
+      "source": "dev/src/frontend/packages/core/tests/rental-billing.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RCM-T028",
+      "name": "stored decision for another control origin is not replayed",
+      "source": "dev/src/frontend/packages/core/tests/rental-billing.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "controls": [
+    "INT-045",
+    "INT-198",
+    "INT-199",
+    "INT-200",
+    "INT-201"
+  ],
+  "tables": [
+    "DATA-138",
+    "DATA-139",
+    "DATA-140",
+    "DATA-141"
+  ],
+  "remaining": [
+    "独立原计量观测器/物理证据实际生产和来源资格；原采样首尾/断线未报告空档的独立有界补证及故障归责/复核，当前UNKNOWN预算继续持有",
+    "原付费续租quote/payment/addendum/独立资金及预算扩展、本机新terms应用与断线/迟到/原键恢复，不能用普通45秒ALLOW代替",
+    "完整含费用渠道资格、收益冲正/争议/已接受后证据失效的复核账务、退款累计/到账/分佣对账；当前原Machine直收零费用限制保留",
+    "候选补传后still-live runtime显式恢复采集与本人UI；完整低权限原生运行包/LM Studio/Comfy能力包/Android准备采样JNI E2E音频3D及生命周期恢复",
+    "独立买方配对/真实route或受控relay、SDK实时SSE/工具和媒体E2E、LOCAL_SEGMENTED_1/全局背压重排/崩溃缺钥旧boot恢复及所有其余生产接线",
+    "旧正向夹具/范围追踪升级、CF02齐备后的统一编译测试集中修复、适用真实物理机手机/模型/密码性能渠道组合、新媒体/许可及最终完整交付；DEV55延后/DEV32无证明关闭"
+  ],
+  "validation": "NOT_RUN"
+}

@@ -1,8 +1,43 @@
 {
   "version": "P11_CONTROL_HTTP_R026",
   "base_path": "/v1/p11",
-  "scope": "170 source-only control registrations including independent interval records, qualification review and bounded current-duration pages; not buyer acceptance or funds.",
+  "scope": "175 source-only HTTP controls including complete-history rental calculation and explicit buyer decision; no channel calls or physical release.",
   "operations": [
+    {
+      "operation_id": "calculateRentalMeterStatement",
+      "method": "POST",
+      "path": "/rental-sessions/{session_id}/meter-calculations",
+      "handler": "calculateRentalMeterStatement",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getRentalMeterStatement",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/statement",
+      "handler": "getRentalMeterStatement",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getRentalMeterCalculation",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/meter-calculations/{calculation_id}",
+      "handler": "getRentalMeterCalculation",
+      "anonymous": false
+    },
+    {
+      "operation_id": "listRentalMeterCalculationItems",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/meter-calculations/{calculation_id}/items",
+      "handler": "listRentalMeterCalculationItems",
+      "anonymous": false
+    },
+    {
+      "operation_id": "decideRentalMeterStatement",
+      "method": "POST",
+      "path": "/rental-sessions/{session_id}/meter-decision",
+      "handler": "decideRentalMeterStatement",
+      "anonymous": false
+    },
     {
       "operation_id": "applyRentalIntervalMeterSource",
       "method": "POST",

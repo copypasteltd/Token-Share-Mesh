@@ -936,7 +936,7 @@ def extend_endpoint_directory_contracts(api: dict) -> dict:
 
 
 def make_openapi() -> dict:
-    return extend_rental_interval_meter_contracts(extend_rental_availability_contracts(extend_rental_readiness_contracts(extend_rental_inspection_contracts(extend_rental_cleanup_contracts(extend_original_seller_finance_contracts(extend_original_dispute_contracts(extend_trade_reputation_contracts(extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer()))))))))))))
+    return extend_rental_complete_meter_contracts(extend_rental_interval_meter_contracts(extend_rental_availability_contracts(extend_rental_readiness_contracts(extend_rental_inspection_contracts(extend_rental_cleanup_contracts(extend_original_seller_finance_contracts(extend_original_dispute_contracts(extend_trade_reputation_contracts(extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer())))))))))))))
 
 
 def extend_blind_transfer_contracts(api: dict) -> dict:
@@ -1584,6 +1584,65 @@ def extend_rental_interval_meter_contracts(api: dict) -> dict:
             'responses':{'200':{'description':'Original qualification/verification metadata only','content':{'application/json':{'schema':ref(response)}}},**{str(code):{'$ref':'#/components/responses/'+str(code)} for code in [400,401,403,404,409,429,503]}}}
         if request:item['requestBody']={'required':True,'content':{'application/json':{'schema':ref(request)}}};item['x-browser-csrf']='Exact Origin and session-bound X-CSRF-Token for Cookie writes'
         else:item['x-scope-alternatives']=['original buyer/seller rental:read','original signed device device:rental','independent current METER_AUTHORITY/METER_REVIEWER or OPERATOR rental:availability:read']
+        paths.setdefault(path,{})[method]=item
+    return api
+
+
+def extend_rental_complete_meter_contracts(api: dict) -> dict:
+    """RCM complete original session history and separate explicit buyer billing."""
+    s, paths = api['components']['schemas'], api['paths']
+    stamp={'type':'string','format':'date-time','pattern':r'^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{0,5}[1-9])?Z$'}
+    nanos={'type':'string','pattern':'^(0|[1-9][0-9]{0,16})$','description':'Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss.'}
+    bounded_ns={'type':'integer','minimum':0,'maximum':10000000000}
+    count={'type':'integer','minimum':0,'maximum':65536}
+    summary={'profile_id':{'const':'P11_RENTAL_COMPLETE_HISTORY_NS_CEIL_1'},'scope':ref('RentalCleanupScope'),'session_version':VERSION,
+        'started_at':stamp,'upper_bound':stamp,'hard_deadline_at':stamp,'observed_at':stamp,'terms_refs':arr(ID,128,1),'price':ref('NBPrice'),
+        'confirmed_budget_fen':UINT,'paid_fen':UINT,'funding_snapshot_sha256':HASH,'candidate_count':count,'qualified_candidate_count':count,
+        'last_report_sha256':HASH,**{k:nanos for k in ['available_ns','fault_ns','unknown_ns','unreported_ns']},
+        'verified_billable_ms':UINT,'discarded_submillisecond_ns':{'type':'integer','minimum':0,'maximum':999999},'charge_fen':UINT,'refund_fen':UINT,
+        'context_sha256':HASH,'last_item_sha256':HASH,'history_sha256':HASH,'state':enum('PROVISIONAL','AWAITING_INDEPENDENT_EVIDENCE','PENDING_BUYER'),
+        'original_session_stopped':BOOL,'buyer_accepted':{'const':False},'budget_released':{'const':False}}
+    optional={'started_at','hard_deadline_at','verified_billable_ms','discarded_submillisecond_ns','charge_fen','refund_fen'}
+    s['RentalCompleteHistorySummary']=obj(summary,[k for k in summary if k not in optional],description='Entire original contiguous sequence/hash/capture chain, at most65536 candidates; <=32 joined original reports/bundles and <=32 ordered pending INSERTs in memory. Original platform/device/prepared signatures, grant issue session/expiry and exact source configuration/current independent qualifications are rechecked. Available/fault/unknown nanoseconds conserve the complete session window; unreported gaps remain UNKNOWN. Milliseconds floor ONCE over all AVAILABLE nanoseconds; original hourly rational amount ceilings ONCE and caps original reservation. Monetary fields absent when no qualified evidence; final refund absent unless stopped and complete known time. Never-started stopped session is independently explicit zero. Context anchor plus every item hash-chain and fixed ASCII/LF footer produce history_sha256; observed_at is excluded from original history identity. No acceptance, channel operation or physical release here.')
+    billing={'profile_id':{'const':'P11_ACCEPTED_RENTAL_HISTORY_1'},'qualification_id':ID,'final_meter_id':ID,'journal_id':ID,
+        'gross_fen':UINT,'commission_fen':UINT,'provisional_seller_fen':UINT,'refund_due_fen':UINT,
+        'meaning':{'const':'ACCEPTED_EARNED_MIRROR_REFUND_AND_CHANNEL_CREDIT_SEPARATE'}}
+    s['RentalAcceptedBilling']=obj(billing,[k for k in billing if k!='journal_id'],description='One original buyer ACCEPT, final meter, FINAL_RENTAL_METER qualification, reserved-capacity consumption and balanced noncustodial mirror commit together. Zero releases financial capacity only and has no journal; positive gross equals seller+commission. Refund due is NOT successful refund, wallet or channel credit; original physical cleanup/owner stays separate.')
+    decision={'decision_id':ID,'calculation_id':ID,'decision':enum('ACCEPT','REJECT'),
+        'reason_code':enum('ORIGINAL_COMPLETE_HOURLY_METER_ACCEPTED','ORIGINAL_DURATION_DISPUTED','INDEPENDENT_EVIDENCE_DISPUTED'),
+        'buyer_id':ID,'created_at':stamp,'billing':ref('RentalAcceptedBilling')}
+    s['RentalMeterBuyerDecision']=obj(decision,[k for k in decision if k!='billing'],description='Original current BUYER only, later transaction than calculation, one immutable decision per calculation. Accept requires latest complete stopped current calculation, exact hashes and fresh recomputation, no unknown or unreported time, and no refund/dispute hold. Reject preserves full reservation. Same original key/body replays original historical receipt without new calculations/billing. HTTP200 or UI parse cannot prove channel funds.')
+    view={'profile_id':{'const':'P11_RENTAL_METER_CALCULATION_1'},'calculation_id':ID,'session_id':ID,'revision':{'type':'integer','minimum':1,'maximum':128},
+        'calculation_sha256':HASH,'summary':ref('RentalCompleteHistorySummary'),'original_history_current':BOOL,
+        'buyer_decision':ref('RentalMeterBuyerDecision'),'created_at':stamp}
+    s['MeterStatement']=obj(view,[k for k in view if k!='buyer_decision'],description='Existing INT getRentalMeterStatement now returns an explicit persisted full-session calculation. GET never calculates or accepts. Empty history returns404 until original explicit POST; max128 immutable revisions. Original safe receipt is replayable; currentness is separately refreshed. Source revocation/config removal, new reports/reviews/terms/version or financial hold invalidate original acceptance eligibility. Full historical bytes stay readable; accepted fact stays historical after later source revocation.')
+    item={'profile_id':{'const':'P11_RENTAL_COMPLETE_HISTORY_NS_CEIL_1'},'session_id':ID,'sequence':COUNTER,'interval_id':ID,'report_sha256':HASH,
+        'verification_id':ID,'verification_version':{'type':'integer','minimum':1,'maximum':3},'bundle_sha256':HASH,'source_sha256':HASH,
+        'verification_state':enum('UNVERIFIED','PENDING','APPROVED','REJECTED','REVOKED','APPROVED_NOT_CURRENT'),'source_configured':BOOL,'eligible':BOOL,
+        'starts_at':stamp,'ends_at':stamp,'segments':arr(ref('RentalIndependentIntervalSegment'),5),
+        **{k:bounded_ns for k in ['within_window_ns','available_ns','fault_ns','unknown_ns']},'previous_item_sha256':HASH}
+    s['RentalMeterCalculationItem']=obj(item,[k for k in item if k not in {'verification_id','verification_version','bundle_sha256','source_sha256'}],description='Immutable original candidate decision used in ONE complete calculation. Ordered original item hash chain, exact candidate report, latest original review and independent segments. Host source_configured is retained separately from DB eligibility; missing/revoked/expired source remains UNKNOWN. SQL independently recomputes clipped candidate/segment nanoseconds and conserved sums. No mutation or append to committed calculations.')
+    s['RentalMeterCalculationItems']=obj({'calculation_id':ID,'items':arr(ref('RentalMeterCalculationItem'),32),'next_sequence':{'anyOf':[COUNTER,{'type':'null'}]}},description='<=32 original items <=8192 bytes each. Decimal after_sequence0..65536; no cursor beyond original count. Pages never alter total duration/rounding. Shared frontend uses BigInt full-session totals, atomic page validation, original context/tail and exact totals before buyer acceptance; only current page is retained.')
+    s['RentalMeterCalculateWrite']=obj({'expected_session_version':VERSION},description='Explicit current original session version; POST with original idempotency key. Calculation source/config/funding/terms/history and item/event archives are one transaction. Result UNKNOWN recovers same key/body, never new calculation identity.')
+    s['RentalMeterDecideWrite']=obj({'calculation_id':ID,'expected_revision':{'type':'integer','minimum':1,'maximum':128},'calculation_sha256':HASH,'history_sha256':HASH,
+        'decision':enum('ACCEPT','REJECT'),'reason_code':enum('ORIGINAL_COMPLETE_HOURLY_METER_ACCEPTED','ORIGINAL_DURATION_DISPUTED','INDEPENDENT_EVIDENCE_DISPUTED'),
+        'complete_history_reviewed':{'const':True}},description='No amount supplied by caller. Original hashes and whole history confirmation only. Current calculation is recomputed from independently qualified original evidence at ACCEPT. Amount/hash/source/version changes reject old statement; no implicit retry, automatic acceptance or physical release.')
+    rows=[
+        ('/rental-sessions/{session_id}/meter-calculations','post','calculateRentalMeterStatement','RentalMeterCalculateWrite','MeterStatement','rental:read'),
+        ('/rental-sessions/{session_id}/statement','get','getRentalMeterStatement',None,'MeterStatement','rental:read'),
+        ('/rental-sessions/{session_id}/meter-calculations/{calculation_id}','get','getRentalMeterCalculation',None,'MeterStatement','rental:read'),
+        ('/rental-sessions/{session_id}/meter-calculations/{calculation_id}/items','get','listRentalMeterCalculationItems',None,'RentalMeterCalculationItems','rental:read'),
+        ('/rental-sessions/{session_id}/meter-decision','post','decideRentalMeterStatement','RentalMeterDecideWrite','RentalMeterBuyerDecision','rental:meter:decide')]
+    for path,method,operation,request,response,scope in rows:
+        parameters=[{'in':'path','name':name,'required':True,'schema':ID} for name in __import__('re').findall(r'\{([^}]+)\}',path)]
+        if method=='post':parameters.append({'in':'header','name':'Idempotency-Key','required':True,'schema':{'type':'string','minLength':8,'maxLength':128}})
+        if operation=='listRentalMeterCalculationItems':parameters.append({'in':'query','name':'after_sequence','required':False,'schema':{'type':'string','pattern':'^(0|[1-9][0-9]{0,4})$','description':'Canonical0..65536 bounded by actual original calculation count.'}})
+        item={'operationId':operation,'summary':operation,'tags':['Rental'],'parameters':parameters,'security':[{'BrowserCookie':[]},{'BearerAuth':[]}],
+            'x-required-scopes':[scope],'x-source-status':'SOURCE_ONLY_UNCOMPILED_UNEXECUTED',
+            'description':'Complete original hourly history/explicit buyer bill, not a sum of current-page millisecond totals. Original C2C session/scope/price/terms/funding and independent source/current eligibility required. All immutable item/calculation/decision/qualification/ledger/event writes atomic. Same original key/body recovers original receipt. No channel calls or physical owner release.',
+            'responses':{'200':{'description':'Original complete calculation or buyer decision','content':{'application/json':{'schema':ref(response)}}},**{str(code):{'$ref':'#/components/responses/'+str(code)} for code in [400,401,403,404,409,429,503]}}}
+        if request:item['requestBody']={'required':True,'content':{'application/json':{'schema':ref(request)}}};item['x-browser-csrf']='Exact Origin and session-bound X-CSRF-Token for Cookie writes'
+        if operation!='decideRentalMeterStatement':item['x-scope-alternatives']=['original buyer/seller rental:read','original signed device device:rental','current independent meter/operator with original scope']
         paths.setdefault(path,{})[method]=item
     return api
 

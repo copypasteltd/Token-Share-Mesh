@@ -427,12 +427,17 @@
       "authoritative_tables": [
         "usage_evidence",
         "meter_statements",
-        "native_usage_verifications"
+        "native_usage_verifications",
+        "rental_meter_calculations",
+        "rental_meter_calculation_items",
+        "rental_meter_decisions"
       ],
       "application_services": [
         "UsageVerifier",
         "MeterStatement",
-        "PriceCalculator"
+        "PriceCalculator",
+        "CompleteRentalHistoryCalculator",
+        "OriginalBuyerMeterDecision"
       ],
       "dependencies": [
         "MOD-04",
@@ -461,6 +466,7 @@
         "settlement_batches",
         "batch_items",
         "accepted_usage_settlements",
+        "accepted_rental_settlements",
         "finance_order_closures",
         "finance_batch_contexts",
         "finance_item_contexts",
