@@ -17,8 +17,8 @@ P11｜开发细则 v1.0｜MOD-12｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | 岗位/人员 | 租赁/调度工程；实际负责人/工期未分配 |
 | 计划路径 | dev/src/internal/rental |
 | 协作模块 | [MOD-04](MOD-04-合同订单路由预算.md)、[MOD-05](MOD-05-支付退款适配.md)、[MOD-06](MOD-06-调度资源租约.md) |
-| 应用服务 | SessionCoordinator、WorkspaceGrant、AvailabilityMeter、CleanupReport、IndependentCleanupConfirmation、ManualInspectionReview |
-| 权威表 | rental_sessions、rental_renewals、rental_access_grants、availability_intervals、rental_authority_contexts、rental_session_history、rental_control_history、rental_cleanup_reports、rental_cleanup_decisions、rental_cleanup_inspection_sources、rental_cleanup_inspection_source_revocations、rental_cleanup_inspections、rental_cleanup_inspection_actions、rental_readiness_sources、rental_readiness_source_revocations、rental_readiness_challenges、rental_readiness_observations、rental_readiness_actions、rental_availability_reports |
+| 应用服务 | SessionCoordinator、WorkspaceGrant、AvailabilityMeter、CleanupReport、IndependentCleanupConfirmation、ManualInspectionReview、IndependentIntervalSourceQualification、OriginalIntervalReview、CurrentVerifiedDuration |
+| 权威表 | rental_sessions、rental_renewals、rental_access_grants、availability_intervals、rental_authority_contexts、rental_session_history、rental_control_history、rental_cleanup_reports、rental_cleanup_decisions、rental_cleanup_inspection_sources、rental_cleanup_inspection_source_revocations、rental_cleanup_inspections、rental_cleanup_inspection_actions、rental_readiness_sources、rental_readiness_source_revocations、rental_readiness_challenges、rental_readiness_observations、rental_readiness_actions、rental_availability_reports、rental_interval_meter_sources、rental_interval_meter_source_reviews、rental_interval_meter_source_revocations、rental_interval_verifications、rental_interval_verification_actions |
 | 适用约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-002](../docs/02-表格化需求约束.md#CON-002)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-015](../docs/02-表格化需求约束.md#CON-015)、[CON-016](../docs/02-表格化需求约束.md#CON-016)、[CON-019](../docs/02-表格化需求约束.md#CON-019)、[CON-021](../docs/02-表格化需求约束.md#CON-021)、[CON-022](../docs/02-表格化需求约束.md#CON-022)、[CON-032](../docs/02-表格化需求约束.md#CON-032)、[CON-035](../docs/02-表格化需求约束.md#CON-035)、[CON-036](../docs/02-表格化需求约束.md#CON-036)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-040](../docs/02-表格化需求约束.md#CON-040)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-046](../docs/02-表格化需求约束.md#CON-046)、[CON-047](../docs/02-表格化需求约束.md#CON-047) |
 | 核心规范 | [12-显卡租赁与可用时间计量.md](../../docs/技术开发/12-显卡租赁与可用时间计量.md) |
 
@@ -60,6 +60,17 @@ P11｜开发细则 v1.0｜MOD-12｜2026-10-30｜需求 v3.0 / 技术 v1.0。
 | INT-184 | revokeRentalReadinessSource | POST /admin/rental-readiness-sources/{source_digest}/revoke | [DEV-33](../开发细则总表.md#DEV-33) | rental:readiness:review | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
 | INT-185 | getRentalAvailabilityCandidate | GET /rental-sessions/{session_id}/availability/{interval_id} | [DEV-34](../开发细则总表.md#DEV-34) | rental:read | READ_PROJECTION / 见权威契约 |
 | INT-186 | listRentalAvailabilityCandidates | GET /rental-sessions/{session_id}/availability | [DEV-34](../开发细则总表.md#DEV-34) | rental:read | READ_PROJECTION / 见权威契约 |
+| INT-187 | applyRentalIntervalMeterSource | POST /rental-sessions/{session_id}/interval-meter-sources/applications | [DEV-34](../开发细则总表.md#DEV-34) | rental:meter:submit | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-188 | getRentalIntervalMeterSourceApplication | GET /rental-sessions/{session_id}/interval-meter-sources/{source_digest} | [DEV-34](../开发细则总表.md#DEV-34) | rental:meter:read | READ_PROJECTION / 见权威契约 |
+| INT-189 | listRentalIntervalMeterSources | GET /rental-sessions/{session_id}/interval-meter-sources | [DEV-34](../开发细则总表.md#DEV-34) | rental:meter:read | READ_PROJECTION / 见权威契约 |
+| INT-190 | reviewRentalIntervalMeterSource | POST /admin/rental-interval-meter-sources/{source_digest}/review | [DEV-34](../开发细则总表.md#DEV-34) | rental:meter:review | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-191 | revokeRentalIntervalMeterSource | POST /admin/rental-interval-meter-sources/{source_digest}/revoke | [DEV-34](../开发细则总表.md#DEV-34) | rental:meter:review | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-192 | submitRentalIntervalVerification | POST /rental-sessions/{session_id}/interval-verifications | [DEV-34](../开发细则总表.md#DEV-34) | rental:meter:submit | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-193 | getRentalIntervalVerification | GET /rental-sessions/{session_id}/interval-verifications/{verification_id} | [DEV-34](../开发细则总表.md#DEV-34) | rental:meter:read | READ_PROJECTION / 见权威契约 |
+| INT-194 | listRentalIntervalVerifications | GET /rental-sessions/{session_id}/interval-verifications | [DEV-34](../开发细则总表.md#DEV-34) | rental:meter:read | READ_PROJECTION / 见权威契约 |
+| INT-195 | reviewRentalIntervalVerification | POST /admin/rental-interval-verifications/{verification_id}/review | [DEV-34](../开发细则总表.md#DEV-34) | rental:meter:review | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-196 | revokeRentalIntervalVerification | POST /admin/rental-interval-verifications/{verification_id}/revoke | [DEV-34](../开发细则总表.md#DEV-34) | rental:meter:review | TX-01_OR_MODULE_LOCAL / 必需稳定键 |
+| INT-197 | getRentalVerifiedAvailability | GET /rental-sessions/{session_id}/verified-availability | [DEV-34](../开发细则总表.md#DEV-34) | rental:meter:read | READ_PROJECTION / 见权威契约 |
 
 [完整控制面、数据表与需求追踪](../docs/04-接口数据与需求追踪.md)；请求/响应 Schema 和响应码沿用既有 OpenAPI。
 
@@ -108,7 +119,7 @@ NB-R1需求增量：NB-R013、NB-R018、NB-R029、NB-R046；[正反向验收及�
 | 实施目标 | 实现序号/单调时/资源代次证据、区间去重合并、累计毫秒一次取整和预算停止。 |
 | 原完成证据 | 重叠/重复/UNKNOWN不多计，准备/故障不算可用；与最终statement逐区间可复核。 |
 | 门槛 | POC-10、E11 |
-| 控制操作 | recordRentalAvailability、listRentalAvailabilityCandidates、getRentalMeterStatement、getRentalAvailabilityCandidate |
+| 控制操作 | recordRentalAvailability、listRentalAvailabilityCandidates、getRentalMeterStatement、getRentalAvailabilityCandidate、applyRentalIntervalMeterSource、getRentalIntervalMeterSourceApplication、listRentalIntervalMeterSources、reviewRentalIntervalMeterSource、revokeRentalIntervalMeterSource、submitRentalIntervalVerification、listRentalIntervalVerifications、getRentalIntervalVerification、reviewRentalIntervalVerification、revokeRentalIntervalVerification、getRentalVerifiedAvailability |
 | 需求约束 | [CON-001](../docs/02-表格化需求约束.md#CON-001)、[CON-002](../docs/02-表格化需求约束.md#CON-002)、[CON-006](../docs/02-表格化需求约束.md#CON-006)、[CON-007](../docs/02-表格化需求约束.md#CON-007)、[CON-008](../docs/02-表格化需求约束.md#CON-008)、[CON-009](../docs/02-表格化需求约束.md#CON-009)、[CON-013](../docs/02-表格化需求约束.md#CON-013)、[CON-015](../docs/02-表格化需求约束.md#CON-015)、[CON-016](../docs/02-表格化需求约束.md#CON-016)、[CON-019](../docs/02-表格化需求约束.md#CON-019)、[CON-021](../docs/02-表格化需求约束.md#CON-021)、[CON-022](../docs/02-表格化需求约束.md#CON-022)、[CON-032](../docs/02-表格化需求约束.md#CON-032)、[CON-035](../docs/02-表格化需求约束.md#CON-035)、[CON-036](../docs/02-表格化需求约束.md#CON-036)、[CON-038](../docs/02-表格化需求约束.md#CON-038)、[CON-040](../docs/02-表格化需求约束.md#CON-040)、[CON-041](../docs/02-表格化需求约束.md#CON-041)、[CON-042](../docs/02-表格化需求约束.md#CON-042)、[CON-043](../docs/02-表格化需求约束.md#CON-043)、[CON-046](../docs/02-表格化需求约束.md#CON-046)、[CON-047](../docs/02-表格化需求约束.md#CON-047) |
 | 统一交付 | 适用 CHK-01—08；不适用项注明理由；证据规则见 DOC-06 |
 

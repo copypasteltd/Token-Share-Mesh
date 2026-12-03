@@ -35,6 +35,10 @@ type rentalFixture struct {
 }
 
 func newRentalFixture(t *testing.T, state, environment string) rentalFixture {
+	return newRentalFixtureWithMeter(t, state, environment, nil)
+}
+
+func newRentalFixtureWithMeter(t *testing.T, state, environment string, meter func(*rental.Config)) rentalFixture {
 	t.Helper()
 	requireDB(t)
 	f := testsupport.SeedNativeRentalOffer(t, ctx, db, ids.New("region"), "openai_nb1")
@@ -71,7 +75,11 @@ func newRentalFixture(t *testing.T, state, environment string) rentalFixture {
 		t.Fatal(err)
 	}
 	defer clear(key)
-	s, err := rental.NewService(rental.Config{ReadinessSources: []rentalready.Source{source}, DB: db, PaymentEnvironment: environment, Issuer: "rental_test_issuer", KeyID: "rental_test_key", SigningKey: key, IssuerPins: map[string]ed25519.PublicKey{"rental_test_key": pub}})
+	config := rental.Config{ReadinessSources: []rentalready.Source{source}, DB: db, PaymentEnvironment: environment, Issuer: "rental_test_issuer", KeyID: "rental_test_key", SigningKey: key, IssuerPins: map[string]ed25519.PublicKey{"rental_test_key": pub}}
+	if meter != nil {
+		meter(&config)
+	}
+	s, err := rental.NewService(config)
 	if err != nil {
 		t.Fatal(err)
 	}

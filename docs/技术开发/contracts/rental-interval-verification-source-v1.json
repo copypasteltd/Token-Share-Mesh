@@ -1,0 +1,452 @@
+{
+  "schema": "p11.rental-interval-verification-source/1",
+  "authority": "docs/技术开发/附录-独立时段核验与来源分权源码.md",
+  "phase": "CODE_FIRST",
+  "requirements": [
+    {
+      "id": "RIV-001",
+      "title": "独立资格",
+      "constraint": "设备签名采样只为CLAIMED，独立计量事实不得由候选自批或同人代替",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-002",
+      "title": "显式来源",
+      "constraint": "宿主最多16份预装公有来源，不从来件安装公钥或自动选来源",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-003",
+      "title": "完整原范围",
+      "constraint": "session/order/双方/device/resource/remote generation/environment/manifest及原报告SHA保持一致",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-004",
+      "title": "本机身份",
+      "constraint": "原candidate local generation/physical/local approval与原准备三签名归档一致",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-005",
+      "title": "分钥",
+      "constraint": "计量公钥与所有平台/检查/观察/设备钥分开，严格base64url公钥与原私钥匹配",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-006",
+      "title": "资格申请",
+      "constraint": "原METER_AUTHORITY提交方法资格原记录引用/摘要与明确确认，初始PENDING不授权",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-007",
+      "title": "后续事务",
+      "constraint": "来源申请/审核分属已提交事务，原不同METER_REVIEWER明确批准/拒绝，不同角色和主体",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-008",
+      "title": "时段前资格",
+      "constraint": "来源须在原候选begins前已获批准，后来补批不能追认过去时段",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-009",
+      "title": "原批准scope",
+      "constraint": "ApprovalScope的排序JSON摘要仅排自身evidence ref/hash，避免循环；exact证据类型/主体/期限/原字节联核",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-010",
+      "title": "当前资格",
+      "constraint": "新核验和批准/旧键恢复重核原角色、当前设备公钥、有效期及来源撤销",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-011",
+      "title": "记录分层",
+      "constraint": "独立方法和外部原记录由合格人员明确核对；工具不采集物理GPU证据，不把签名当事实",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-012",
+      "title": "双类原记录",
+      "constraint": "每分段独立owner和endpoint原记录引用/SHA不同，跨段不重用引用；不存任务正文/私钥/凭据/私密路径",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-013",
+      "title": "固定签名",
+      "constraint": "Statement固定ASCII/LF/末尾LF，完整域和值，设备/平台原签名独立重验",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-014",
+      "title": "原记录摘要",
+      "constraint": "独立measurement原字节<=12288，bundle<=24576，保存完整metadata而不只非空ref",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-015",
+      "title": "分段完整",
+      "constraint": "1—5个交替state、严格canonical UTC微秒，连续非重叠且首尾与原candidate精确相同",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-016",
+      "title": "结果规范",
+      "constraint": "owner mismatch或endpoint unavailable为FAULT，存在unresolved为UNKNOWN，双项确认为AVAILABLE",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-017",
+      "title": "未知空档",
+      "constraint": "既不跨candidate填未观察间隙，也不按签名/控制ALLOW补时",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-018",
+      "title": "计量窗口",
+      "constraint": "recorded>=原end，提交与首次批准<=end+24h，来源有效期不超过366天",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-019",
+      "title": "原PENDING",
+      "constraint": "原bundle/measurement bytes/hash、candidate/source/原回执、安全事件同事务，不改变candidate",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-020",
+      "title": "独立审核",
+      "constraint": "v1 PENDING只能由原配置reviewer转v2批准/拒绝，不能本人/买家/卖家自审",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-021",
+      "title": "不可变撤销",
+      "constraint": "v2只追加v3 REVOKED，保留原审核人和每笔原事件；撤销不重新收费或释放",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-022",
+      "title": "更正有界",
+      "constraint": "同candidate最多4次核验，只有已提交REJECTED/REVOKED后才能新签新原记录，更正不删历史",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-023",
+      "title": "来源撤销",
+      "constraint": "当前独立METER_REVIEWER撤销source只追加，不需要仍有效source，原key恢复，不复活旧资格",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-024",
+      "title": "只读历史",
+      "constraint": "来源过期/撤销不删原签名或审核历史；当前时长另核资格，不借历史授当前执行或资金权",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-025",
+      "title": "锁后新读",
+      "constraint": "订单/会话后按原证据/来源锁序，等待后独立语句读当前revocation/role/time",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-026",
+      "title": "最终时点",
+      "constraint": "时长页全部included sources在同一最终DB快照/时间重核，早先行过期不能继续计时",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-027",
+      "title": "纳秒守恒",
+      "constraint": "原分段纳秒可用/故障/未知和为该candidate时长，页面不floor成独立毫秒或按页舍入金额",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-028",
+      "title": "分页有界",
+      "constraint": "单页20条和131072行字节，序号canonical1..65536、固定through；游标不得超过原报告高水",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-029",
+      "title": "分页非账单",
+      "constraint": "through只冻结候选范围，不冻结未来审核；当前页不能当整会话meter/接受/资金",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-030",
+      "title": "来源有界",
+      "constraint": "最多64历史来源/原资源加16预配置；最多80行/小于1MiB，不回退旧来源",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-031",
+      "title": "本人可读",
+      "constraint": "原双方/原签名设备或当前独立角色有界读，兼任多角色本人不被误判独立审核人",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-032",
+      "title": "实际HTTP",
+      "constraint": "11控制由既有routes manifest挂载到同一个rental.Service，cookie写仍Origin/CSRF",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-033",
+      "title": "离线签名",
+      "constraint": "sign-rental-interval明确外部原记录确认、绝对路径/有界regular文件、原platform pins，不联网/探设备",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-034",
+      "title": "新建输出",
+      "constraint": "签名前不覆盖source/signer/pins/candidate，输出CREATE_NEW，I/O未知留原工件不重签重投",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-035",
+      "title": "原键恢复",
+      "constraint": "前端在POST前持久原body/key/source/owner/session，未知或401/403/429仍保原请求，不新造核验",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-036",
+      "title": "晚到隔离",
+      "constraint": "session变更清投影、epoch拒晚到响应、不同control base/owner不能恢复，跨会话恢复先清旧页面",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-037",
+      "title": "明确false",
+      "constraint": "view/时长页buyer_accepted=false/budget_released=false显式字段，任何记录不直接入账/释放",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-038",
+      "title": "前向冻结",
+      "constraint": "001—033和既有端侧DDL/upstream保原字节，034只源未迁移，源码保存后也冻结",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-039",
+      "title": "真实资格",
+      "constraint": "标准库/SQL/前端合成夹具不当真实人员/物理/GPU/手机/渠道/费用资格或80/96验收",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RIV-040",
+      "title": "完整门槛",
+      "constraint": "同一R026全56/222保留，CF02齐备前不编译测试核验迁移/密码模型设备浏览器；无虚拟化/子代理",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    }
+  ],
+  "tests": [
+    {
+      "id": "RIV-T001",
+      "name": "TestIndependentMeterSignatureBindsOriginalCandidateRecordAndEveryScopeField",
+      "source": "dev/src/client/protocol/rentalmeter/record_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T002",
+      "name": "TestIndependentMeterRequiresExactApprovalScopeAndDistinctKeyPurposes",
+      "source": "dev/src/client/protocol/rentalmeter/record_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T003",
+      "name": "TestIndependentMeterPartitionCannotFillGapOverlapOrUndeclaredTail",
+      "source": "dev/src/client/protocol/rentalmeter/record_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T004",
+      "name": "TestIndependentRecordOutcomesCannotClaimUnknownOrFaultAsAvailable",
+      "source": "dev/src/client/protocol/rentalmeter/record_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T005",
+      "name": "TestIndependentMeterStrictDecodeRejectsAliasesDuplicateKeysAndUnknownAuthorityFields",
+      "source": "dev/src/client/protocol/rentalmeter/record_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T006",
+      "name": "TestIndependentMeterViewCannotAcceptBillOrReleaseBudgetAndRequiresReviewIdentity",
+      "source": "dev/src/client/protocol/rentalmeter/record_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T007",
+      "name": "FuzzIndependentMeterDecodeRoundTrip",
+      "source": "dev/src/client/protocol/rentalmeter/record_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T008",
+      "name": "TestIndependentIntervalCLIRequiresExplicitConfirmationBeforeSigning",
+      "source": "dev/src/client/cmd/p11-node/rental_interval_meter_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T009",
+      "name": "TestIndependentIntervalCLIProducesExactNewBundleWithoutSubmitting",
+      "source": "dev/src/client/cmd/p11-node/rental_interval_meter_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T010",
+      "name": "TestIndependentIntervalCLIRejectsWrongOriginalRecordAndCancelledContext",
+      "source": "dev/src/client/cmd/p11-node/rental_interval_meter_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T011",
+      "name": "TestIndependentIntervalCLIRejectsOutputAliasingPublicSource",
+      "source": "dev/src/client/cmd/p11-node/rental_interval_meter_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T012",
+      "name": "TestIntervalVerificationArchiveReviewAndEventNeverCreateBillOrRelease",
+      "source": "dev/src/tests/integration/rental_intervals_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T013",
+      "name": "TestIntervalSourceCannotRetrospectivelyQualifyEarlierCandidate",
+      "source": "dev/src/tests/integration/rental_intervals_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T014",
+      "name": "TestIntervalReviewConcurrentDecisionsHaveOneImmutableWinner",
+      "source": "dev/src/tests/integration/rental_intervals_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T015",
+      "name": "TestIntervalSourceWithdrawalInvalidatesDurationButRetainsSignedHistory",
+      "source": "dev/src/tests/integration/rental_intervals_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T016",
+      "name": "TestIntervalRecordRevocationAndFaultCorrectionPreserveAllOriginalVersions",
+      "source": "dev/src/tests/integration/rental_intervals_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T017",
+      "name": "TestIntervalReviewerMustBeCurrentDistinctOriginalReviewer",
+      "source": "dev/src/tests/integration/rental_intervals_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T018",
+      "name": "TestIntervalReadsKeepOriginalScopeAndRejectNoncanonicalOrImpossibleCursors",
+      "source": "dev/src/tests/integration/rental_intervals_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T019",
+      "name": "TestIntervalSQLHistoryCannotBeRewrittenOrDirectlyPromoted",
+      "source": "dev/src/tests/integration/rental_intervals_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T020",
+      "name": "TestHTTPIndependentIntervalControlsRequireIdentityAndConfiguredHost",
+      "source": "dev/src/api/tests/rental_intervals_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T021",
+      "name": "TestHTTPIndependentIntervalWritesRequireBrowserOriginAndCSRF",
+      "source": "dev/src/api/tests/rental_intervals_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T022",
+      "name": "TestHTTPIndependentDurationAndVerificationQueriesRejectAmbiguity",
+      "source": "dev/src/api/tests/rental_intervals_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T023",
+      "name": "independent interval DTO binds exact original record hashes and source approval",
+      "source": "dev/src/frontend/packages/core/tests/rental-meter.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T024",
+      "name": "independent interval DTO rejects money flags review identity aliases and incomplete partition",
+      "source": "dev/src/frontend/packages/core/tests/rental-meter.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T025",
+      "name": "verified duration page conserves nanoseconds and rejects billed or partial sums",
+      "source": "dev/src/frontend/packages/core/tests/rental-meter.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T026",
+      "name": "unknown interval submit recovers exactly original body and key with no second record",
+      "source": "dev/src/frontend/packages/core/tests/rental-meter.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T027",
+      "name": "pending interval command forbids a new verification identity and different control origin",
+      "source": "dev/src/frontend/packages/core/tests/rental-meter.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T028",
+      "name": "late original interval receipt cannot restore a logged out owner projection",
+      "source": "dev/src/frontend/packages/core/tests/rental-meter.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RIV-T029",
+      "name": "source application response for another original session preserves unknown request",
+      "source": "dev/src/frontend/packages/core/tests/rental-meter.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "controls": [
+    "INT-187",
+    "INT-188",
+    "INT-189",
+    "INT-190",
+    "INT-191",
+    "INT-192",
+    "INT-193",
+    "INT-194",
+    "INT-195",
+    "INT-196",
+    "INT-197"
+  ],
+  "tables": [
+    "DATA-133",
+    "DATA-134",
+    "DATA-135",
+    "DATA-136",
+    "DATA-137"
+  ],
+  "remaining": [
+    "完整独立原计量观测器/证据材料生产与真实来源资格；当前签名只认证外部独立记录，不证明实际物理事实",
+    "整会话完整核验历史/故障累计meter statement、买方接受资格、预算实际消耗与追加镜像账/退款对账；不得把当前分页相加当账单",
+    "原付费续租quote/payment/addendum与本机应用；普通45秒ALLOW不是付费续租",
+    "候选原上传恢复后仍存活runtime显式恢复采集/本人UI；Android准备与候选/独立本地信任配对/真实买方路径/JNI E2E/音频3D与分段缓存",
+    "公开媒体SDK/实时流式和工具转换、完整低权限可替换实际运行包/LM Studio/全局资源背压、崩溃缺钥旧boot恢复及其他全部56/222生产接线",
+    "真实人员/来源、物理机手机、密码/性能、真实渠道资格和旧夹具升级；CF02齐备后的统一构建测试集中修复/适用组合验收、新媒体及最终完整源码包"
+  ],
+  "validation": "NOT_RUN"
+}

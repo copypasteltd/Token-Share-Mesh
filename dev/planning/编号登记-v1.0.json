@@ -187,7 +187,18 @@
     "listRentalReadinessSources": "INT-183",
     "revokeRentalReadinessSource": "INT-184",
     "getRentalAvailabilityCandidate": "INT-185",
-    "listRentalAvailabilityCandidates": "INT-186"
+    "listRentalAvailabilityCandidates": "INT-186",
+    "applyRentalIntervalMeterSource": "INT-187",
+    "getRentalIntervalMeterSourceApplication": "INT-188",
+    "listRentalIntervalMeterSources": "INT-189",
+    "reviewRentalIntervalMeterSource": "INT-190",
+    "revokeRentalIntervalMeterSource": "INT-191",
+    "submitRentalIntervalVerification": "INT-192",
+    "getRentalIntervalVerification": "INT-193",
+    "listRentalIntervalVerifications": "INT-194",
+    "reviewRentalIntervalVerification": "INT-195",
+    "revokeRentalIntervalVerification": "INT-196",
+    "getRentalVerifiedAvailability": "INT-197"
   },
   "tables": {
     "acceptances": "DATA-001",
@@ -321,6 +332,11 @@
     "rental_readiness_challenges": "DATA-129",
     "rental_readiness_observations": "DATA-130",
     "rental_readiness_actions": "DATA-131",
-    "rental_availability_reports": "DATA-132"
+    "rental_availability_reports": "DATA-132",
+    "rental_interval_meter_sources": "DATA-133",
+    "rental_interval_meter_source_reviews": "DATA-134",
+    "rental_interval_meter_source_revocations": "DATA-135",
+    "rental_interval_verifications": "DATA-136",
+    "rental_interval_verification_actions": "DATA-137"
   }
 }

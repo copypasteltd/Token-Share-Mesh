@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"p11.local/compute/client/protocol/rentalaccess"
 	"p11.local/compute/client/protocol/rentalinspection"
+	"p11.local/compute/client/protocol/rentalmeter"
 	"p11.local/compute/client/protocol/rentalready"
 	"p11.local/compute/internal/budget"
 	"p11.local/compute/internal/identity"
@@ -38,6 +39,7 @@ type Config struct {
 	IssuerPins         map[string]ed25519.PublicKey
 	InspectionSources  []rentalinspection.Source
 	ReadinessSources   []rentalready.Source
+	MeterSources       []rentalmeter.Source
 }
 
 type Service struct {
@@ -50,6 +52,7 @@ type Service struct {
 	inspectionSources map[string]rentalinspection.Source
 	readinessSources  map[string]rentalready.Source
 	readyVerifier     *rentalaccess.Verifier
+	meterSources      map[string]rentalmeter.Source
 }
 
 func NewService(c Config) (*Service, error) {
@@ -97,6 +100,35 @@ func NewService(c Config) (*Service, error) {
 		readyIDs[source.ID+"/"+source.KeyID] = true
 		publicKeys[source.PublicKey] = true
 	}
+	meterSources := map[string]rentalmeter.Source{}
+	meterIDs := map[string]bool{}
+	if len(c.MeterSources) > 16 {
+		return nil, fault.New(fault.Invalid, "Bounded independently approved interval meter sources required")
+	}
+	for _, source := range c.MeterSources {
+		if source.Validate() != nil || meterIDs[source.ID+"/"+source.KeyID] || publicKeys[source.PublicKey] || publicKeys[source.DevicePublicKey] {
+			return nil, fault.New(fault.Invalid, "Distinct independent interval meter source and device keys required")
+		}
+		for _, pin := range c.IssuerPins {
+			encoded := base64.RawURLEncoding.EncodeToString(pin)
+			if source.PublicKey == encoded || source.DevicePublicKey == encoded {
+				return nil, fault.New(fault.Invalid, "Meter keys must differ from platform keys")
+			}
+		}
+		for _, ready := range c.ReadinessSources {
+			if source.PublicKey == ready.DevicePublicKey {
+				return nil, fault.New(fault.Invalid, "Meter keys must differ from all device keys")
+			}
+		}
+		for _, other := range c.MeterSources {
+			if source.PublicKey == other.DevicePublicKey {
+				return nil, fault.New(fault.Invalid, "Meter and device key purposes cannot alias")
+			}
+		}
+		meterSources[source.Digest()] = source
+		meterIDs[source.ID+"/"+source.KeyID] = true
+		publicKeys[source.PublicKey] = true
+	}
 	verifier, err := rentalaccess.NewVerifier(c.IssuerPins)
 	if err != nil {
 		return nil, err
@@ -106,7 +138,7 @@ func NewService(c Config) (*Service, error) {
 		verifier.Close()
 		return nil, fault.New(fault.Invalid, "Explicit bounded rental signing identity required")
 	}
-	return &Service{db: c.DB, environment: c.PaymentEnvironment, issuer: c.Issuer, keyID: c.KeyID, signer: signer, inspectionSources: sources, readinessSources: readySources, readyVerifier: verifier}, nil
+	return &Service{db: c.DB, environment: c.PaymentEnvironment, issuer: c.Issuer, keyID: c.KeyID, signer: signer, inspectionSources: sources, readinessSources: readySources, readyVerifier: verifier, meterSources: meterSources}, nil
 }
 
 func (s *Service) Close() {

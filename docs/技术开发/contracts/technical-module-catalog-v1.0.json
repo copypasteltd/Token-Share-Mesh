@@ -360,7 +360,12 @@
         "rental_readiness_challenges",
         "rental_readiness_observations",
         "rental_readiness_actions",
-        "rental_availability_reports"
+        "rental_availability_reports",
+        "rental_interval_meter_sources",
+        "rental_interval_meter_source_reviews",
+        "rental_interval_meter_source_revocations",
+        "rental_interval_verifications",
+        "rental_interval_verification_actions"
       ],
       "application_services": [
         "SessionCoordinator",
@@ -368,7 +373,10 @@
         "AvailabilityMeter",
         "CleanupReport",
         "IndependentCleanupConfirmation",
-        "ManualInspectionReview"
+        "ManualInspectionReview",
+        "IndependentIntervalSourceQualification",
+        "OriginalIntervalReview",
+        "CurrentVerifiedDuration"
       ],
       "dependencies": [
         "MOD-04",

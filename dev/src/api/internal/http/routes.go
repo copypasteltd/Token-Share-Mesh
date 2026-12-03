@@ -230,6 +230,28 @@ func (s *Server) handlerNamed(name string) handler {
 		return s.getRentalGrantExpectation
 	case "confirmRentalControl":
 		return s.confirmRentalControl
+	case "applyRentalIntervalMeterSource":
+		return s.applyRentalIntervalMeterSource
+	case "getRentalIntervalMeterSourceApplication":
+		return s.getRentalIntervalMeterSourceApplication
+	case "listRentalIntervalMeterSources":
+		return s.listRentalIntervalMeterSources
+	case "reviewRentalIntervalMeterSource":
+		return s.reviewRentalIntervalMeterSource
+	case "revokeRentalIntervalMeterSource":
+		return s.revokeRentalIntervalMeterSource
+	case "submitRentalIntervalVerification":
+		return s.submitRentalIntervalVerification
+	case "getRentalIntervalVerification":
+		return s.getRentalIntervalVerification
+	case "listRentalIntervalVerifications":
+		return s.listRentalIntervalVerifications
+	case "reviewRentalIntervalVerification":
+		return s.reviewRentalIntervalVerification
+	case "revokeRentalIntervalVerification":
+		return s.revokeRentalIntervalVerification
+	case "getRentalVerifiedAvailability":
+		return s.getRentalVerifiedAvailability
 	case "recordRentalAvailability":
 		return s.recordRentalAvailability
 	case "getRentalAvailabilityCandidate":

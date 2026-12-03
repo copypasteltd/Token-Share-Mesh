@@ -936,7 +936,7 @@ def extend_endpoint_directory_contracts(api: dict) -> dict:
 
 
 def make_openapi() -> dict:
-    return extend_rental_availability_contracts(extend_rental_readiness_contracts(extend_rental_inspection_contracts(extend_rental_cleanup_contracts(extend_original_seller_finance_contracts(extend_original_dispute_contracts(extend_trade_reputation_contracts(extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer())))))))))))
+    return extend_rental_interval_meter_contracts(extend_rental_availability_contracts(extend_rental_readiness_contracts(extend_rental_inspection_contracts(extend_rental_cleanup_contracts(extend_original_seller_finance_contracts(extend_original_dispute_contracts(extend_trade_reputation_contracts(extend_blind_execution_recovery_contracts(extend_blind_output_contracts(extend_blind_execution_contracts(extend_blind_transfer_contracts(_make_openapi_before_blind_transfer()))))))))))))
 
 
 def extend_blind_transfer_contracts(api: dict) -> dict:
@@ -1507,6 +1507,86 @@ def extend_rental_availability_contracts(api: dict) -> dict:
         else:item['x-scope-alternatives']=['original buyer/seller rental:read; original signed device device:rental; independent OPERATOR rental:availability:read']
         paths.setdefault(path,{})[method]=item
     return api
+
+def extend_rental_interval_meter_contracts(api: dict) -> dict:
+    """RIV independently qualified records; no accepted bill, funds or reuse."""
+    s, paths = api['components']['schemas'], api['paths']
+    stamp = {'type':'string','format':'date-time','pattern':r'^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{0,5}[1-9])?Z$'}
+    public = {'type':'string','pattern':'^[A-Za-z0-9_-]{43}$'}
+    signature = {'type':'string','pattern':'^[A-Za-z0-9_-]{86}$'}
+    seq = {'type':'string','pattern':'^(0|[1-9][0-9]{0,4})$','description':'Canonical original candidate sequence 0..65536; zero is a page bound only.'}
+    duration = {'type':'integer','minimum':0,'maximum':10000000000}
+    s['RentalIntervalMeterSource'] = obj({'profile_id':{'const':'P11_RENTAL_INTERVAL_METER_SOURCE_1'},
+        **{k:ID for k in ['source_id','key_id','authority_id','reviewer_id','approval_evidence_ref','resource_id']},
+        'approval_evidence_sha256':HASH,'public_key':public,'device_public_key':public,'physical_digest':HASH,'kernel_environment_digest':HASH,
+        'measurement_profile_id':{'const':'INDEPENDENT_INTERVAL_RECORD_1'},'valid_from':stamp,'valid_until':stamp},
+        description='Explicitly installed public configuration, maximum 16 per host and 64 historical applications per resource. Exact approval scope hash excludes only its own evidence reference/digest; distinct device/platform/observer/meter keys and independent METER_AUTHORITY/METER_REVIEWER. Source application is PENDING, qualification requires a separately committed independent review BEFORE the original interval starts. No automatic measurement, hardware attestation or billing authority.')
+    segment = {'starts_at':stamp,'ends_at':stamp,'state':enum('AVAILABLE','FAULT','UNKNOWN')}
+    s['RentalIndependentIntervalSegment'] = obj(segment,description='Complete contiguous nonoverlapping partition of one original 1ms..10s candidate, 1..5 alternating states. Unknown gaps outside a candidate remain unknown; no gap fill or per-page rounding.')
+    s['RentalIndependentMeasurementSegment'] = obj({**segment,'owner_outcome':enum('ORIGINAL_OWNER_VERIFIED','OWNER_MISMATCH','UNRESOLVED'),
+        'owner_record_ref':ID,'owner_record_sha256':HASH,'endpoint_outcome':enum('BOUNDED_ENDPOINT_AVAILABLE','ENDPOINT_UNAVAILABLE','UNRESOLVED'),
+        'endpoint_record_ref':ID,'endpoint_record_sha256':HASH},description='Distinct original independent owner and endpoint record references/hashes for EVERY segment; qualified authority explicitly attests externally obtained original records. Signature authenticates a record, not physical truth. Any mismatch/unavailable is FAULT; unresolved is UNKNOWN; only both verified outcomes are AVAILABLE.')
+    s['RentalIndependentIntervalStatement'] = obj({'profile_id':{'const':'P11_RENTAL_INDEPENDENT_INTERVAL_ED25519_1'},'verification_id':ID,
+        'source_sha256':HASH,'scope':ref('RentalCleanupScope'),'interval_id':ID,'report_sha256':HASH,'independent_record_ref':ID,
+        'independent_record_sha256':HASH,'recorded_at':stamp,'segments':arr(ref('RentalIndependentIntervalSegment'),5),'signature':signature},
+        description='Fixed ASCII/LF Ed25519 original transcript with terminal LF; original device/platform candidate signatures and full C2C scope, physical/local generation/control/capture remain immutable. Canonical record hashes use Go field-order JSON; arbitrary input layout never changes signed identity. Recorded/submitted/reviewed within 24h of the original end and bounded source validity.')
+    s['RentalIndependentIntervalRecord'] = obj({'profile_id':{'const':'P11_RENTAL_INDEPENDENT_INTERVAL_RECORD_1'},'independent_record_ref':ID,
+        'authority_id':ID,'interval_id':ID,'report_sha256':HASH,'recorded_at':stamp,'segments':arr(ref('RentalIndependentMeasurementSegment'),5)})
+    s['RentalIndependentIntervalBundle'] = obj({'statement':ref('RentalIndependentIntervalStatement'),'independent_record':ref('RentalIndependentIntervalRecord')},
+        description='At most 24576 canonical original bytes, independent record <=12288. Owner/endpoint original records must be acquired independently, not synthesized from device self-reports. Offline p11-node sign-rental-interval requires explicit confirmation, public source/platform pins and original meter key, CREATE_NEW output; no network or automatic source approval.')
+    view = {'profile_id':{'const':'P11_RENTAL_INTERVAL_VERIFICATION_VIEW_1'},'verification_id':ID,'session_id':ID,'interval_id':ID,
+        'version':{'type':'integer','minimum':1,'maximum':3},'state':enum('PENDING','APPROVED','REJECTED','REVOKED'),'bundle_sha256':HASH,
+        'bundle':ref('RentalIndependentIntervalBundle'),'candidate':ref('RentalSampledIntervalCandidate'),'source':ref('RentalIntervalMeterSource'),
+        'source_current':BOOL,'submitted_by':ID,'reviewed_by':ID,'updated_at':stamp,'buyer_accepted':{'const':False},'budget_released':{'const':False}}
+    s['RentalIndependentIntervalView'] = obj(view,[k for k in view if k!='reviewed_by'],description='Immutable PENDING v1; independently configured reviewer APPROVED/REJECTED v2; independent withdrawal REVOKED v3. Current source, roles, device identity and frozen original cutoff are checked separately. Old signatures/records remain readable after withdrawal; no duration/bill/charge/physical release side effect. Original request key/body recovers immutable receipt, then refresh current state.')
+    s['RentalIndependentIntervalPage'] = obj({'items':arr(ref('RentalIndependentIntervalView'),20),'next_cursor':{'anyOf':[ID,{'type':'null'}]}},description='At most 20 rows / 131072 serialized row bytes. Cursor is last actual row; maximum four explicitly appended verification attempts for one original candidate after previously committed rejection/revocation.')
+    s['RentalIntervalSourceApply'] = obj({'source_sha256':HASH,'qualification_record_ref':ID,'qualification_record_sha256':HASH,'independent_method_confirmed':{'const':True}})
+    s['RentalIntervalSourceReview'] = obj({'expected_version':{'const':1},'source_sha256':HASH,'decision':enum('APPROVED','REJECTED'),
+        'reason_code':enum('INDEPENDENT_METHOD_QUALIFIED','INSUFFICIENT_QUALIFICATION','SOURCE_SCOPE_MISMATCH'),'qualification_reviewed':BOOL})
+    application = {'profile_id':{'const':'P11_RENTAL_INTERVAL_SOURCE_APPLICATION_1'},'application_session_id':ID,'source':ref('RentalIntervalMeterSource'),
+        'source_sha256':HASH,'qualification_record_ref':ID,'qualification_record_sha256':HASH,'version':{'type':'integer','minimum':1,'maximum':2},
+        'state':enum('PENDING','APPROVED','REJECTED'),'submitted_by':ID,'reviewed_by':ID,'updated_at':stamp,'source_current':BOOL}
+    s['RentalIntervalSourceApplication'] = obj(application,[k for k in application if k!='reviewed_by'],description='Original source application, qualification evidence, immutable request and safe event are atomic. Approval requires different current original reviewer in a later transaction. Original source public config is required independently; request cannot install a key or self-approve.')
+    item = obj({'source':ref('RentalIntervalMeterSource'),'source_sha256':HASH,'application':ref('RentalIntervalSourceApplication'),'current':BOOL},['source','source_sha256','current'])
+    s['RentalIntervalSourcePage'] = obj({'session_id':ID,'items':arr(item,80)},description='At most 64 original resource archives plus 16 current configured sources, bounded 1MiB JSON. Missing configuration, expiry or revocation never falls back to another source/key.')
+    s['RentalIntervalSourceRevoke'] = obj({'reason_code':enum('SOURCE_KEY_COMPROMISED','MEASUREMENT_QUALIFICATION_WITHDRAWN')})
+    s['RentalIntervalSourceRevocation'] = obj({'revocation_id':ID,'source_sha256':HASH,'revoked':{'const':True},'created_at':stamp},description='Independent current METER_REVIEWER withdrawal, append-only original key recovery. Historical signatures and review retained; no retroactive destruction or resource/funds release.')
+    s['RentalIndependentIntervalReview'] = obj({'expected_version':{'type':'integer','minimum':1,'maximum':2},'bundle_sha256':HASH,
+        'decision':enum('APPROVED','REJECTED','REVOKED'),'reason_code':enum('INDEPENDENT_INTERVAL_RECORDS_REVIEWED','INSUFFICIENT_INDEPENDENT_RECORDS','ORIGINAL_SCOPE_MISMATCH','SOURCE_UNAVAILABLE','INDEPENDENT_RECORD_WITHDRAWN','MEASUREMENT_INTEGRITY_UNRESOLVED'),'records_reviewed':BOOL})
+    verified = {'sequence':seq,'interval_id':ID,'starts_at':stamp,'ends_at':stamp,'verification_state':enum('UNVERIFIED','PENDING','APPROVED','REJECTED','REVOKED','APPROVED_NOT_CURRENT'),
+        'verification':ref('RentalIndependentIntervalView'),'available_ns':duration,'fault_ns':duration,'unknown_ns':duration}
+    s['RentalCurrentVerifiedInterval'] = obj(verified,[k for k in verified if k!='verification'],description='Exact nanosecond partition of one candidate only. Latest approved/current original verification contributes measured segments; every other case remains unknown. Unreported gaps are not filled.')
+    s['RentalCurrentVerifiedIntervalPage'] = obj({'profile_id':{'const':'P11_RENTAL_CURRENT_VERIFIED_INTERVAL_PAGE_1'},'session_id':ID,
+        'resource_lock_generation':COUNTER,'through_sequence':seq,'next_sequence':{'anyOf':[seq,{'type':'null'}]},'items':arr(ref('RentalCurrentVerifiedInterval'),20),
+        **{k:{'type':'integer','minimum':0,'maximum':200000000000} for k in ['page_available_ns','page_fault_ns','page_unknown_ns']},
+        'observed_at':stamp,'page_only':{'const':True},'buyer_accepted':{'const':False},'budget_released':{'const':False}},
+        description='At most 20 rows / 131072 row bytes, one final database snapshot/time rechecks all included current authorities after lock waits. Page totals are exact nanoseconds, not a complete session statement or bill. Do NOT sum separately floored milliseconds across pages. through_sequence bounds original reports only and is not a frozen review snapshot; refresh rather than accept stale pages.')
+    rows = [
+        ('/rental-sessions/{session_id}/interval-meter-sources/applications','post','applyRentalIntervalMeterSource','RentalIntervalSourceApply','RentalIntervalSourceApplication','rental:meter:submit'),
+        ('/rental-sessions/{session_id}/interval-meter-sources/{source_digest}','get','getRentalIntervalMeterSourceApplication',None,'RentalIntervalSourceApplication','rental:meter:read'),
+        ('/rental-sessions/{session_id}/interval-meter-sources','get','listRentalIntervalMeterSources',None,'RentalIntervalSourcePage','rental:meter:read'),
+        ('/admin/rental-interval-meter-sources/{source_digest}/review','post','reviewRentalIntervalMeterSource','RentalIntervalSourceReview','RentalIntervalSourceApplication','rental:meter:review'),
+        ('/admin/rental-interval-meter-sources/{source_digest}/revoke','post','revokeRentalIntervalMeterSource','RentalIntervalSourceRevoke','RentalIntervalSourceRevocation','rental:meter:review'),
+        ('/rental-sessions/{session_id}/interval-verifications','post','submitRentalIntervalVerification','RentalIndependentIntervalBundle','RentalIndependentIntervalView','rental:meter:submit'),
+        ('/rental-sessions/{session_id}/interval-verifications/{verification_id}','get','getRentalIntervalVerification',None,'RentalIndependentIntervalView','rental:meter:read'),
+        ('/rental-sessions/{session_id}/interval-verifications','get','listRentalIntervalVerifications',None,'RentalIndependentIntervalPage','rental:meter:read'),
+        ('/admin/rental-interval-verifications/{verification_id}/review','post','reviewRentalIntervalVerification','RentalIndependentIntervalReview','RentalIndependentIntervalView','rental:meter:review'),
+        ('/admin/rental-interval-verifications/{verification_id}/revoke','post','revokeRentalIntervalVerification','RentalIndependentIntervalReview','RentalIndependentIntervalView','rental:meter:review'),
+        ('/rental-sessions/{session_id}/verified-availability','get','getRentalVerifiedAvailability',None,'RentalCurrentVerifiedIntervalPage','rental:meter:read')]
+    for path,method,operation,request,response,scope in rows:
+        parameters=[{'in':'path','name':key,'required':True,'schema':HASH if key=='source_digest' else ID} for key in __import__('re').findall(r'\{([^}]+)\}',path)]
+        if method=='post':parameters.append({'in':'header','name':'Idempotency-Key','required':True,'schema':{'type':'string','minLength':8,'maxLength':128}})
+        if operation=='listRentalIntervalVerifications':parameters.append({'in':'query','name':'cursor','required':False,'schema':ID})
+        if operation=='getRentalVerifiedAvailability':parameters += [{'in':'query','name':key,'required':False,'schema':seq} for key in ['after_sequence','through_sequence']]
+        item={'operationId':operation,'summary':operation,'tags':['Rental'],'parameters':parameters,'security':[{'BrowserCookie':[]},{'BearerAuth':[]}],
+            'x-required-scopes':[scope],'x-source-status':'SOURCE_ONLY_UNCOMPILED_UNEXECUTED',
+            'description':'Current original independent meter roles and original C2C session/resource/environment/device binding required. Explicit source application/qualification, signed interval/independent record archive and distinct review/revocation commit with safe events. All authority and time facts rechecked after waits. Device candidates stay CLAIMED; no accepted bill, fee, budget, funds or physical release.',
+            'responses':{'200':{'description':'Original qualification/verification metadata only','content':{'application/json':{'schema':ref(response)}}},**{str(code):{'$ref':'#/components/responses/'+str(code)} for code in [400,401,403,404,409,429,503]}}}
+        if request:item['requestBody']={'required':True,'content':{'application/json':{'schema':ref(request)}}};item['x-browser-csrf']='Exact Origin and session-bound X-CSRF-Token for Cookie writes'
+        else:item['x-scope-alternatives']=['original buyer/seller rental:read','original signed device device:rental','independent current METER_AUTHORITY/METER_REVIEWER or OPERATOR rental:availability:read']
+        paths.setdefault(path,{})[method]=item
+    return api
+
 
 def make_cipher_schema() -> dict:
     context = obj({"contract_hash": HASH, "order_id": ID, "seller_id": ID, "recipient_id": ID,

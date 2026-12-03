@@ -374,6 +374,10 @@ func rolesTx(ctx context.Context, tx pgx.Tx, p Principal) (Principal, error) {
 			p.Scopes = append(p.Scopes, "payment:read")
 			p.Scopes = append(p.Scopes, "rental:read")
 			p.Scopes = append(p.Scopes, "order:read", "seller:read", "seller:manage", "listing:write", "identity:consent", "identity:delete", "device:pair", "device:read", "device:manage")
+		case "METER_AUTHORITY":
+			p.Scopes = append(p.Scopes, "rental:meter:submit", "rental:meter:read")
+		case "METER_REVIEWER":
+			p.Scopes = append(p.Scopes, "rental:meter:review", "rental:meter:read")
 		case "PAYMENT_REVIEWER":
 			p.Scopes = append(p.Scopes, "refund:review")
 			p.Scopes = append(p.Scopes, "finance:review")

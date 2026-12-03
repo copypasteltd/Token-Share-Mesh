@@ -1,0 +1,7 @@
+{
+  "source": "docs/技术开发/database/migrations/034_rental_interval_verifications.sql",
+  "source_sha256": "916ee9126c7454ab8993a83f044d9940b46c4229edb8723ed09018cbd84461d2",
+  "migration": "034_rental_interval_verifications.sql",
+  "migration_sha256": "916ee9126c7454ab8993a83f044d9940b46c4229edb8723ed09018cbd84461d2",
+  "policy": "034 immutable independent interval/source qualification/review/revocation records and original atomic events; current duration only, no buyer bill/acceptance/funds/release; SOURCE_ONLY/unapplied"
+}

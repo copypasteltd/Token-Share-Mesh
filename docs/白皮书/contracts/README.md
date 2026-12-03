@@ -203,6 +203,17 @@ P11｜v3.0｜2026-10-29｜设计草案；没有已部署服务。仅检查结构
 | GET | `/rental-sessions/{session_id}/readiness/sources` | listRentalReadinessSources | `listRentalReadinessSources` |
 | POST | `/admin/rental-readiness-sources/{source_digest}/revoke` | revokeRentalReadinessSource | `revokeRentalReadinessSource` |
 | GET | `/rental-sessions/{session_id}/availability/{interval_id}` | getRentalAvailabilityCandidate | `getRentalAvailabilityCandidate` |
+| POST | `/rental-sessions/{session_id}/interval-meter-sources/applications` | applyRentalIntervalMeterSource | `applyRentalIntervalMeterSource` |
+| GET | `/rental-sessions/{session_id}/interval-meter-sources/{source_digest}` | getRentalIntervalMeterSourceApplication | `getRentalIntervalMeterSourceApplication` |
+| GET | `/rental-sessions/{session_id}/interval-meter-sources` | listRentalIntervalMeterSources | `listRentalIntervalMeterSources` |
+| POST | `/admin/rental-interval-meter-sources/{source_digest}/review` | reviewRentalIntervalMeterSource | `reviewRentalIntervalMeterSource` |
+| POST | `/admin/rental-interval-meter-sources/{source_digest}/revoke` | revokeRentalIntervalMeterSource | `revokeRentalIntervalMeterSource` |
+| POST | `/rental-sessions/{session_id}/interval-verifications` | submitRentalIntervalVerification | `submitRentalIntervalVerification` |
+| GET | `/rental-sessions/{session_id}/interval-verifications` | listRentalIntervalVerifications | `listRentalIntervalVerifications` |
+| GET | `/rental-sessions/{session_id}/interval-verifications/{verification_id}` | getRentalIntervalVerification | `getRentalIntervalVerification` |
+| POST | `/admin/rental-interval-verifications/{verification_id}/review` | reviewRentalIntervalVerification | `reviewRentalIntervalVerification` |
+| POST | `/admin/rental-interval-verifications/{verification_id}/revoke` | revokeRentalIntervalVerification | `revokeRentalIntervalVerification` |
+| GET | `/rental-sessions/{session_id}/verified-availability` | getRentalVerifiedAvailability | `getRentalVerifiedAvailability` |
 
 ## 实施前必须验证的语义
 

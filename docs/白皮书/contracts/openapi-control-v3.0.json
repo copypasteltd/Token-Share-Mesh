@@ -16434,6 +16434,939 @@
           "original buyer/seller rental:read; original signed device device:rental; independent OPERATOR rental:availability:read"
         ]
       }
+    },
+    "/rental-sessions/{session_id}/interval-meter-sources/applications": {
+      "post": {
+        "operationId": "applyRentalIntervalMeterSource",
+        "summary": "applyRentalIntervalMeterSource",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:meter:submit"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Current original independent meter roles and original C2C session/resource/environment/device binding required. Explicit source application/qualification, signed interval/independent record archive and distinct review/revocation commit with safe events. All authority and time facts rechecked after waits. Device candidates stay CLAIMED; no accepted bill, fee, budget, funds or physical release.",
+        "responses": {
+          "200": {
+            "description": "Original qualification/verification metadata only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalIntervalSourceApplication"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalIntervalSourceApply"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie writes"
+      }
+    },
+    "/rental-sessions/{session_id}/interval-meter-sources/{source_digest}": {
+      "get": {
+        "operationId": "getRentalIntervalMeterSourceApplication",
+        "summary": "getRentalIntervalMeterSourceApplication",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "source_digest",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:meter:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Current original independent meter roles and original C2C session/resource/environment/device binding required. Explicit source application/qualification, signed interval/independent record archive and distinct review/revocation commit with safe events. All authority and time facts rechecked after waits. Device candidates stay CLAIMED; no accepted bill, fee, budget, funds or physical release.",
+        "responses": {
+          "200": {
+            "description": "Original qualification/verification metadata only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalIntervalSourceApplication"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-scope-alternatives": [
+          "original buyer/seller rental:read",
+          "original signed device device:rental",
+          "independent current METER_AUTHORITY/METER_REVIEWER or OPERATOR rental:availability:read"
+        ]
+      }
+    },
+    "/rental-sessions/{session_id}/interval-meter-sources": {
+      "get": {
+        "operationId": "listRentalIntervalMeterSources",
+        "summary": "listRentalIntervalMeterSources",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:meter:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Current original independent meter roles and original C2C session/resource/environment/device binding required. Explicit source application/qualification, signed interval/independent record archive and distinct review/revocation commit with safe events. All authority and time facts rechecked after waits. Device candidates stay CLAIMED; no accepted bill, fee, budget, funds or physical release.",
+        "responses": {
+          "200": {
+            "description": "Original qualification/verification metadata only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalIntervalSourcePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-scope-alternatives": [
+          "original buyer/seller rental:read",
+          "original signed device device:rental",
+          "independent current METER_AUTHORITY/METER_REVIEWER or OPERATOR rental:availability:read"
+        ]
+      }
+    },
+    "/admin/rental-interval-meter-sources/{source_digest}/review": {
+      "post": {
+        "operationId": "reviewRentalIntervalMeterSource",
+        "summary": "reviewRentalIntervalMeterSource",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_digest",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:meter:review"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Current original independent meter roles and original C2C session/resource/environment/device binding required. Explicit source application/qualification, signed interval/independent record archive and distinct review/revocation commit with safe events. All authority and time facts rechecked after waits. Device candidates stay CLAIMED; no accepted bill, fee, budget, funds or physical release.",
+        "responses": {
+          "200": {
+            "description": "Original qualification/verification metadata only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalIntervalSourceApplication"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalIntervalSourceReview"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie writes"
+      }
+    },
+    "/admin/rental-interval-meter-sources/{source_digest}/revoke": {
+      "post": {
+        "operationId": "revokeRentalIntervalMeterSource",
+        "summary": "revokeRentalIntervalMeterSource",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_digest",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:meter:review"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Current original independent meter roles and original C2C session/resource/environment/device binding required. Explicit source application/qualification, signed interval/independent record archive and distinct review/revocation commit with safe events. All authority and time facts rechecked after waits. Device candidates stay CLAIMED; no accepted bill, fee, budget, funds or physical release.",
+        "responses": {
+          "200": {
+            "description": "Original qualification/verification metadata only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalIntervalSourceRevocation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalIntervalSourceRevoke"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie writes"
+      }
+    },
+    "/rental-sessions/{session_id}/interval-verifications": {
+      "post": {
+        "operationId": "submitRentalIntervalVerification",
+        "summary": "submitRentalIntervalVerification",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:meter:submit"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Current original independent meter roles and original C2C session/resource/environment/device binding required. Explicit source application/qualification, signed interval/independent record archive and distinct review/revocation commit with safe events. All authority and time facts rechecked after waits. Device candidates stay CLAIMED; no accepted bill, fee, budget, funds or physical release.",
+        "responses": {
+          "200": {
+            "description": "Original qualification/verification metadata only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalIndependentIntervalView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalIndependentIntervalBundle"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie writes"
+      },
+      "get": {
+        "operationId": "listRentalIntervalVerifications",
+        "summary": "listRentalIntervalVerifications",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:meter:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Current original independent meter roles and original C2C session/resource/environment/device binding required. Explicit source application/qualification, signed interval/independent record archive and distinct review/revocation commit with safe events. All authority and time facts rechecked after waits. Device candidates stay CLAIMED; no accepted bill, fee, budget, funds or physical release.",
+        "responses": {
+          "200": {
+            "description": "Original qualification/verification metadata only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalIndependentIntervalPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-scope-alternatives": [
+          "original buyer/seller rental:read",
+          "original signed device device:rental",
+          "independent current METER_AUTHORITY/METER_REVIEWER or OPERATOR rental:availability:read"
+        ]
+      }
+    },
+    "/rental-sessions/{session_id}/interval-verifications/{verification_id}": {
+      "get": {
+        "operationId": "getRentalIntervalVerification",
+        "summary": "getRentalIntervalVerification",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "verification_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:meter:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Current original independent meter roles and original C2C session/resource/environment/device binding required. Explicit source application/qualification, signed interval/independent record archive and distinct review/revocation commit with safe events. All authority and time facts rechecked after waits. Device candidates stay CLAIMED; no accepted bill, fee, budget, funds or physical release.",
+        "responses": {
+          "200": {
+            "description": "Original qualification/verification metadata only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalIndependentIntervalView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-scope-alternatives": [
+          "original buyer/seller rental:read",
+          "original signed device device:rental",
+          "independent current METER_AUTHORITY/METER_REVIEWER or OPERATOR rental:availability:read"
+        ]
+      }
+    },
+    "/admin/rental-interval-verifications/{verification_id}/review": {
+      "post": {
+        "operationId": "reviewRentalIntervalVerification",
+        "summary": "reviewRentalIntervalVerification",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "verification_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:meter:review"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Current original independent meter roles and original C2C session/resource/environment/device binding required. Explicit source application/qualification, signed interval/independent record archive and distinct review/revocation commit with safe events. All authority and time facts rechecked after waits. Device candidates stay CLAIMED; no accepted bill, fee, budget, funds or physical release.",
+        "responses": {
+          "200": {
+            "description": "Original qualification/verification metadata only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalIndependentIntervalView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalIndependentIntervalReview"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie writes"
+      }
+    },
+    "/admin/rental-interval-verifications/{verification_id}/revoke": {
+      "post": {
+        "operationId": "revokeRentalIntervalVerification",
+        "summary": "revokeRentalIntervalVerification",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "verification_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:meter:review"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Current original independent meter roles and original C2C session/resource/environment/device binding required. Explicit source application/qualification, signed interval/independent record archive and distinct review/revocation commit with safe events. All authority and time facts rechecked after waits. Device candidates stay CLAIMED; no accepted bill, fee, budget, funds or physical release.",
+        "responses": {
+          "200": {
+            "description": "Original qualification/verification metadata only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalIndependentIntervalView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalIndependentIntervalReview"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie writes"
+      }
+    },
+    "/rental-sessions/{session_id}/verified-availability": {
+      "get": {
+        "operationId": "getRentalVerifiedAvailability",
+        "summary": "getRentalVerifiedAvailability",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "after_sequence",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,4})$",
+              "description": "Canonical original candidate sequence 0..65536; zero is a page bound only."
+            }
+          },
+          {
+            "in": "query",
+            "name": "through_sequence",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,4})$",
+              "description": "Canonical original candidate sequence 0..65536; zero is a page bound only."
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-required-scopes": [
+          "rental:meter:read"
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "description": "Current original independent meter roles and original C2C session/resource/environment/device binding required. Explicit source application/qualification, signed interval/independent record archive and distinct review/revocation commit with safe events. All authority and time facts rechecked after waits. Device candidates stay CLAIMED; no accepted bill, fee, budget, funds or physical release.",
+        "responses": {
+          "200": {
+            "description": "Original qualification/verification metadata only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalCurrentVerifiedIntervalPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "x-scope-alternatives": [
+          "original buyer/seller rental:read",
+          "original signed device device:rental",
+          "independent current METER_AUTHORITY/METER_REVIEWER or OPERATOR rental:availability:read"
+        ]
+      }
     }
   },
   "components": {
@@ -31219,6 +32152,887 @@
           "next_sequence"
         ],
         "description": "Maximum 20 rows and 131072 serialized row bytes; use exact original numeric after_sequence cursor. Maximum 65536 candidate records and 64 capture IDs per original rental. Source-only metadata, not a bill or accepted meter statement."
+      },
+      "RentalIntervalMeterSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_INTERVAL_METER_SOURCE_1"
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "key_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "authority_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "reviewer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "approval_evidence_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "resource_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "approval_evidence_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "public_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "device_public_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "physical_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "kernel_environment_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "measurement_profile_id": {
+            "const": "INDEPENDENT_INTERVAL_RECORD_1"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          }
+        },
+        "required": [
+          "profile_id",
+          "source_id",
+          "key_id",
+          "authority_id",
+          "reviewer_id",
+          "approval_evidence_ref",
+          "resource_id",
+          "approval_evidence_sha256",
+          "public_key",
+          "device_public_key",
+          "physical_digest",
+          "kernel_environment_digest",
+          "measurement_profile_id",
+          "valid_from",
+          "valid_until"
+        ],
+        "description": "Explicitly installed public configuration, maximum 16 per host and 64 historical applications per resource. Exact approval scope hash excludes only its own evidence reference/digest; distinct device/platform/observer/meter keys and independent METER_AUTHORITY/METER_REVIEWER. Source application is PENDING, qualification requires a separately committed independent review BEFORE the original interval starts. No automatic measurement, hardware attestation or billing authority."
+      },
+      "RentalIndependentIntervalSegment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "FAULT",
+              "UNKNOWN"
+            ]
+          }
+        },
+        "required": [
+          "starts_at",
+          "ends_at",
+          "state"
+        ],
+        "description": "Complete contiguous nonoverlapping partition of one original 1ms..10s candidate, 1..5 alternating states. Unknown gaps outside a candidate remain unknown; no gap fill or per-page rounding."
+      },
+      "RentalIndependentMeasurementSegment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "FAULT",
+              "UNKNOWN"
+            ]
+          },
+          "owner_outcome": {
+            "type": "string",
+            "enum": [
+              "ORIGINAL_OWNER_VERIFIED",
+              "OWNER_MISMATCH",
+              "UNRESOLVED"
+            ]
+          },
+          "owner_record_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "owner_record_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "endpoint_outcome": {
+            "type": "string",
+            "enum": [
+              "BOUNDED_ENDPOINT_AVAILABLE",
+              "ENDPOINT_UNAVAILABLE",
+              "UNRESOLVED"
+            ]
+          },
+          "endpoint_record_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "endpoint_record_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "starts_at",
+          "ends_at",
+          "state",
+          "owner_outcome",
+          "owner_record_ref",
+          "owner_record_sha256",
+          "endpoint_outcome",
+          "endpoint_record_ref",
+          "endpoint_record_sha256"
+        ],
+        "description": "Distinct original independent owner and endpoint record references/hashes for EVERY segment; qualified authority explicitly attests externally obtained original records. Signature authenticates a record, not physical truth. Any mismatch/unavailable is FAULT; unresolved is UNKNOWN; only both verified outcomes are AVAILABLE."
+      },
+      "RentalIndependentIntervalStatement": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_INDEPENDENT_INTERVAL_ED25519_1"
+          },
+          "verification_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/RentalCleanupScope"
+          },
+          "interval_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "report_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "independent_record_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "independent_record_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalIndependentIntervalSegment"
+            },
+            "minItems": 0,
+            "maxItems": 5
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          }
+        },
+        "required": [
+          "profile_id",
+          "verification_id",
+          "source_sha256",
+          "scope",
+          "interval_id",
+          "report_sha256",
+          "independent_record_ref",
+          "independent_record_sha256",
+          "recorded_at",
+          "segments",
+          "signature"
+        ],
+        "description": "Fixed ASCII/LF Ed25519 original transcript with terminal LF; original device/platform candidate signatures and full C2C scope, physical/local generation/control/capture remain immutable. Canonical record hashes use Go field-order JSON; arbitrary input layout never changes signed identity. Recorded/submitted/reviewed within 24h of the original end and bounded source validity."
+      },
+      "RentalIndependentIntervalRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_INDEPENDENT_INTERVAL_RECORD_1"
+          },
+          "independent_record_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "authority_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "interval_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "report_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalIndependentMeasurementSegment"
+            },
+            "minItems": 0,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "profile_id",
+          "independent_record_ref",
+          "authority_id",
+          "interval_id",
+          "report_sha256",
+          "recorded_at",
+          "segments"
+        ]
+      },
+      "RentalIndependentIntervalBundle": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "statement": {
+            "$ref": "#/components/schemas/RentalIndependentIntervalStatement"
+          },
+          "independent_record": {
+            "$ref": "#/components/schemas/RentalIndependentIntervalRecord"
+          }
+        },
+        "required": [
+          "statement",
+          "independent_record"
+        ],
+        "description": "At most 24576 canonical original bytes, independent record <=12288. Owner/endpoint original records must be acquired independently, not synthesized from device self-reports. Offline p11-node sign-rental-interval requires explicit confirmation, public source/platform pins and original meter key, CREATE_NEW output; no network or automatic source approval."
+      },
+      "RentalIndependentIntervalView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_INTERVAL_VERIFICATION_VIEW_1"
+          },
+          "verification_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "session_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "interval_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "REVOKED"
+            ]
+          },
+          "bundle_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "bundle": {
+            "$ref": "#/components/schemas/RentalIndependentIntervalBundle"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/RentalSampledIntervalCandidate"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RentalIntervalMeterSource"
+          },
+          "source_current": {
+            "type": "boolean"
+          },
+          "submitted_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "reviewed_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "buyer_accepted": {
+            "const": false
+          },
+          "budget_released": {
+            "const": false
+          }
+        },
+        "required": [
+          "profile_id",
+          "verification_id",
+          "session_id",
+          "interval_id",
+          "version",
+          "state",
+          "bundle_sha256",
+          "bundle",
+          "candidate",
+          "source",
+          "source_current",
+          "submitted_by",
+          "updated_at",
+          "buyer_accepted",
+          "budget_released"
+        ],
+        "description": "Immutable PENDING v1; independently configured reviewer APPROVED/REJECTED v2; independent withdrawal REVOKED v3. Current source, roles, device identity and frozen original cutoff are checked separately. Old signatures/records remain readable after withdrawal; no duration/bill/charge/physical release side effect. Original request key/body recovers immutable receipt, then refresh current state."
+      },
+      "RentalIndependentIntervalPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalIndependentIntervalView"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "description": "At most 20 rows / 131072 serialized row bytes. Cursor is last actual row; maximum four explicitly appended verification attempts for one original candidate after previously committed rejection/revocation."
+      },
+      "RentalIntervalSourceApply": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "qualification_record_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "qualification_record_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "independent_method_confirmed": {
+            "const": true
+          }
+        },
+        "required": [
+          "source_sha256",
+          "qualification_record_ref",
+          "qualification_record_sha256",
+          "independent_method_confirmed"
+        ]
+      },
+      "RentalIntervalSourceReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "const": 1
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENT_METHOD_QUALIFIED",
+              "INSUFFICIENT_QUALIFICATION",
+              "SOURCE_SCOPE_MISMATCH"
+            ]
+          },
+          "qualification_reviewed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expected_version",
+          "source_sha256",
+          "decision",
+          "reason_code",
+          "qualification_reviewed"
+        ]
+      },
+      "RentalIntervalSourceApplication": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_INTERVAL_SOURCE_APPLICATION_1"
+          },
+          "application_session_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "source": {
+            "$ref": "#/components/schemas/RentalIntervalMeterSource"
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "qualification_record_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "qualification_record_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "submitted_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "reviewed_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "source_current": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "profile_id",
+          "application_session_id",
+          "source",
+          "source_sha256",
+          "qualification_record_ref",
+          "qualification_record_sha256",
+          "version",
+          "state",
+          "submitted_by",
+          "updated_at",
+          "source_current"
+        ],
+        "description": "Original source application, qualification evidence, immutable request and safe event are atomic. Approval requires different current original reviewer in a later transaction. Original source public config is required independently; request cannot install a key or self-approve."
+      },
+      "RentalIntervalSourcePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source": {
+                  "$ref": "#/components/schemas/RentalIntervalMeterSource"
+                },
+                "source_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "application": {
+                  "$ref": "#/components/schemas/RentalIntervalSourceApplication"
+                },
+                "current": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "source",
+                "source_sha256",
+                "current"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 80
+          }
+        },
+        "required": [
+          "session_id",
+          "items"
+        ],
+        "description": "At most 64 original resource archives plus 16 current configured sources, bounded 1MiB JSON. Missing configuration, expiry or revocation never falls back to another source/key."
+      },
+      "RentalIntervalSourceRevoke": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "SOURCE_KEY_COMPROMISED",
+              "MEASUREMENT_QUALIFICATION_WITHDRAWN"
+            ]
+          }
+        },
+        "required": [
+          "reason_code"
+        ]
+      },
+      "RentalIntervalSourceRevocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revocation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "revoked": {
+            "const": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          }
+        },
+        "required": [
+          "revocation_id",
+          "source_sha256",
+          "revoked",
+          "created_at"
+        ],
+        "description": "Independent current METER_REVIEWER withdrawal, append-only original key recovery. Historical signatures and review retained; no retroactive destruction or resource/funds release."
+      },
+      "RentalIndependentIntervalReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "bundle_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "REJECTED",
+              "REVOKED"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENT_INTERVAL_RECORDS_REVIEWED",
+              "INSUFFICIENT_INDEPENDENT_RECORDS",
+              "ORIGINAL_SCOPE_MISMATCH",
+              "SOURCE_UNAVAILABLE",
+              "INDEPENDENT_RECORD_WITHDRAWN",
+              "MEASUREMENT_INTEGRITY_UNRESOLVED"
+            ]
+          },
+          "records_reviewed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expected_version",
+          "bundle_sha256",
+          "decision",
+          "reason_code",
+          "records_reviewed"
+        ]
+      },
+      "RentalCurrentVerifiedInterval": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sequence": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,4})$",
+            "description": "Canonical original candidate sequence 0..65536; zero is a page bound only."
+          },
+          "interval_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "verification_state": {
+            "type": "string",
+            "enum": [
+              "UNVERIFIED",
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "REVOKED",
+              "APPROVED_NOT_CURRENT"
+            ]
+          },
+          "verification": {
+            "$ref": "#/components/schemas/RentalIndependentIntervalView"
+          },
+          "available_ns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000000
+          },
+          "fault_ns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000000
+          },
+          "unknown_ns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000000
+          }
+        },
+        "required": [
+          "sequence",
+          "interval_id",
+          "starts_at",
+          "ends_at",
+          "verification_state",
+          "available_ns",
+          "fault_ns",
+          "unknown_ns"
+        ],
+        "description": "Exact nanosecond partition of one candidate only. Latest approved/current original verification contributes measured segments; every other case remains unknown. Unreported gaps are not filled."
+      },
+      "RentalCurrentVerifiedIntervalPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_CURRENT_VERIFIED_INTERVAL_PAGE_1"
+          },
+          "session_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "resource_lock_generation": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$"
+          },
+          "through_sequence": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,4})$",
+            "description": "Canonical original candidate sequence 0..65536; zero is a page bound only."
+          },
+          "next_sequence": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,4})$",
+                "description": "Canonical original candidate sequence 0..65536; zero is a page bound only."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalCurrentVerifiedInterval"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "page_available_ns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200000000000
+          },
+          "page_fault_ns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200000000000
+          },
+          "page_unknown_ns": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200000000000
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "page_only": {
+            "const": true
+          },
+          "buyer_accepted": {
+            "const": false
+          },
+          "budget_released": {
+            "const": false
+          }
+        },
+        "required": [
+          "profile_id",
+          "session_id",
+          "resource_lock_generation",
+          "through_sequence",
+          "next_sequence",
+          "items",
+          "page_available_ns",
+          "page_fault_ns",
+          "page_unknown_ns",
+          "observed_at",
+          "page_only",
+          "buyer_accepted",
+          "budget_released"
+        ],
+        "description": "At most 20 rows / 131072 row bytes, one final database snapshot/time rechecks all included current authorities after lock waits. Page totals are exact nanoseconds, not a complete session statement or bill. Do NOT sum separately floored milliseconds across pages. through_sequence bounds original reports only and is not a frozen review snapshot; refresh rather than accept stale pages."
       }
     },
     "responses": {
