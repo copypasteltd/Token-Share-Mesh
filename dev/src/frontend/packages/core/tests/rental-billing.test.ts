@@ -386,7 +386,8 @@ test('late calculation receipt cannot restore cleared account projection', async
   });
   await h.flow.load('session_original');
   const operation = h.flow.calculate(true);
-  while (!finish) await Promise.resolve();
+  for (let i = 0; i < 24 && !finish; i++) await Promise.resolve();
+  assert.ok(finish);
   h.client.setSession(null);
   finish(response(r.bill));
   await operation;

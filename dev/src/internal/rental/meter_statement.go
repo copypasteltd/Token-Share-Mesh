@@ -79,11 +79,6 @@ func decodeMeterStatement(result outbox.StoredResult, e error) (MeterStatementVi
 	v.Replayed = result.Replayed
 	return v, nil
 }
-func meterCalculationEventTx(ctx context.Context, tx pgx.Tx, v MeterStatementView, actor string) error {
-	raw, _ := json.Marshal(map[string]any{"calculation_id": v.ID, "session_id": v.Session, "revision": v.Revision, "calculation_sha256": v.CalculationHash, "history_sha256": v.Summary.HistoryHash, "state": v.Summary.Status, "actor_id": actor, "buyer_accepted": false, "budget_released": false})
-	_, e := tx.Exec(ctx, `INSERT INTO p11.outbox_events(id,aggregate_type,aggregate_id,aggregate_version,event_type,schema_version,safe_payload,state) VALUES($1,'RENTAL_METER_CALCULATION',$2,$3,'RentalMeterCalculated','1.0',$4,'PENDING')`, ids.New("event"), v.ID, v.Revision, raw)
-	return e
-}
 
 // Recalculation is explicit and idempotent; a GET never creates a statement.
 func (s *Service) CalculateMeter(ctx context.Context, p identity.Principal, session string, in MeterCalculateWrite, key string) (MeterStatementView, error) {
@@ -99,7 +94,19 @@ func (s *Service) CalculateMeter(ctx context.Context, p identity.Principal, sess
 		return zero, e
 	}
 	var record sessionRecord
-	stored, e := (outbox.Idempotency{DB: s.db}).DoAuthorized(ctx, cmd, func(tx pgx.Tx) error { var e error; record, e = s.intervalReaderTx(ctx, tx, p, session); return e }, func(tx pgx.Tx) (outbox.StoredResult, error) {
+	stored, e := (outbox.Idempotency{DB: s.db}).DoAuthorized(ctx, cmd, func(tx pgx.Tx) error {
+		// A read-only metering role or device must not exhaust the revision
+		// budget, or supersede the statement currently being reviewed.
+		if err := requireReaderRoleTx(ctx, tx, p, session); err != nil {
+			return err
+		}
+		order, err := lockSessionOrder(ctx, tx, session, p, true)
+		if err != nil {
+			return err
+		}
+		record, err = loadSessionTx(ctx, tx, session, order)
+		return err
+	}, func(tx pgx.Tx) (outbox.StoredResult, error) {
 		if record.Session.Version != in.Expected {
 			return outbox.StoredResult{}, fault.New(fault.Conflict, "Original session changed before metering")
 		}
@@ -108,7 +115,7 @@ func (s *Service) CalculateMeter(ctx context.Context, p identity.Principal, sess
 		if e := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM p11.accepted_rental_settlements WHERE session_id=$1),coalesce((SELECT max(revision) FROM p11.rental_meter_calculations WHERE session_id=$1),0)`, session).Scan(&final, &previous); e != nil {
 			return outbox.StoredResult{}, e
 		}
-		if final || previous >= MaximumMeterRevisions {
+		if final || previous >= MaximumMeterRevisions || previous >= MaximumMeterRevisions-1 && (p.UserID != record.Session.Contract.Buyer || !historyStopped(record.Session)) {
 			return outbox.StoredResult{}, fault.New(fault.Conflict, "Original rental already accepted or calculation history capacity reached")
 		}
 		id := ids.New("calculation")
@@ -116,9 +123,12 @@ func (s *Service) CalculateMeter(ctx context.Context, p identity.Principal, sess
 		// Items refer to a deferred parent because all bytes are one transaction. The
 		// complete immutable summary is known only after the last original report.
 		writer := meterItemWriter{ctx: ctx, tx: tx, calculation: id, session: session}
-		summary, e := s.calculateHistoryTx(ctx, tx, record, writer.add)
+		summary, e := s.calculateHistoryTx(ctx, tx, record, writer.add, writer.addGap)
 		if e != nil {
 			return outbox.StoredResult{}, e
+		}
+		if revision == MaximumMeterRevisions && summary.Status != "PENDING_BUYER" {
+			return outbox.StoredResult{}, fault.New(fault.Conflict, "Last calculation requires complete original evidence")
 		}
 		if e = writer.flush(); e != nil {
 			return outbox.StoredResult{}, e
@@ -149,7 +159,7 @@ func (s *Service) CalculateMeter(ctx context.Context, p identity.Principal, sess
 		if _, e = tx.Exec(ctx, `INSERT INTO p11.outbox_events(id,aggregate_type,aggregate_id,aggregate_version,event_type,schema_version,safe_payload,state) VALUES($1,'RENTAL_METER_CALCULATION',$2,$3,'RentalMeterCalculated','1.0',$4,'PENDING')`, event, id, revision, payload); e != nil {
 			return safe, e
 		}
-		_, e = tx.Exec(ctx, `INSERT INTO p11.rental_meter_calculations(id,session_id,revision,session_version,summary_raw,summary_digest,history_digest,candidate_count,qualified_count,last_report_digest,available_ns,fault_ns,unknown_ns,unreported_ns,upper_bound,observed_at,state,charge_fen,confirmed_ms,created_by,key_digest,request_digest,safe_response,event_id,context_raw,context_digest,last_item_digest,funding_raw) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::bigint,$12::bigint,$13::bigint,$14::bigint,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28)`, id, session, revision, record.Session.Version, raw, v.CalculationHash, summary.HistoryHash, summary.CandidateCount, summary.QualifiedCount, summary.LastReportHash, summary.AvailableNS, summary.FaultNS, summary.UnknownNS, summary.UnreportedNS, summary.Upper, summary.Observed, summary.Status, summary.Charge, summary.VerifiedMS, p.UserID, outbox.Digest([]byte(key)), outbox.Digest(cmd.Request), safe.Body, event, contextRaw, summary.AnchorHash, summary.TailHash, fundsRaw)
+		_, e = tx.Exec(ctx, `INSERT INTO p11.rental_meter_calculations(id,session_id,revision,session_version,summary_raw,summary_digest,history_digest,candidate_count,qualified_count,last_report_digest,available_ns,fault_ns,unknown_ns,unreported_ns,upper_bound,observed_at,state,charge_fen,confirmed_ms,created_by,key_digest,request_digest,safe_response,event_id,context_raw,context_digest,last_item_digest,funding_raw,gap_count,qualified_gap_count,gap_fault_ns,gap_history_digest) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::bigint,$12::bigint,$13::bigint,$14::bigint,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31::bigint,$32)`, id, session, revision, record.Session.Version, raw, v.CalculationHash, summary.HistoryHash, summary.CandidateCount, summary.QualifiedCount, summary.LastReportHash, summary.AvailableNS, summary.FaultNS, summary.UnknownNS, summary.UnreportedNS, summary.Upper, summary.Observed, summary.Status, summary.Charge, summary.VerifiedMS, p.UserID, outbox.Digest([]byte(key)), outbox.Digest(cmd.Request), safe.Body, event, contextRaw, summary.AnchorHash, summary.TailHash, fundsRaw, summary.GapCount, summary.GapQualified, summary.GapFaultNS, summary.GapHistoryHash)
 		return safe, e
 	})
 	v, e := decodeMeterStatement(stored, e)
@@ -235,39 +245,48 @@ func (s *Service) GetMeterStatement(ctx context.Context, p identity.Principal, s
 		if e != nil {
 			return e
 		}
-		var current bool
-		e = tx.QueryRow(ctx, `SELECT p11.rental_meter_calculation_current($1,clock_timestamp())`, id).Scan(&current)
+		// Lock source identities first, then check both retained configuration
+		// flags and the current database facts. Historical v1 remains readable,
+		// but needs a new calculation before any new financial decision.
+		v.OriginalCurrent = false
+		if v.Summary.Profile != HistoryGapMeterProfile || record.Session.Version != v.Summary.SessionVersion {
+			return nil
+		}
+		sources, _, e := s.meterSourcesTx(ctx, tx, record)
 		if e != nil {
 			return e
 		}
-		v.OriginalCurrent = current && record.Session.Version == v.Summary.SessionVersion
-		// Config removal must fail current eligibility independently of retained SQL.
-		rows, e := tx.Query(ctx, `SELECT DISTINCT source.source_digest,source.source_raw,item.source_configured FROM p11.rental_meter_calculation_items item JOIN p11.rental_interval_verifications ver ON ver.id=item.verification_id JOIN p11.rental_interval_meter_sources source ON source.source_digest=ver.source_digest WHERE item.calculation_id=$1 LIMIT 65`, id)
+		rows, e := tx.Query(ctx, `SELECT v.source_digest,i.source_configured FROM p11.rental_meter_calculation_items i JOIN p11.rental_interval_verifications v ON v.id=i.verification_id WHERE i.calculation_id=$1
+          UNION SELECT v.source_digest,g.source_configured FROM p11.rental_meter_calculation_gaps g JOIN p11.rental_gap_verifications v ON v.id=g.verification_id WHERE g.calculation_id=$1 LIMIT 65`, id)
 		if e != nil {
 			return e
 		}
-		count := 0
+		defer rows.Close()
+		seen := map[string]bool{}
 		for rows.Next() {
-			count++
-			var hash string
-			var raw []byte
-			var retainedConfigured bool
-			if e = rows.Scan(&hash, &raw, &retainedConfigured); e != nil {
-				rows.Close()
+			var digest string
+			var configured bool
+			if e = rows.Scan(&digest, &configured); e != nil {
 				return e
 			}
-			configured, ok := s.meterSources[hash]
-			canonical, _ := json.Marshal(configured)
-			if (ok && bytes.Equal(canonical, raw)) != retainedConfigured {
-				v.OriginalCurrent = false
+			src, ok := sources[digest]
+			if !ok || seen[digest] || len(seen) >= 64 {
+				return ErrMeter
+			}
+			seen[digest] = true
+			if src.configured != configured {
+				return nil
 			}
 		}
-		e = rows.Err()
-		rows.Close()
-		if count > 64 {
-			return ErrMeter
+		if e = rows.Err(); e != nil {
+			return e
 		}
-		return e
+		rows.Close()
+		e = tx.QueryRow(ctx, `SELECT p11.rental_meter_calculation_current($1,clock_timestamp())`, id).Scan(&v.OriginalCurrent)
+		if e != nil {
+			return e
+		}
+		return nil
 	})
 	return v, e
 }
@@ -313,12 +332,18 @@ func (s *Service) ListMeterItems(ctx context.Context, p identity.Principal, sess
 				break
 			}
 			var item CalculationItem
-			if strictjson.Decode(raw, &item, 8192) != nil || outbox.Digest(raw) != digest || item.Sequence != strconv.FormatInt(sequence, 10) || item.Session != session {
+			if strictjson.Decode(raw, &item, 8192) != nil || outbox.Digest(raw) != digest || item.Profile != v.Summary.Profile || sequence != cursor+int64(len(out.Items))+1 || item.Sequence != strconv.FormatInt(sequence, 10) || item.Session != session {
 				return ErrMeter
 			}
 			out.Items = append(out.Items, item)
 		}
-		return rows.Err()
+		if err := rows.Err(); err != nil {
+			return err
+		}
+		if (out.Next == nil) != (cursor+int64(len(out.Items)) == v.Summary.CandidateCount) {
+			return ErrMeter
+		}
+		return nil
 	})
 	return out, e
 }

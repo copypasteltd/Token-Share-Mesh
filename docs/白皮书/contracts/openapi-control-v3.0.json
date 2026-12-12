@@ -17450,9 +17450,7 @@
         },
         "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie writes",
         "x-scope-alternatives": [
-          "original buyer/seller rental:read",
-          "original signed device device:rental",
-          "current independent meter/operator with original scope"
+          "current original buyer or seller only; final revision reserved to original buyer after stop"
         ]
       }
     },
@@ -17716,6 +17714,586 @@
           }
         },
         "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie writes"
+      }
+    },
+    "/rental-sessions/{session_id}/gaps": {
+      "get": {
+        "operationId": "listRentalGapContexts",
+        "summary": "listRentalGapContexts",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "after_sequence",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,4})$",
+              "description": "Canonical decimal0..65536, never a fee/clock authorization."
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "rental:read"
+        ],
+        "description": "Original stopped rental gap metadata or fault-only independent review, never chargeable availability. Exact original context, prequalified distinct method, prepared physical identity and original independent records are verified. Every immutable bundle/action/item/event atomic. Current original scope and original key/body recovery; no device cleanup/physical owner/channel side effect.",
+        "responses": {
+          "200": {
+            "description": "Original bounded gap metadata/record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalGapContexts"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/rental-sessions/{session_id}/gap-verifications": {
+      "post": {
+        "operationId": "submitRentalGapVerification",
+        "summary": "submitRentalGapVerification",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "rental:meter:submit"
+        ],
+        "description": "Original stopped rental gap metadata or fault-only independent review, never chargeable availability. Exact original context, prequalified distinct method, prepared physical identity and original independent records are verified. Every immutable bundle/action/item/event atomic. Current original scope and original key/body recovery; no device cleanup/physical owner/channel side effect.",
+        "responses": {
+          "200": {
+            "description": "Original bounded gap metadata/record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalGapView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalGapBundle"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie writes"
+      },
+      "get": {
+        "operationId": "listRentalGapVerifications",
+        "summary": "listRentalGapVerifications",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "rental:read"
+        ],
+        "description": "Original stopped rental gap metadata or fault-only independent review, never chargeable availability. Exact original context, prequalified distinct method, prepared physical identity and original independent records are verified. Every immutable bundle/action/item/event atomic. Current original scope and original key/body recovery; no device cleanup/physical owner/channel side effect.",
+        "responses": {
+          "200": {
+            "description": "Original bounded gap metadata/record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalGapVerificationPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/rental-sessions/{session_id}/gap-verifications/{verification_id}": {
+      "get": {
+        "operationId": "getRentalGapVerification",
+        "summary": "getRentalGapVerification",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "verification_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "rental:read"
+        ],
+        "description": "Original stopped rental gap metadata or fault-only independent review, never chargeable availability. Exact original context, prequalified distinct method, prepared physical identity and original independent records are verified. Every immutable bundle/action/item/event atomic. Current original scope and original key/body recovery; no device cleanup/physical owner/channel side effect.",
+        "responses": {
+          "200": {
+            "description": "Original bounded gap metadata/record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalGapView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
+      }
+    },
+    "/admin/rental-gap-verifications/{verification_id}/review": {
+      "post": {
+        "operationId": "reviewRentalGapVerification",
+        "summary": "reviewRentalGapVerification",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "verification_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "rental:meter:review"
+        ],
+        "description": "Original stopped rental gap metadata or fault-only independent review, never chargeable availability. Exact original context, prequalified distinct method, prepared physical identity and original independent records are verified. Every immutable bundle/action/item/event atomic. Current original scope and original key/body recovery; no device cleanup/physical owner/channel side effect.",
+        "responses": {
+          "200": {
+            "description": "Original bounded gap metadata/record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalGapView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalGapReviewWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie writes"
+      }
+    },
+    "/admin/rental-gap-verifications/{verification_id}/revoke": {
+      "post": {
+        "operationId": "revokeRentalGapVerification",
+        "summary": "revokeRentalGapVerification",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "verification_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "rental:meter:review"
+        ],
+        "description": "Original stopped rental gap metadata or fault-only independent review, never chargeable availability. Exact original context, prequalified distinct method, prepared physical identity and original independent records are verified. Every immutable bundle/action/item/event atomic. Current original scope and original key/body recovery; no device cleanup/physical owner/channel side effect.",
+        "responses": {
+          "200": {
+            "description": "Original bounded gap metadata/record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalGapView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentalGapReviewWrite"
+              }
+            }
+          }
+        },
+        "x-browser-csrf": "Exact Origin and session-bound X-CSRF-Token for Cookie writes"
+      }
+    },
+    "/rental-sessions/{session_id}/meter-calculations/{calculation_id}/gaps": {
+      "get": {
+        "operationId": "listRentalMeterCalculationGaps",
+        "summary": "listRentalMeterCalculationGaps",
+        "tags": [
+          "Rental"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "calculation_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "after_sequence",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,4})$",
+              "description": "Canonical decimal0..65536, never a fee/clock authorization."
+            }
+          }
+        ],
+        "security": [
+          {
+            "BrowserCookie": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-source-status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+        "x-required-scopes": [
+          "rental:read"
+        ],
+        "description": "Original stopped rental gap metadata or fault-only independent review, never chargeable availability. Exact original context, prequalified distinct method, prepared physical identity and original independent records are verified. Every immutable bundle/action/item/event atomic. Current original scope and original key/body recovery; no device cleanup/physical owner/channel side effect.",
+        "responses": {
+          "200": {
+            "description": "Original bounded gap metadata/record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalGapCalculationPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          }
+        }
       }
     }
   },
@@ -32497,7 +33075,11 @@
             "pattern": "^[a-f0-9]{64}$"
           },
           "measurement_profile_id": {
-            "const": "INDEPENDENT_INTERVAL_RECORD_1"
+            "type": "string",
+            "enum": [
+              "INDEPENDENT_INTERVAL_RECORD_1",
+              "INDEPENDENT_INTERVAL_AND_GAP_FAULT_RECORD_2"
+            ]
           },
           "valid_from": {
             "type": "string",
@@ -32527,7 +33109,7 @@
           "valid_from",
           "valid_until"
         ],
-        "description": "Explicitly installed public configuration, maximum 16 per host and 64 historical applications per resource. Exact approval scope hash excludes only its own evidence reference/digest; distinct device/platform/observer/meter keys and independent METER_AUTHORITY/METER_REVIEWER. Source application is PENDING, qualification requires a separately committed independent review BEFORE the original interval starts. No automatic measurement, hardware attestation or billing authority."
+        "description": "Explicitly installed public configuration, maximum 16 per host and 64 historical applications per resource. Exact approval scope hash excludes only its own evidence reference/digest; distinct device/platform/observer/meter keys and independent METER_AUTHORITY/METER_REVIEWER. Source application is PENDING, qualification requires a separately committed independent review BEFORE the original interval starts. No automatic measurement, hardware attestation or billing authority. Gap fault evidence requires separately and explicitly preapproved INDEPENDENT_INTERVAL_AND_GAP_FAULT_RECORD_2. Existing interval-only sources never gain gap authority."
       },
       "RentalIndependentIntervalSegment": {
         "type": "object",
@@ -33321,178 +33903,379 @@
         "description": "At most 20 rows / 131072 row bytes, one final database snapshot/time rechecks all included current authorities after lock waits. Page totals are exact nanoseconds, not a complete session statement or bill. Do NOT sum separately floored milliseconds across pages. through_sequence bounds original reports only and is not a frozen review snapshot; refresh rather than accept stale pages."
       },
       "RentalCompleteHistorySummary": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "profile_id": {
-            "const": "P11_RENTAL_COMPLETE_HISTORY_NS_CEIL_1"
-          },
-          "scope": {
-            "$ref": "#/components/schemas/RentalCleanupScope"
-          },
-          "session_version": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 2147483647
-          },
-          "started_at": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
-          },
-          "upper_bound": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
-          },
-          "hard_deadline_at": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
-          },
-          "observed_at": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
-          },
-          "terms_refs": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
-              "maxLength": 128
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "profile_id": {
+                "const": "P11_RENTAL_COMPLETE_HISTORY_NS_CEIL_1"
+              },
+              "scope": {
+                "$ref": "#/components/schemas/RentalCleanupScope"
+              },
+              "session_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "started_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+              },
+              "upper_bound": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+              },
+              "hard_deadline_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+              },
+              "observed_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+              },
+              "terms_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                  "maxLength": 128
+                },
+                "minItems": 1,
+                "maxItems": 128
+              },
+              "price": {
+                "$ref": "#/components/schemas/NBPrice"
+              },
+              "confirmed_budget_fen": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "paid_fen": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "funding_snapshot_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "candidate_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65536
+              },
+              "qualified_candidate_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65536
+              },
+              "last_report_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "available_ns": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,16})$",
+                "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+              },
+              "fault_ns": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,16})$",
+                "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+              },
+              "unknown_ns": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,16})$",
+                "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+              },
+              "unreported_ns": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,16})$",
+                "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+              },
+              "verified_billable_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "discarded_submillisecond_ns": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999999
+              },
+              "charge_fen": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "refund_fen": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "context_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "last_item_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "history_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "PROVISIONAL",
+                  "AWAITING_INDEPENDENT_EVIDENCE",
+                  "PENDING_BUYER"
+                ]
+              },
+              "original_session_stopped": {
+                "type": "boolean"
+              },
+              "buyer_accepted": {
+                "const": false
+              },
+              "budget_released": {
+                "const": false
+              }
             },
-            "minItems": 1,
-            "maxItems": 128
+            "required": [
+              "profile_id",
+              "scope",
+              "session_version",
+              "upper_bound",
+              "observed_at",
+              "terms_refs",
+              "price",
+              "confirmed_budget_fen",
+              "paid_fen",
+              "funding_snapshot_sha256",
+              "candidate_count",
+              "qualified_candidate_count",
+              "last_report_sha256",
+              "available_ns",
+              "fault_ns",
+              "unknown_ns",
+              "unreported_ns",
+              "context_sha256",
+              "last_item_sha256",
+              "history_sha256",
+              "state",
+              "original_session_stopped",
+              "buyer_accepted",
+              "budget_released"
+            ],
+            "description": "Entire original contiguous sequence/hash/capture chain, at most65536 candidates; <=32 joined original reports/bundles and <=32 ordered pending INSERTs in memory. Original platform/device/prepared signatures, grant issue session/expiry and exact source configuration/current independent qualifications are rechecked. Available/fault/unknown nanoseconds conserve the complete session window; unreported gaps remain UNKNOWN. Milliseconds floor ONCE over all AVAILABLE nanoseconds; original hourly rational amount ceilings ONCE and caps original reservation. Monetary fields absent when no qualified evidence; final refund absent unless stopped and complete known time. Never-started stopped session is independently explicit zero. Context anchor plus every item hash-chain and fixed ASCII/LF footer produce history_sha256; observed_at is excluded from original history identity. No acceptance, channel operation or physical release here. Original v1 preserved byte-for-byte; no gap fields."
           },
-          "price": {
-            "$ref": "#/components/schemas/NBPrice"
-          },
-          "confirmed_budget_fen": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "paid_fen": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "funding_snapshot_sha256": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
-          },
-          "candidate_count": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 65536
-          },
-          "qualified_candidate_count": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 65536
-          },
-          "last_report_sha256": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
-          },
-          "available_ns": {
-            "type": "string",
-            "pattern": "^(0|[1-9][0-9]{0,16})$",
-            "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
-          },
-          "fault_ns": {
-            "type": "string",
-            "pattern": "^(0|[1-9][0-9]{0,16})$",
-            "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
-          },
-          "unknown_ns": {
-            "type": "string",
-            "pattern": "^(0|[1-9][0-9]{0,16})$",
-            "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
-          },
-          "unreported_ns": {
-            "type": "string",
-            "pattern": "^(0|[1-9][0-9]{0,16})$",
-            "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
-          },
-          "verified_billable_ms": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "discarded_submillisecond_ns": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 999999
-          },
-          "charge_fen": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "refund_fen": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "context_sha256": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
-          },
-          "last_item_sha256": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
-          },
-          "history_sha256": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "PROVISIONAL",
-              "AWAITING_INDEPENDENT_EVIDENCE",
-              "PENDING_BUYER"
-            ]
-          },
-          "original_session_stopped": {
-            "type": "boolean"
-          },
-          "buyer_accepted": {
-            "const": false
-          },
-          "budget_released": {
-            "const": false
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "profile_id": {
+                "const": "P11_RENTAL_COMPLETE_HISTORY_GAP_FAULT_NS_CEIL_2"
+              },
+              "scope": {
+                "$ref": "#/components/schemas/RentalCleanupScope"
+              },
+              "session_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "started_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+              },
+              "upper_bound": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+              },
+              "hard_deadline_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+              },
+              "observed_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+              },
+              "terms_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                  "maxLength": 128
+                },
+                "minItems": 1,
+                "maxItems": 128
+              },
+              "price": {
+                "$ref": "#/components/schemas/NBPrice"
+              },
+              "confirmed_budget_fen": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "paid_fen": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "funding_snapshot_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "candidate_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65536
+              },
+              "qualified_candidate_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65536
+              },
+              "last_report_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "available_ns": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,16})$",
+                "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+              },
+              "fault_ns": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,16})$",
+                "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+              },
+              "unknown_ns": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,16})$",
+                "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+              },
+              "unreported_ns": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,16})$",
+                "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+              },
+              "verified_billable_ms": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "discarded_submillisecond_ns": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999999
+              },
+              "charge_fen": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "refund_fen": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "context_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "last_item_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "history_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "PROVISIONAL",
+                  "AWAITING_INDEPENDENT_EVIDENCE",
+                  "PENDING_BUYER"
+                ]
+              },
+              "original_session_stopped": {
+                "type": "boolean"
+              },
+              "buyer_accepted": {
+                "const": false
+              },
+              "budget_released": {
+                "const": false
+              },
+              "gap_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 64
+              },
+              "qualified_gap_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 64
+              },
+              "gap_fault_ns": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,16})$",
+                "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+              },
+              "gap_history_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "profile_id",
+              "scope",
+              "session_version",
+              "upper_bound",
+              "observed_at",
+              "terms_refs",
+              "price",
+              "confirmed_budget_fen",
+              "paid_fen",
+              "funding_snapshot_sha256",
+              "candidate_count",
+              "qualified_candidate_count",
+              "last_report_sha256",
+              "available_ns",
+              "fault_ns",
+              "unknown_ns",
+              "unreported_ns",
+              "context_sha256",
+              "last_item_sha256",
+              "history_sha256",
+              "state",
+              "original_session_stopped",
+              "buyer_accepted",
+              "budget_released",
+              "gap_count",
+              "qualified_gap_count",
+              "gap_fault_ns",
+              "gap_history_sha256"
+            ],
+            "description": "V2 preserves original candidate semantics and once-per-session floor/ceil, adding separately hashed current independent fault-only gap history. fault_ns includes qualified gap fault; unknown/unreported subtract only those independently corroborated fault ns. No-report stopped session can become known zero only with full prequalified independent fault evidence; unresolved gaps still hold budget and final refund absent. Fixed v2 ASCII/LF footer appends gap count/qualified/fault/hash. v1 receipts stay canonical readable; no implicit financial reversal."
           }
-        },
-        "required": [
-          "profile_id",
-          "scope",
-          "session_version",
-          "upper_bound",
-          "observed_at",
-          "terms_refs",
-          "price",
-          "confirmed_budget_fen",
-          "paid_fen",
-          "funding_snapshot_sha256",
-          "candidate_count",
-          "qualified_candidate_count",
-          "last_report_sha256",
-          "available_ns",
-          "fault_ns",
-          "unknown_ns",
-          "unreported_ns",
-          "context_sha256",
-          "last_item_sha256",
-          "history_sha256",
-          "state",
-          "original_session_stopped",
-          "buyer_accepted",
-          "budget_released"
-        ],
-        "description": "Entire original contiguous sequence/hash/capture chain, at most65536 candidates; <=32 joined original reports/bundles and <=32 ordered pending INSERTs in memory. Original platform/device/prepared signatures, grant issue session/expiry and exact source configuration/current independent qualifications are rechecked. Available/fault/unknown nanoseconds conserve the complete session window; unreported gaps remain UNKNOWN. Milliseconds floor ONCE over all AVAILABLE nanoseconds; original hourly rational amount ceilings ONCE and caps original reservation. Monetary fields absent when no qualified evidence; final refund absent unless stopped and complete known time. Never-started stopped session is independently explicit zero. Context anchor plus every item hash-chain and fixed ASCII/LF footer produce history_sha256; observed_at is excluded from original history identity. No acceptance, channel operation or physical release here."
+        ]
       },
       "RentalAcceptedBilling": {
         "type": "object",
@@ -33610,7 +34393,11 @@
         "additionalProperties": false,
         "properties": {
           "profile_id": {
-            "const": "P11_RENTAL_COMPLETE_HISTORY_NS_CEIL_1"
+            "type": "string",
+            "enum": [
+              "P11_RENTAL_COMPLETE_HISTORY_NS_CEIL_1",
+              "P11_RENTAL_COMPLETE_HISTORY_GAP_FAULT_NS_CEIL_2"
+            ]
           },
           "session_id": {
             "type": "string",
@@ -33830,6 +34617,644 @@
           "complete_history_reviewed"
         ],
         "description": "No amount supplied by caller. Original hashes and whole history confirmation only. Current calculation is recomputed from independently qualified original evidence at ACCEPT. Amount/hash/source/version changes reject old statement; no implicit retry, automatic acceptance or physical release."
+      },
+      "RentalGapContext": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_UNREPORTED_GAP_CONTEXT_1"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/RentalCleanupScope"
+          },
+          "session_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "upper_bound": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "hard_deadline_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "candidate_count": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,4})$",
+            "description": "Canonical decimal0..65536, never a fee/clock authorization."
+          },
+          "last_report_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "left_sequence": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,4})$",
+            "description": "Canonical decimal0..65536, never a fee/clock authorization."
+          },
+          "left_report_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "right_report_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          }
+        },
+        "required": [
+          "profile_id",
+          "scope",
+          "session_version",
+          "started_at",
+          "upper_bound",
+          "hard_deadline_at",
+          "candidate_count",
+          "last_report_sha256",
+          "left_sequence",
+          "left_report_sha256",
+          "right_report_sha256",
+          "starts_at",
+          "ends_at"
+        ],
+        "description": "Exact started/stopped original rental and min(stopped,hard) upper; frozen session version, total original reports and last report hash, left boundary0..candidate_count plus exact adjacent original report hashes. Left0 begins at original start; trailing right hash0 ends at upper. Reportless session has one whole gap with all three zero hashes. Any version/late report/boundary change invalidates it. GET computes current metadata only; no implicit sampling, authority, bill or trust root."
+      },
+      "RentalGapContexts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_GAP_CONTEXT_PAGE_1"
+          },
+          "session_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalGapContext"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "next_sequence": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,4})$",
+                "description": "Canonical decimal0..65536, never a fee/clock authorization."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "profile_id",
+          "session_id",
+          "items",
+          "next_sequence"
+        ],
+        "description": "Twenty actual missing boundaries per page, original canonical after_sequence cursor. Gaps never overlap original candidate windows; no money in page totals."
+      },
+      "RentalGapSegment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "FAULT",
+              "UNKNOWN"
+            ]
+          }
+        },
+        "required": [
+          "starts_at",
+          "ends_at",
+          "state"
+        ],
+        "description": "Exact contiguous alternating1..5-part partition of the ENTIRE original missing interval. AVAILABLE is forbidden. Only independent FAULT can reduce unknown; unresolved remains unknown."
+      },
+      "RentalGapMeasurementSegment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "FAULT",
+              "UNKNOWN"
+            ]
+          },
+          "owner_outcome": {
+            "type": "string",
+            "enum": [
+              "ORIGINAL_OWNER_VERIFIED",
+              "OWNER_MISMATCH",
+              "UNRESOLVED"
+            ]
+          },
+          "owner_record_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "owner_record_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "endpoint_outcome": {
+            "type": "string",
+            "enum": [
+              "BOUNDED_ENDPOINT_AVAILABLE",
+              "ENDPOINT_UNAVAILABLE",
+              "UNRESOLVED"
+            ]
+          },
+          "endpoint_record_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "endpoint_record_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "starts_at",
+          "ends_at",
+          "state",
+          "owner_outcome",
+          "owner_record_ref",
+          "owner_record_sha256",
+          "endpoint_outcome",
+          "endpoint_record_ref",
+          "endpoint_record_sha256"
+        ],
+        "description": "Externally obtained independent owner and endpoint original refs/hashes, unique per segment. Mismatch or unavailable maps FAULT; otherwise UNKNOWN. Positive owner+available endpoint cannot manufacture an unreported device candidate. Signature authenticates the external statement, not physical truth."
+      },
+      "RentalGapStatement": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_INDEPENDENT_GAP_FAULT_ED25519_1"
+          },
+          "verification_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RentalGapContext"
+          },
+          "independent_record_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "independent_record_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalGapSegment"
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "signature": {
+            "type": "string",
+            "minLength": 86,
+            "maxLength": 86,
+            "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
+          }
+        },
+        "required": [
+          "profile_id",
+          "verification_id",
+          "source_sha256",
+          "context",
+          "independent_record_ref",
+          "independent_record_sha256",
+          "recorded_at",
+          "segments",
+          "signature"
+        ],
+        "description": "Independent Ed25519 fixed ASCII/LF transcript with final LF binds explicit gap method/source, exact canonical context SHA, external record SHA and all partition endpoints/states. Recorded/submitted/approved within24h of original end and source valid then/current. Source approval precedes the missing period; no retroactive qualification."
+      },
+      "RentalGapIndependentRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_INDEPENDENT_GAP_FAULT_RECORD_1"
+          },
+          "independent_record_ref": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "authority_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "gap_context_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalGapMeasurementSegment"
+            },
+            "minItems": 1,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "profile_id",
+          "independent_record_ref",
+          "authority_id",
+          "gap_context_sha256",
+          "recorded_at",
+          "segments"
+        ]
+      },
+      "RentalGapBundle": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "statement": {
+            "$ref": "#/components/schemas/RentalGapStatement"
+          },
+          "independent_record": {
+            "$ref": "#/components/schemas/RentalGapIndependentRecord"
+          }
+        },
+        "required": [
+          "statement",
+          "independent_record"
+        ],
+        "description": "<=24576 canonical original bytes; independent record<=12288. Offline sign-rental-gap needs explicit confirmation, original public source, original signer and exact gap context, CREATE_NEW output. It generates no measurements and sends no network/funds. Gatekeeping never accepts user-supplied AVAILABLE gap time."
+      },
+      "RentalGapView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_GAP_VERIFICATION_VIEW_1"
+          },
+          "verification_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "session_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "gap_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "REVOKED"
+            ]
+          },
+          "bundle_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "bundle": {
+            "$ref": "#/components/schemas/RentalGapBundle"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RentalIntervalMeterSource"
+          },
+          "source_current": {
+            "type": "boolean"
+          },
+          "original_gap_current": {
+            "type": "boolean"
+          },
+          "submitted_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "reviewed_by": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:20[0-9]{2}|2100)-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{0,5}[1-9])?Z$"
+          },
+          "buyer_accepted": {
+            "const": false
+          },
+          "budget_released": {
+            "const": false
+          }
+        },
+        "required": [
+          "profile_id",
+          "verification_id",
+          "session_id",
+          "gap_revision",
+          "version",
+          "state",
+          "bundle_sha256",
+          "bundle",
+          "source",
+          "source_current",
+          "original_gap_current",
+          "submitted_by",
+          "updated_at",
+          "buyer_accepted",
+          "budget_released"
+        ],
+        "description": "Original authority PENDING v1, different designated independently current reviewer APPROVED/REJECTED v2 in later transaction, independent current reviewer withdrawal REVOKED v3. Exact source-method approval/physical prepared archive/pins and current original context required. Correction needs prior rejection/revocation, <=4 attempts per exact gap, <=64 original records per session. Every original bundle/action/event immutable; same original key/body recovery returns old receipt then currentness separately read. No automatic acceptance, cleanup or funds."
+      },
+      "RentalGapVerificationPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalGapView"
+            },
+            "minItems": 0,
+            "maxItems": 10
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "RentalGapReviewWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "bundle_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "REJECTED",
+              "REVOKED"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "INDEPENDENT_GAP_FAULT_RECORDS_REVIEWED",
+              "INDEPENDENT_GAP_RECORDS_INSUFFICIENT",
+              "GAP_RECORD_QUALIFICATION_WITHDRAWN"
+            ]
+          },
+          "records_reviewed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expected_version",
+          "bundle_sha256",
+          "decision",
+          "reason_code",
+          "records_reviewed"
+        ],
+        "description": "Explicit original review; APPROVED needs expected1 and records_reviewed true, REJECTED expected1, REVOKED expected2. Original source authority and C2C parties cannot review themselves. Withdrawal remains available after source expiry; no restore from REVOKED."
+      },
+      "RentalGapCalculationItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile_id": {
+            "const": "P11_RENTAL_GAP_CALCULATION_ITEM_1"
+          },
+          "session_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "sequence": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]?$"
+          },
+          "verification_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "verification_version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "bundle_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RentalGapContext"
+          },
+          "verification_state": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "REVOKED",
+              "APPROVED_NOT_CURRENT"
+            ]
+          },
+          "source_configured": {
+            "type": "boolean"
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalGapSegment"
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "fault_ns": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,16})$",
+            "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+          },
+          "unknown_ns": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,16})$",
+            "description": "Exact nonnegative full-session nanoseconds <=31536000000000000; decimal string avoids JS precision loss."
+          },
+          "previous_item_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "profile_id",
+          "session_id",
+          "sequence",
+          "verification_id",
+          "verification_version",
+          "bundle_sha256",
+          "source_sha256",
+          "context",
+          "verification_state",
+          "source_configured",
+          "eligible",
+          "segments",
+          "fault_ns",
+          "unknown_ns",
+          "previous_item_sha256"
+        ],
+        "description": "One selected latest original context/current correction in a separate immutable gap hash chain anchored at SAME calculation context SHA. <=64 original gap items; configured flag retained apart from DB current approval/roles/expiry. SQL independently checks partition and conserved fault+unknown. No AVAILABLE; raw original bundle/context/action kept separately. Changes invalidate unaccepted old calculation; accepted history never silently reversed."
+      },
+      "RentalGapCalculationPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "calculation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,127}$",
+            "maxLength": 128
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalGapCalculationItem"
+            },
+            "minItems": 0,
+            "maxItems": 16
+          },
+          "next_sequence": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,4})$",
+                "description": "Canonical decimal0..65536, never a fee/clock authorization."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "calculation_id",
+          "items",
+          "next_sequence"
+        ],
+        "description": "<=16 original gap calculation items per page. Both entire candidate and gap chains must be checked by shared Web/Taro BigInt review; failed page keeps prior cursor/counters. Original known-zero and candidate hash field order stay compatible."
       }
     },
     "responses": {

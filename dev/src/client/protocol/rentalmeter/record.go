@@ -23,6 +23,7 @@ import (
 const SourceProfile = "P11_RENTAL_INTERVAL_METER_SOURCE_1"
 const StatementProfile = "P11_RENTAL_INDEPENDENT_INTERVAL_ED25519_1"
 const Method = "INDEPENDENT_INTERVAL_RECORD_1"
+const GapMethod = "INDEPENDENT_INTERVAL_AND_GAP_FAULT_RECORD_2"
 const MaximumBytes = 12288
 const MaximumBundleBytes = 24576
 const MeasurementProfile = "P11_RENTAL_INDEPENDENT_INTERVAL_RECORD_1"
@@ -76,7 +77,7 @@ func (s Source) Validate() error {
 	_, pe := Public(s.PublicKey)
 	_, de := Public(s.DevicePublicKey)
 	approval, _ := json.Marshal(s.ApprovalScope())
-	if s.Profile != SourceProfile || s.Method != Method || s.Authority == s.Reviewer || s.PublicKey == s.DevicePublicKey || pe != nil || de != nil || fe != nil || ue != nil || !until.After(from) || until.Sub(from) > 366*24*time.Hour || s.EvidenceHash != av.Digest(approval) {
+	if s.Profile != SourceProfile || s.Method != Method && s.Method != GapMethod || s.Authority == s.Reviewer || s.PublicKey == s.DevicePublicKey || pe != nil || de != nil || fe != nil || ue != nil || !until.After(from) || until.Sub(from) > 366*24*time.Hour || s.EvidenceHash != av.Digest(approval) {
 		return ErrRecord
 	}
 	return nil

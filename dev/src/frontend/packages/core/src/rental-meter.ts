@@ -139,9 +139,9 @@ export interface VerifiedPage {
   buyer_accepted: false;
   budget_released: false;
 }
-const fail = (): never => {
+function fail(): never {
   throw new ApiError('INVALID_RESPONSE');
-};
+}
 const id = (x: unknown): x is string => typeof x === 'string' && /^[A-Za-z][A-Za-z0-9_-]{2,127}$/.test(x);
 const hash = (x: unknown): x is string => typeof x === 'string' && /^[a-f0-9]{64}$/.test(x);
 const seq = (x: unknown, zero = false): x is string => typeof x === 'string' && /^(0|[1-9][0-9]{0,4})$/.test(x) && Number(x) <= 65536 && (zero || Number(x) > 0);
@@ -181,7 +181,7 @@ const sourceKeys = ['profile_id', 'source_id', 'key_id', 'authority_id', 'review
 export function meterSourceOf(x: unknown): MeterSource {
   const v = object(x);
   exact(v, sourceKeys);
-  if (v.profile_id !== 'P11_RENTAL_INTERVAL_METER_SOURCE_1' || ['source_id', 'key_id', 'authority_id', 'reviewer_id', 'approval_evidence_ref', 'resource_id'].some(k => !id(v[k])) || ['approval_evidence_sha256', 'physical_digest', 'kernel_environment_digest'].some(k => !hash(v[k])) || ['public_key', 'device_public_key'].some(k => typeof v[k] !== 'string' || !/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(String(v[k]))) || v.public_key === v.device_public_key || v.authority_id === v.reviewer_id || v.measurement_profile_id !== 'INDEPENDENT_INTERVAL_RECORD_1' || !meterTime(v.valid_from) || !meterTime(v.valid_until) || at(v.valid_until) <= at(v.valid_from) || at(v.valid_until) - at(v.valid_from) > 366 * 86400000000) fail();
+  if (v.profile_id !== 'P11_RENTAL_INTERVAL_METER_SOURCE_1' || ['source_id', 'key_id', 'authority_id', 'reviewer_id', 'approval_evidence_ref', 'resource_id'].some(k => !id(v[k])) || ['approval_evidence_sha256', 'physical_digest', 'kernel_environment_digest'].some(k => !hash(v[k])) || ['public_key', 'device_public_key'].some(k => typeof v[k] !== 'string' || !/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(String(v[k]))) || v.public_key === v.device_public_key || v.authority_id === v.reviewer_id || !['INDEPENDENT_INTERVAL_RECORD_1', 'INDEPENDENT_INTERVAL_AND_GAP_FAULT_RECORD_2'].includes(String(v.measurement_profile_id)) || !meterTime(v.valid_from) || !meterTime(v.valid_until) || at(v.valid_until) <= at(v.valid_from) || at(v.valid_until) - at(v.valid_from) > 366 * 86400000000) fail();
   const approval = Object.fromEntries(Object.entries(v).filter(([k]) => !['approval_evidence_ref', 'approval_evidence_sha256'].includes(k)).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
   if (meterDigest(approval) !== v.approval_evidence_sha256) fail();
   return wire(v, sourceKeys) as unknown as MeterSource;

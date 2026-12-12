@@ -17,3 +17,4 @@ export * from './rental-inspection';
 export * from './rental-readiness';
 export * from './rental-meter';
 export * from './rental-billing';
+export * from './rental-gap';

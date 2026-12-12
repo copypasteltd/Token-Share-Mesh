@@ -906,7 +906,9 @@
         "rental_interval_meter_source_reviews",
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
-        "rental_interval_verification_actions"
+        "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions"
       ],
       "application_services": [
         "SessionCoordinator",
@@ -1038,7 +1040,8 @@
         "native_usage_verifications",
         "rental_meter_calculations",
         "rental_meter_calculation_items",
-        "rental_meter_decisions"
+        "rental_meter_decisions",
+        "rental_meter_calculation_gaps"
       ],
       "application_services": [
         "UsageVerifier",
@@ -6185,7 +6188,14 @@
         "calculateRentalMeterStatement",
         "getRentalMeterCalculation",
         "listRentalMeterCalculationItems",
-        "decideRentalMeterStatement"
+        "decideRentalMeterStatement",
+        "listRentalGapContexts",
+        "submitRentalGapVerification",
+        "listRentalGapVerifications",
+        "getRentalGapVerification",
+        "reviewRentalGapVerification",
+        "revokeRentalGapVerification",
+        "listRentalMeterCalculationGaps"
       ],
       "conditional_branch": false,
       "milestone_id": "MS-05"
@@ -22579,7 +22589,7 @@
         "docs/技术开发/18-测试工程与故障验证.md",
         "docs/技术开发/附录-本轮范围与端侧选型修订.md"
       ],
-      "canonical_operation_sha256": "cdbb0624c3ee275939724d4eef0468c6a48aef7a179dbd8909f6ee8a1d65cbfb",
+      "canonical_operation_sha256": "0099e25407134e417550eef35c9d31731c814a49658203f0d2d07772f54c4892",
       "implementation_status": "DESIGN_UNIMPLEMENTED",
       "test_status": "NOT_EXECUTED",
       "runtime_registration": {
@@ -22793,6 +22803,481 @@
         "evidence_authority": "dev/progress/implementation-status.json"
       },
       "id": "INT-201"
+    },
+    {
+      "operation_id": "listRentalGapContexts",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/gaps",
+      "summary": "listRentalGapContexts",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/listRentalGapContexts.go",
+      "required_scopes": [
+        "rental:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "51765fe380da6b53f2a1499866c3cb8cf2bfed793b098e05403db2167dfbbab8",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listRentalGapContexts",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-202"
+    },
+    {
+      "operation_id": "submitRentalGapVerification",
+      "method": "POST",
+      "path": "/rental-sessions/{session_id}/gap-verifications",
+      "summary": "submitRentalGapVerification",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/submitRentalGapVerification.go",
+      "required_scopes": [
+        "rental:meter:submit"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/RentalGapBundle"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "668e82517a7c0e28543a7122d1df7f0f3d0a6c224cfa9a63889b2812986089b3",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "submitRentalGapVerification",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-203"
+    },
+    {
+      "operation_id": "getRentalGapVerification",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/gap-verifications/{verification_id}",
+      "summary": "getRentalGapVerification",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/getRentalGapVerification.go",
+      "required_scopes": [
+        "rental:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "8da329be909e210ca5119647e6ab6b4a04a1c605c6a8eafbb16c94893f1139fa",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "getRentalGapVerification",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-204"
+    },
+    {
+      "operation_id": "listRentalGapVerifications",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/gap-verifications",
+      "summary": "listRentalGapVerifications",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/listRentalGapVerifications.go",
+      "required_scopes": [
+        "rental:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "7309062323947b4ef22ffee85532aef5f71fc674c399fcd74a05dc60cedd7a4b",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listRentalGapVerifications",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-205"
+    },
+    {
+      "operation_id": "reviewRentalGapVerification",
+      "method": "POST",
+      "path": "/admin/rental-gap-verifications/{verification_id}/review",
+      "summary": "reviewRentalGapVerification",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/reviewRentalGapVerification.go",
+      "required_scopes": [
+        "rental:meter:review"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/RentalGapReviewWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "20dec0984335b8427a09ff5009a4160503c72e22f0c18be117f932ae2aa684d8",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "reviewRentalGapVerification",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-206"
+    },
+    {
+      "operation_id": "revokeRentalGapVerification",
+      "method": "POST",
+      "path": "/admin/rental-gap-verifications/{verification_id}/revoke",
+      "summary": "revokeRentalGapVerification",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/revokeRentalGapVerification.go",
+      "required_scopes": [
+        "rental:meter:review"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": {
+        "$ref": "#/components/schemas/RentalGapReviewWrite"
+      },
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": true,
+      "transaction": "TX-01_OR_MODULE_LOCAL",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "先提交持久意向，事务外调用；UNKNOWN查原业务引用",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "7d1874bf0e1cf628c7652056cac933d763d99ece3c9485469c8b3dbc1638878b",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "revokeRentalGapVerification",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-207"
+    },
+    {
+      "operation_id": "listRentalMeterCalculationGaps",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/meter-calculations/{calculation_id}/gaps",
+      "summary": "listRentalMeterCalculationGaps",
+      "module_id": "MOD-12",
+      "task_id": "DEV-34",
+      "planned_handler": "dev/src/api/internal/http/mod_12/listRentalMeterCalculationGaps.go",
+      "required_scopes": [
+        "rental:read"
+      ],
+      "security": [
+        {
+          "BrowserCookie": []
+        },
+        {
+          "BearerAuth": []
+        }
+      ],
+      "request_schema": null,
+      "response_codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "429",
+        "503"
+      ],
+      "idempotency_header_required": false,
+      "transaction": "READ_PROJECTION",
+      "ownership_checks": [
+        "主体scope与资源归属同时验证",
+        "seller/device/order/模式及地区证据以权威状态重查"
+      ],
+      "external_io_rule": "只读投影，不触发收费或推理",
+      "requirement_ids": [
+        "P11-F18",
+        "P11-F44",
+        "P11-F46",
+        "P11-F61"
+      ],
+      "acceptance_ids": [
+        "P11-T18",
+        "P11-T44",
+        "P11-T46",
+        "P11-T61"
+      ],
+      "source_documents": [
+        "docs/技术开发/12-显卡租赁与可用时间计量.md",
+        "docs/技术开发/21-开发任务分解与需求追踪.md",
+        "docs/技术开发/18-测试工程与故障验证.md",
+        "docs/技术开发/附录-本轮范围与端侧选型修订.md"
+      ],
+      "canonical_operation_sha256": "231281e6e512098c3d64f93efa3b2d10b7884c3f4bad17a5205c7b1e17d319cc",
+      "implementation_status": "DESIGN_UNIMPLEMENTED",
+      "test_status": "NOT_EXECUTED",
+      "runtime_registration": {
+        "source": "dev/src/api/internal/http/routes.json",
+        "handler_file": "dev/src/api/internal/http/server.go",
+        "handler": "listRentalMeterCalculationGaps",
+        "status": "SOURCE_PRESENT_PARTIAL_CONFORMANCE",
+        "evidence_authority": "dev/progress/implementation-status.json"
+      },
+      "id": "INT-208"
     }
   ],
   "tables": [
@@ -23867,6 +24352,26 @@
       "runtime_validation": "NOT_EXECUTED"
     },
     {
+      "id": "DATA-143",
+      "name": "rental_gap_verification_actions",
+      "schema": "p11",
+      "module_id": "MOD-12",
+      "column_count": 14,
+      "foreign_key_count": 3,
+      "source_document": "docs/技术开发/database/migrations/036_rental_gap_faults.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-142",
+      "name": "rental_gap_verifications",
+      "schema": "p11",
+      "module_id": "MOD-12",
+      "column_count": 18,
+      "foreign_key_count": 4,
+      "source_document": "docs/技术开发/database/migrations/036_rental_gap_faults.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
       "id": "DATA-134",
       "name": "rental_interval_meter_source_reviews",
       "schema": "p11",
@@ -23917,6 +24422,16 @@
       "runtime_validation": "NOT_EXECUTED"
     },
     {
+      "id": "DATA-144",
+      "name": "rental_meter_calculation_gaps",
+      "schema": "p11",
+      "module_id": "MOD-14",
+      "column_count": 16,
+      "foreign_key_count": 2,
+      "source_document": "docs/技术开发/database/migrations/036_rental_gap_faults.sql",
+      "runtime_validation": "NOT_EXECUTED"
+    },
+    {
       "id": "DATA-139",
       "name": "rental_meter_calculation_items",
       "schema": "p11",
@@ -23931,7 +24446,7 @@
       "name": "rental_meter_calculations",
       "schema": "p11",
       "module_id": "MOD-14",
-      "column_count": 29,
+      "column_count": 33,
       "foreign_key_count": 3,
       "source_document": "docs/技术开发/database/migrations/035_rental_complete_meter.sql",
       "runtime_validation": "NOT_EXECUTED"
@@ -25296,7 +25811,14 @@
         "calculateRentalMeterStatement",
         "getRentalMeterCalculation",
         "listRentalMeterCalculationItems",
-        "decideRentalMeterStatement"
+        "decideRentalMeterStatement",
+        "listRentalGapContexts",
+        "submitRentalGapVerification",
+        "listRentalGapVerifications",
+        "getRentalGapVerification",
+        "reviewRentalGapVerification",
+        "revokeRentalGapVerification",
+        "listRentalMeterCalculationGaps"
       ],
       "tables": [
         "usage_evidence",
@@ -25305,6 +25827,7 @@
         "rental_meter_calculations",
         "rental_meter_calculation_items",
         "rental_meter_decisions",
+        "rental_meter_calculation_gaps",
         "quotes",
         "orders",
         "route_contracts",
@@ -25351,7 +25874,9 @@
         "rental_interval_meter_source_reviews",
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
-        "rental_interval_verification_actions"
+        "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -25722,6 +26247,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -25965,6 +26492,7 @@
         "rental_meter_calculations",
         "rental_meter_calculation_items",
         "rental_meter_decisions",
+        "rental_meter_calculation_gaps",
         "quotes",
         "orders",
         "route_contracts",
@@ -27073,6 +27601,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "devices",
         "device_request_nonces",
         "resources",
@@ -27164,6 +27694,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "payments",
         "refunds",
         "channel_requests",
@@ -27258,7 +27790,9 @@
         "rental_interval_meter_source_reviews",
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
-        "rental_interval_verification_actions"
+        "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions"
       ],
       "technical_documents": [
         "docs/技术开发/12-显卡租赁与可用时间计量.md",
@@ -27313,7 +27847,14 @@
         "calculateRentalMeterStatement",
         "getRentalMeterCalculation",
         "listRentalMeterCalculationItems",
-        "decideRentalMeterStatement"
+        "decideRentalMeterStatement",
+        "listRentalGapContexts",
+        "submitRentalGapVerification",
+        "listRentalGapVerifications",
+        "getRentalGapVerification",
+        "reviewRentalGapVerification",
+        "revokeRentalGapVerification",
+        "listRentalMeterCalculationGaps"
       ],
       "tables": [
         "usage_evidence",
@@ -27322,6 +27863,7 @@
         "rental_meter_calculations",
         "rental_meter_calculation_items",
         "rental_meter_decisions",
+        "rental_meter_calculation_gaps",
         "quotes",
         "orders",
         "route_contracts",
@@ -27349,7 +27891,9 @@
         "rental_interval_meter_source_reviews",
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
-        "rental_interval_verification_actions"
+        "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -27414,6 +27958,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "payments",
         "refunds",
         "channel_requests",
@@ -27518,7 +28064,14 @@
         "calculateRentalMeterStatement",
         "getRentalMeterCalculation",
         "listRentalMeterCalculationItems",
-        "decideRentalMeterStatement"
+        "decideRentalMeterStatement",
+        "listRentalGapContexts",
+        "submitRentalGapVerification",
+        "listRentalGapVerifications",
+        "getRentalGapVerification",
+        "reviewRentalGapVerification",
+        "revokeRentalGapVerification",
+        "listRentalMeterCalculationGaps"
       ],
       "tables": [
         "rental_sessions",
@@ -27545,6 +28098,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "payments",
         "refunds",
         "channel_requests",
@@ -27649,6 +28204,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "devices",
         "device_request_nonces",
         "resources",
@@ -27753,6 +28310,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "quotes",
         "orders",
         "route_contracts",
@@ -28057,6 +28616,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -28161,7 +28722,8 @@
         "native_usage_verifications",
         "rental_meter_calculations",
         "rental_meter_calculation_items",
-        "rental_meter_decisions"
+        "rental_meter_decisions",
+        "rental_meter_calculation_gaps"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -28684,7 +29246,14 @@
         "calculateRentalMeterStatement",
         "getRentalMeterCalculation",
         "listRentalMeterCalculationItems",
-        "decideRentalMeterStatement"
+        "decideRentalMeterStatement",
+        "listRentalGapContexts",
+        "submitRentalGapVerification",
+        "listRentalGapVerifications",
+        "getRentalGapVerification",
+        "reviewRentalGapVerification",
+        "revokeRentalGapVerification",
+        "listRentalMeterCalculationGaps"
       ],
       "tables": [
         "usage_evidence",
@@ -28693,6 +29262,7 @@
         "rental_meter_calculations",
         "rental_meter_calculation_items",
         "rental_meter_decisions",
+        "rental_meter_calculation_gaps",
         "quotes",
         "orders",
         "route_contracts",
@@ -28720,7 +29290,9 @@
         "rental_interval_meter_source_reviews",
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
-        "rental_interval_verification_actions"
+        "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -30050,11 +30622,11 @@
     },
     {
       "path": "dev/planning/编号登记-v1.0.json",
-      "sha256": "7f593087dd51f80a54cbe30c84c00f8f70722675694e6d20e5c73f3c14480361"
+      "sha256": "0c2df25b4aa32229c842610eb8ceaa3a20f59a0b7199b8d3b013b59b645685d9"
     },
     {
       "path": "dev/src/api/internal/http/routes.json",
-      "sha256": "c870b4460426455f97a16db8b0bcad3cba3ee057f0451c9c6b3cdd44563a0222"
+      "sha256": "a515f60dbe54101797327c52fa5520e4a159eebc8962e61b4a5be391c24a612a"
     },
     {
       "path": "dev/tools/构建开发细则.py",
@@ -30146,11 +30718,11 @@
     },
     {
       "path": "docs/技术开发/contracts/api-implementation-map-v1.0.json",
-      "sha256": "1f822771b64f7d57a4d1d78477ab3eb8ffe551469da444898d49e89539dfab60"
+      "sha256": "17991ec0823169ac47e79dff3c219b8f7aea590a7c72bc9206a539cbc806ba4e"
     },
     {
       "path": "docs/技术开发/contracts/database-catalog-v1.0.json",
-      "sha256": "f57197bdac31f75fc3ad8c12e0507f3e2997b092fbc376ed9305d9535d628b30"
+      "sha256": "13f02dd73fadbf5a67f2aa9f8e3c524939e722cdb6d6ecb1e8c5790e32b63008"
     },
     {
       "path": "docs/技术开发/contracts/development-backlog-v1.0.json",
@@ -30158,11 +30730,11 @@
     },
     {
       "path": "docs/技术开发/contracts/requirement-technical-map-v1.0.json",
-      "sha256": "7708bb94aa11228cd64856780bd518eb8c4d638a6ddee5035258758cf30588a0"
+      "sha256": "06651039e7f7a01d48eaa8f2f6cb830397baaf393c59a3bf05a295f47c7f7df8"
     },
     {
       "path": "docs/技术开发/contracts/technical-module-catalog-v1.0.json",
-      "sha256": "ca2dfe03a065fad9218c8989d5a164262cff17148ca10eb87a907c9d57caef84"
+      "sha256": "fc5ec4e0e724fda7024e43db50352ef64961ce93f7cf32677f9f75aecb17cf0f"
     },
     {
       "path": "docs/技术开发/database/migrations/002_nb_contract_guards.sql",
@@ -30301,6 +30873,10 @@
       "sha256": "05fca5ce84868fb2ea0294ca6e149a5cad3d955ad3c0cb9078589fcb526249ea"
     },
     {
+      "path": "docs/技术开发/database/migrations/036_rental_gap_faults.sql",
+      "sha256": "67049ab8c5d64d2e5401e8cd9ff5f51dce0e2a4b414c36bcf775e2c97cb78d69"
+    },
+    {
       "path": "docs/技术开发/database/schema-draft.sql",
       "sha256": "e212da6b6c7f9c26d7f2c0ff17b14773b12c8c27373e6e44bc79f9369b5009f1"
     },
@@ -30354,7 +30930,7 @@
     },
     {
       "path": "docs/白皮书/contracts/openapi-control-v3.0.json",
-      "sha256": "3bfdb8afc1a66e46c64cee3106bb46a1b07803a7531b6920024e3af11d2ae853"
+      "sha256": "44daa57c7d6d652732fbaabfa6a1a4c8ff25696d016082470aa6e53387b65bf6"
     },
     {
       "path": "docs/需求推进/NB-1.0/04-计价与账单衔接.md",
@@ -30374,7 +30950,7 @@
     },
     {
       "path": "scripts/技术开发数据.py",
-      "sha256": "a0e86c2407994466a412b8be2d36800dfa70eb4955dc367547a78b84fde56dfe"
+      "sha256": "664abd778a5b20fd66c78c72467d1f382d58ab1acd245fd5f329197d29bb0817"
     },
     {
       "path": "scripts/端对端加密数据.py",
@@ -30386,8 +30962,8 @@
     "tasks": 56,
     "steps": 222,
     "constraints": 47,
-    "control_operations": 201,
-    "tables": 141,
+    "control_operations": 208,
+    "tables": 144,
     "requirements": 80,
     "acceptance_cases": 80,
     "current_tasks": 55,

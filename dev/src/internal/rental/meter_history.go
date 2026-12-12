@@ -15,6 +15,7 @@ import (
 )
 
 const HistoryMeterProfile = "P11_RENTAL_COMPLETE_HISTORY_NS_CEIL_1"
+const HistoryGapMeterProfile = "P11_RENTAL_COMPLETE_HISTORY_GAP_FAULT_NS_CEIL_2"
 const MaximumMeterRevisions = 128
 
 // HistorySummary binds a complete original report chain. Nanosecond totals are
@@ -46,6 +47,10 @@ type HistorySummary struct {
 	Refund         *money.Fen                `json:"refund_fen,omitempty"`
 	AnchorHash     string                    `json:"context_sha256"`
 	TailHash       string                    `json:"last_item_sha256"`
+	GapCount       *int64                    `json:"gap_count,omitempty"`
+	GapQualified   *int64                    `json:"qualified_gap_count,omitempty"`
+	GapFaultNS     string                    `json:"gap_fault_ns,omitempty"`
+	GapHistoryHash string                    `json:"gap_history_sha256,omitempty"`
 	HistoryHash    string                    `json:"history_sha256"`
 	Status         string                    `json:"state"`
 	Stopped        bool                      `json:"original_session_stopped"`
@@ -78,6 +83,10 @@ type CalculationItem struct {
 	Previous            string       `json:"previous_item_sha256"`
 }
 type historyMeter struct {
+	profile                                      string
+	gapCount, gapQualified, gapFault             int64
+	gapHash                                      string
+	gapBoundaries                                map[string]bool
 	session                                      Session
 	upper, now                                   time.Time
 	paid                                         money.Fen
@@ -118,7 +127,7 @@ func newHistoryMeter(s Session, upper, now time.Time, paid money.Fen, terms []st
 		return nil, e
 	}
 	anchor := av.Digest(raw)
-	return &historyMeter{session: s.clone(), upper: upper.Round(0).UTC(), now: now.Round(0).UTC(), paid: paid, terms: append([]string(nil), terms...), fundingHash: fundingHash, anchorHash: anchor, captures: map[string]bool{}, itemHash: anchor}, nil
+	return &historyMeter{profile: HistoryMeterProfile, session: s.clone(), upper: upper.Round(0).UTC(), now: now.Round(0).UTC(), paid: paid, terms: append([]string(nil), terms...), fundingHash: fundingHash, anchorHash: anchor, captures: map[string]bool{}, itemHash: anchor}, nil
 }
 func clippedSpan(begin, end, lower, upper time.Time) int64 {
 	if begin.Before(lower) {
@@ -149,7 +158,7 @@ func (m *historyMeter) add(r av.Report, v *rm.View, current, configured bool) (C
 		return empty, ErrMeter
 	}
 	raw, _ := json.Marshal(r)
-	item := CalculationItem{Profile: HistoryMeterProfile, Session: r.Scope.Session, Sequence: r.Sequence, Interval: r.ID, ReportHash: av.Digest(raw), State: "UNVERIFIED", Begins: r.Begins, Ends: r.Ends, Segments: []rm.Segment{}, WindowNS: clippedSpan(begin, end, m.session.Started, m.upper), Previous: m.itemHash}
+	item := CalculationItem{Profile: m.profile, Session: r.Scope.Session, Sequence: r.Sequence, Interval: r.ID, ReportHash: av.Digest(raw), State: "UNVERIFIED", Begins: r.Begins, Ends: r.Ends, Segments: []rm.Segment{}, WindowNS: clippedSpan(begin, end, m.session.Started, m.upper), Previous: m.itemHash}
 	item.UnknownNS = item.WindowNS
 	if v != nil {
 		if v.Validate() != nil || v.Candidate != r || v.Session != m.session.ID || v.Updated.After(m.now) {
@@ -209,7 +218,7 @@ func (m *historyMeter) finish() (HistorySummary, error) {
 	if !m.session.Started.IsZero() {
 		elapsed = m.upper.Sub(m.session.Started).Nanoseconds()
 	}
-	if m.covered > elapsed || m.available+m.faults > m.covered {
+	if m.covered > elapsed || m.available+m.faults > m.covered || m.gapFault > elapsed-m.covered {
 		return out, ErrMeter
 	}
 	lastHash := ""
@@ -220,16 +229,14 @@ func (m *historyMeter) finish() (HistorySummary, error) {
 		lastHash = strings.Repeat("0", 64)
 	}
 	stopped := historyStopped(m.session)
-	out = HistorySummary{Profile: HistoryMeterProfile, Scope: cleanupScope(m.session), SessionVersion: m.session.Version, Upper: m.upper, Observed: m.now, Terms: m.terms, Price: clonePrice(m.session.Contract.Price), Budget: m.session.Budget, Paid: m.paid, FundingHash: m.fundingHash, CandidateCount: m.count, QualifiedCount: m.qualified, LastReportHash: lastHash, AvailableNS: strconv.FormatInt(m.available, 10), FaultNS: strconv.FormatInt(m.faults, 10), UnknownNS: strconv.FormatInt(elapsed-m.available-m.faults, 10), UnreportedNS: strconv.FormatInt(elapsed-m.covered, 10), Status: "AWAITING_INDEPENDENT_EVIDENCE", Stopped: stopped}
+	out = HistorySummary{Profile: m.profile, Scope: cleanupScope(m.session), SessionVersion: m.session.Version, Upper: m.upper, Observed: m.now, Terms: m.terms, Price: clonePrice(m.session.Contract.Price), Budget: m.session.Budget, Paid: m.paid, FundingHash: m.fundingHash, CandidateCount: m.count, QualifiedCount: m.qualified, LastReportHash: lastHash, AvailableNS: strconv.FormatInt(m.available, 10), FaultNS: strconv.FormatInt(m.faults+m.gapFault, 10), UnknownNS: strconv.FormatInt(elapsed-m.available-m.faults-m.gapFault, 10), UnreportedNS: strconv.FormatInt(elapsed-m.covered-m.gapFault, 10), Status: "AWAITING_INDEPENDENT_EVIDENCE", Stopped: stopped}
 	if !m.session.Started.IsZero() {
-		t := m.session.Started.Round(0).UTC()
-		out.Started = &t
-		t = m.session.HardDeadline.Round(0).UTC()
-		out.HardDeadline = &t
+		out.Started = timePointer(m.session.Started)
+		out.HardDeadline = timePointer(m.session.HardDeadline)
 	}
 	// A never-started stopped rental is explicitly known zero. An active rental
 	// without qualified records is unknown and cannot gain a zero-money outcome.
-	if m.qualified > 0 || stopped && m.session.Started.IsZero() && m.count == 0 {
+	if m.available+m.faults+m.gapFault > 0 || m.profile == HistoryMeterProfile && m.qualified > 0 || stopped && m.session.Started.IsZero() && m.count == 0 {
 		ms := m.available / int64(time.Millisecond)
 		remainder := m.available % int64(time.Millisecond)
 		charge, e := m.session.Contract.Price.AmountCapped(pricing.Usage{BillableMS: &ms}, m.session.Budget)
@@ -241,12 +248,18 @@ func (m *historyMeter) finish() (HistorySummary, error) {
 		out.RemainderNS = &remainder
 		out.Charge = &charge
 		out.Status = "PROVISIONAL"
-		if stopped && elapsed == m.available+m.faults {
+		if stopped && elapsed == m.available+m.faults+m.gapFault {
 			out.Status = "PENDING_BUYER"
 			out.Refund = &refund
 		} else if stopped {
 			out.Status = "AWAITING_INDEPENDENT_EVIDENCE"
 		}
+	}
+	if m.profile == HistoryGapMeterProfile {
+		out.GapCount = &m.gapCount
+		out.GapQualified = &m.gapQualified
+		out.GapFaultNS = strconv.FormatInt(m.gapFault, 10)
+		out.GapHistoryHash = m.gapHash
 	}
 	out.AnchorHash = m.anchorHash
 	out.TailHash = m.itemHash

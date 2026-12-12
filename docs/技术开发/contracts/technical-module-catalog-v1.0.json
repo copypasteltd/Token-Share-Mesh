@@ -365,7 +365,9 @@
         "rental_interval_meter_source_reviews",
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
-        "rental_interval_verification_actions"
+        "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions"
       ],
       "application_services": [
         "SessionCoordinator",
@@ -430,7 +432,8 @@
         "native_usage_verifications",
         "rental_meter_calculations",
         "rental_meter_calculation_items",
-        "rental_meter_decisions"
+        "rental_meter_decisions",
+        "rental_meter_calculation_gaps"
       ],
       "application_services": [
         "UsageVerifier",

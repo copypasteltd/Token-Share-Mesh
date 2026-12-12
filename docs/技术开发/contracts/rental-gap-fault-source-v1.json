@@ -1,0 +1,342 @@
+{
+  "schema": "p11.rental-gap-fault-source/1",
+  "authority": "docs/技术开发/附录-租赁采样空档独立故障补证源码.md",
+  "phase": "CODE_FIRST",
+  "controls": [
+    "INT-202",
+    "INT-203",
+    "INT-204",
+    "INT-205",
+    "INT-206",
+    "INT-207",
+    "INT-208"
+  ],
+  "tables": [
+    "DATA-142",
+    "DATA-143",
+    "DATA-144"
+  ],
+  "requirements": [
+    {
+      "id": "RGF-001",
+      "constraint": "空档只在原租赁已启动且停止后按 min(stopped, hard) 确定；原时钟不可延长。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-002",
+      "constraint": "前导、内部、尾部和全程无候选均绑定原报告总数、末报告摘要及左右相邻报告；缺侧为 64 位零。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-003",
+      "constraint": "原买方、卖方、设备、资源、远端代数、环境与清单不可替换；设备准备档原始签名独立核对。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-004",
+      "constraint": "方法 INDEPENDENT_INTERVAL_AND_GAP_FAULT_RECORD_2 需另行预批，旧方法仅对原候选有效。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-005",
+      "constraint": "来源资格在原空档开始前获批；资格、角色、原设备和宿主配置当前仍有效。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-006",
+      "constraint": "外部归属及端点原记录分开引用，分段内和段间记录编号不同，不上传业务内容。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-007",
+      "constraint": "仅 FAULT 或 UNKNOWN；正向可用记录不能在无候选时补计收费。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-008",
+      "constraint": "归属错配或端点不可用才是故障；仅未知时原预算保持，暂计金额也缺省。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-009",
+      "constraint": "每份记录 1—5 个连续、交替、无重叠的分段覆盖整段原空档，UTC 最多微秒。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-010",
+      "constraint": "独立记录、提交、批准不得超过原空档结束后 24 小时，超窗继续待独立处置。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-011",
+      "constraint": "签名 transcript 为固定 ASCII/LF，原上下文、来源、记录摘要和每段时间状态均被签入。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-012",
+      "constraint": "离线签名使用绝对路径、有限文件、显式确认，输出 CREATE_NEW，不自动上报或发款。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-013",
+      "constraint": "每会话最多 64 份空档记录，单一原空档最多 4 次提交；拒绝或撤销后才可显式更正。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-014",
+      "constraint": "提交者不能自审；审批和提交分属不同事务；审核、撤销、事件和原字节只追加。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-015",
+      "constraint": "读取空档边界每页 20，审核记录每页 10，账单空档每页 16，设备候选每页 32。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-016",
+      "constraint": "原始计算上下文分别锚定候选和补证链；v2 汇总追加补证计数、资格计数、故障纳秒与末摘要。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-017",
+      "constraint": "仅当前合格补证中的故障减少未知及未报告时长；可用纳秒、费率和计价原合同不变。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-018",
+      "constraint": "计费毫秒只在整会话累计后 floor 一次，原小时有理价格只 ceil 一次，绝不按页或媒体件数计费。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-019",
+      "constraint": "全程已证实故障可形成已知零费待确认，不是买方已接受、退款成功、渠道到账或物理释放。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-020",
+      "constraint": "锁等待后按同一时点核对资格，后续新增原报告、审核、更正、撤销、版本或配置变化使旧声明不可再接受。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-021",
+      "constraint": "旧 v1 保留原字节和摘要算法可读；新计算只用 v2，已接受事实不静默冲销。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-022",
+      "constraint": "计算只允许原买卖方；末修订仅供原买方对已停止且证据完整的账单使用。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-023",
+      "constraint": "账单内两条链分别分页核对，补证边界须匹配原候选两侧摘要及端点；失败页不推进。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-024",
+      "constraint": "原操作保存后才发出，恢复固定 owner/base/会话/路径/正文和键；登出后晚到回执不复原账户。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-025",
+      "constraint": "补证读取、审核及回执不接触资金，接受仍由原买方明确决定，物理锁仍须原清理事实。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    },
+    {
+      "id": "RGF-026",
+      "constraint": "001—035、端侧 DDL 与上游冻结，036 只登记未迁移；同一 R026 全范围后统一验证。",
+      "status": "SOURCE_ONLY_UNVERIFIED"
+    }
+  ],
+  "tests": [
+    {
+      "id": "RGF-T001",
+      "name": "TestGapSignatureBindsExactOriginalStoppedContextAndExternalRecord",
+      "source": "dev/src/client/protocol/rentalmeter/gap_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T002",
+      "name": "TestGapFaultCannotCreateAvailableTimeOrBorrowOldMethodQualification",
+      "source": "dev/src/client/protocol/rentalmeter/gap_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T003",
+      "name": "TestGapPartitionRejectsUnboundRecordsNoncanonicalCountersAndEndpointGap",
+      "source": "dev/src/client/protocol/rentalmeter/gap_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T004",
+      "name": "TestGapReviewViewKeepsBuyerAndBudgetAuthorityExplicitlyFalse",
+      "source": "dev/src/client/protocol/rentalmeter/gap_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T005",
+      "name": "FuzzGapCounterContextCanonicalRoundTrip",
+      "source": "dev/src/client/protocol/rentalmeter/gap_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T006",
+      "name": "TestGapCLIRequiresExplicitConfirmationAndPreservesExistingOutput",
+      "source": "dev/src/client/cmd/p11-node/rental_gap_meter_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T007",
+      "name": "TestGapCLIRejectsMissingContextWrongSourceMethodAndAvailableRecord",
+      "source": "dev/src/client/cmd/p11-node/rental_gap_meter_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T008",
+      "name": "TestGapOnlyCompleteFaultProducesKnownZeroAndNoPhysicalRelease",
+      "source": "dev/src/internal/rental/meter_gaps_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T009",
+      "name": "TestGapFaultClosesOnlyOriginalMissingTimeAndKeepsSingleSessionRounding",
+      "source": "dev/src/internal/rental/meter_gaps_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T010",
+      "name": "TestGapUnqualifiedAndUnresolvedRecordsKeepUnknownTime",
+      "source": "dev/src/internal/rental/meter_gaps_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T011",
+      "name": "TestGapCalculationRejectsDuplicateBoundaryAndTamperedTotals",
+      "source": "dev/src/internal/rental/meter_gaps_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T012",
+      "name": "FuzzGapFaultConservationNeverIncreasesCharge",
+      "source": "dev/src/internal/rental/meter_gaps_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T013",
+      "name": "TestGapFaultOriginalPrequalificationReviewThenBuyerKnownZeroKeepsPhysicalOwner",
+      "source": "dev/src/tests/integration/rental_gaps_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T014",
+      "name": "TestGapOriginalKeyRecoveryNeverCreatesSecondRecordOrDecision",
+      "source": "dev/src/tests/integration/rental_gaps_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T015",
+      "name": "TestGapSourceApprovedAfterMissingPeriodCannotRetroactivelyQualify",
+      "source": "dev/src/tests/integration/rental_gaps_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T016",
+      "name": "TestGapWithdrawalInvalidatesUnacceptedBillAndRestoresUnknown",
+      "source": "dev/src/tests/integration/rental_gaps_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T017",
+      "name": "TestGapIncompleteEvidenceKeepsFullBudgetAndReviewerSeparation",
+      "source": "dev/src/tests/integration/rental_gaps_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T018",
+      "name": "TestGapReadCursorsAndImmutableArchivesRejectCrossOwnerMutation",
+      "source": "dev/src/tests/integration/rental_gaps_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T019",
+      "name": "TestHTTPGapControlsRequireIdentityAndConfiguredOriginalHost",
+      "source": "dev/src/api/tests/rental_gaps_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T020",
+      "name": "TestHTTPGapCookieWritesRequireOriginalOriginAndCSRF",
+      "source": "dev/src/api/tests/rental_gaps_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T021",
+      "name": "TestHTTPGapQueryRejectsAmbiguousCursorAndAmountOverride",
+      "source": "dev/src/api/tests/rental_gaps_http_test.go",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T022",
+      "name": "gap context and original record metadata preserve canonical bytes and reject chargeable time",
+      "source": "dev/src/frontend/packages/core/tests/rental-gap.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T023",
+      "name": "gap-only zero bill validates fault conservation without original candidate authority",
+      "source": "dev/src/frontend/packages/core/tests/rental-gap.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T024",
+      "name": "buyer cannot accept until independent gap chain is read and checked",
+      "source": "dev/src/frontend/packages/core/tests/rental-gap.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T025",
+      "name": "unknown gap submit recovers same original method path body and key",
+      "source": "dev/src/frontend/packages/core/tests/rental-gap.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T026",
+      "name": "independent review uses original scope version and validates late account receipt",
+      "source": "dev/src/frontend/packages/core/tests/rental-gap.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T027",
+      "name": "cross-origin pending gap request remains blocked without another write",
+      "source": "dev/src/frontend/packages/core/tests/rental-gap.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T028",
+      "name": "late gap receipt after logout cannot restore old account projection",
+      "source": "dev/src/frontend/packages/core/tests/rental-gap.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T029",
+      "name": "a gap between pages must match both adjacent report hashes, even with two otherwise valid chains",
+      "source": "dev/src/frontend/packages/core/tests/rental-gap.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    },
+    {
+      "id": "RGF-T030",
+      "name": "an approved UNKNOWN-only gap never acquires charge, duration or refund fields",
+      "source": "dev/src/frontend/packages/core/tests/rental-gap.test.ts",
+      "status": "SOURCE_ONLY_NOT_EXECUTED"
+    }
+  ],
+  "remaining": [
+    "真实独立观测器、原始物理记录、方法资格和超窗/超限故障归责、争议复核；证据不足时继续保留 UNKNOWN 及预算。",
+    "原付费续租quote/payment/addendum/独立资金及预算扩展、本机新terms应用与断线/迟到/原键恢复，不能用普通45秒ALLOW代替",
+    "完整含费用渠道资格、收益冲正/争议/已接受后证据失效的复核账务、退款累计/到账/分佣对账；当前原Machine直收零费用限制保留",
+    "候选补传后still-live runtime显式恢复采集与本人UI；完整低权限原生运行包/LM Studio/Comfy能力包/Android准备采样JNI E2E音频3D及生命周期恢复",
+    "独立买方配对/真实route或受控relay、SDK实时SSE/工具和媒体E2E、LOCAL_SEGMENTED_1/全局背压重排/崩溃缺钥旧boot恢复及所有其余生产接线",
+    "旧正向夹具/范围追踪升级、CF02齐备后的统一编译测试集中修复、适用真实物理机手机/模型/密码性能渠道组合、新媒体/许可及最终完整交付；DEV55延后/DEV32无证明关闭"
+  ],
+  "validation": "NOT_RUN"
+}

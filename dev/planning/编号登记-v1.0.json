@@ -202,7 +202,14 @@
     "calculateRentalMeterStatement": "INT-198",
     "getRentalMeterCalculation": "INT-199",
     "listRentalMeterCalculationItems": "INT-200",
-    "decideRentalMeterStatement": "INT-201"
+    "decideRentalMeterStatement": "INT-201",
+    "listRentalGapContexts": "INT-202",
+    "submitRentalGapVerification": "INT-203",
+    "getRentalGapVerification": "INT-204",
+    "listRentalGapVerifications": "INT-205",
+    "reviewRentalGapVerification": "INT-206",
+    "revokeRentalGapVerification": "INT-207",
+    "listRentalMeterCalculationGaps": "INT-208"
   },
   "tables": {
     "acceptances": "DATA-001",
@@ -345,6 +352,9 @@
     "rental_meter_calculations": "DATA-138",
     "rental_meter_calculation_items": "DATA-139",
     "rental_meter_decisions": "DATA-140",
-    "accepted_rental_settlements": "DATA-141"
+    "accepted_rental_settlements": "DATA-141",
+    "rental_gap_verifications": "DATA-142",
+    "rental_gap_verification_actions": "DATA-143",
+    "rental_meter_calculation_gaps": "DATA-144"
   }
 }

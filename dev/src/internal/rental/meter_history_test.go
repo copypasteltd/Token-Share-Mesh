@@ -127,6 +127,9 @@ func TestCompleteMeterRoundsSubmillisecondRemainderOnceAcrossOriginalReports(t *
 		t.Fatal("item hash chain lost")
 	}
 	summary, e := m.finish()
+	if e != nil || summary.Started == nil || summary.HardDeadline == nil || summary.Started == summary.HardDeadline || !summary.Started.Equal(s.Started) || !summary.HardDeadline.Equal(s.HardDeadline) {
+		t.Fatal("original clock endpoints aliased or changed", e)
+	}
 	if e != nil || summary.Status != "PENDING_BUYER" || summary.VerifiedMS == nil || *summary.VerifiedMS != 3 || *summary.RemainderNS != 0 || *summary.Charge != 1 || *summary.Refund != 349 || summary.CandidateCount != 2 || summary.QualifiedCount != 2 {
 		t.Fatal("per-report rounding or lost original history", summary, e)
 	}

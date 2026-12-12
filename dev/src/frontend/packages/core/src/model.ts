@@ -13,6 +13,7 @@ import {RentalInspectionFlow} from './rental-inspection';
 import {RentalReadinessFlow} from './rental-readiness';
 import {RentalMeterFlow} from './rental-meter';
 import {RentalBillingFlow} from './rental-billing';
+import {RentalGapFlow} from './rental-gap';
 import { type PayLauncher } from './payment';
 import { estimate } from './money';
 import { type Device, type Pairing, type PairInput, type PolicyInput, type DeviceAck, deviceOf, pairingOf, pairInputOf, policyInputOf, deviceAckOf, managedDevice, terminalDevice } from './provider';
@@ -48,6 +49,7 @@ export class AppModel {
   readonly rentalReadiness: RentalReadinessFlow;
   readonly rentalMeter: RentalMeterFlow;
   readonly rentalBilling: RentalBillingFlow;
+  readonly rentalGap:RentalGapFlow;
   constructor(readonly client: ControlClient, private storage: Storage, private random: SecureBytes, private auth: AuthPort, launcher?: PayLauncher) {
     this.journal = new CommandJournal(client, storage, random);
     this.checkout = new PaymentFlow(client, storage, random, launcher, error => this.failed(error));
@@ -60,6 +62,7 @@ export class AppModel {
     this.rentalReadiness = new RentalReadinessFlow(client, storage, random);
     this.rentalMeter = new RentalMeterFlow(client, storage, random);
     this.rentalBilling = new RentalBillingFlow(client, storage, random);
+    this.rentalGap=new RentalGapFlow(client,storage,random);
   }
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   snapshot = () => this.state;

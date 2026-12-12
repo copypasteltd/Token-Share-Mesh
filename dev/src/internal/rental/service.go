@@ -344,9 +344,20 @@ func (s *Service) Get(ctx context.Context, p identity.Principal, id string) (Vie
 			return err
 		}
 		v = viewOf(r.Session)
-		// Legacy is_final alone is not independently confirmed provenance. The
-		// qualified meter repository is not wired yet, so omit accounting even
-		// when an old unqualified statement happens to exist in this database.
+		// Only the original accepted accounting row may populate a session. A
+		// provisional statement, legacy is_final or device claim is not enough.
+		var charge money.Fen
+		var ms int64
+		err = tx.QueryRow(ctx, `SELECT b.gross_fen,b.verified_ms FROM p11.accepted_rental_settlements b
+         JOIN p11.rental_meter_decisions d ON d.id=b.decision_id AND d.session_id=b.session_id AND d.decision='ACCEPT'
+         JOIN p11.meter_statements m ON m.id=b.meter_id AND m.session_id=b.session_id AND m.is_final AND m.buyer_decision_id=d.id
+         WHERE b.session_id=$1 AND b.order_id=$2 AND d.buyer_id=$3 AND m.authority_profile=$4 AND m.amount_fen=b.gross_fen AND m.confirmed_duration_ms=b.verified_ms`, id, o.ID, o.Buyer, RentalBillingProfile).Scan(&charge, &ms)
+		if err == nil {
+			v.Charge = &charge
+			v.VerifiedMS = &ms
+		} else if err != pgx.ErrNoRows {
+			return err
+		}
 		return nil
 	})
 	return v, err

@@ -1,8 +1,57 @@
 {
   "version": "P11_CONTROL_HTTP_R026",
   "base_path": "/v1/p11",
-  "scope": "175 source-only HTTP controls including complete-history rental calculation and explicit buyer decision; no channel calls or physical release.",
+  "scope": "182 source-only HTTP controls including independently qualified fault-only gap records and dual-history billing; physical/channel authority remains separate.",
   "operations": [
+    {
+      "operation_id": "listRentalMeterCalculationGaps",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/meter-calculations/{calculation_id}/gaps",
+      "handler": "listRentalMeterCalculationGaps",
+      "anonymous": false
+    },
+    {
+      "operation_id": "revokeRentalGapVerification",
+      "method": "POST",
+      "path": "/admin/rental-gap-verifications/{verification_id}/revoke",
+      "handler": "revokeRentalGapVerification",
+      "anonymous": false
+    },
+    {
+      "operation_id": "reviewRentalGapVerification",
+      "method": "POST",
+      "path": "/admin/rental-gap-verifications/{verification_id}/review",
+      "handler": "reviewRentalGapVerification",
+      "anonymous": false
+    },
+    {
+      "operation_id": "listRentalGapVerifications",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/gap-verifications",
+      "handler": "listRentalGapVerifications",
+      "anonymous": false
+    },
+    {
+      "operation_id": "getRentalGapVerification",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/gap-verifications/{verification_id}",
+      "handler": "getRentalGapVerification",
+      "anonymous": false
+    },
+    {
+      "operation_id": "submitRentalGapVerification",
+      "method": "POST",
+      "path": "/rental-sessions/{session_id}/gap-verifications",
+      "handler": "submitRentalGapVerification",
+      "anonymous": false
+    },
+    {
+      "operation_id": "listRentalGapContexts",
+      "method": "GET",
+      "path": "/rental-sessions/{session_id}/gaps",
+      "handler": "listRentalGapContexts",
+      "anonymous": false
+    },
     {
       "operation_id": "calculateRentalMeterStatement",
       "method": "POST",

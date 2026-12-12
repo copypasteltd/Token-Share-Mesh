@@ -101,7 +101,7 @@ func (s *Service) DecideMeter(ctx context.Context, p identity.Principal, session
 		now = now.Round(0).UTC()
 		out = MeterDecision{ID: ids.New("meterdecision"), Calculation: in.Calculation, Decision: in.Decision, Reason: in.Reason, Actor: p.UserID, Created: now}
 		if in.Decision == "ACCEPT" {
-			current, e := s.calculateHistoryTx(ctx, tx, record, nil)
+			current, e := s.calculateHistoryTx(ctx, tx, record, nil, nil)
 			if e != nil {
 				return outbox.StoredResult{}, e
 			}

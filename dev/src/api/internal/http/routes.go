@@ -224,6 +224,20 @@ func (s *Server) handlerNamed(name string) handler {
 		return s.getPayment
 	case "createRentalSession":
 		return s.createRentalSession
+	case "listRentalGapContexts":
+		return s.listRentalGapContexts
+	case "submitRentalGapVerification":
+		return s.submitRentalGapVerification
+	case "getRentalGapVerification":
+		return s.getRentalGapVerification
+	case "listRentalGapVerifications":
+		return s.listRentalGapVerifications
+	case "reviewRentalGapVerification":
+		return s.reviewRentalGapVerification
+	case "revokeRentalGapVerification":
+		return s.revokeRentalGapVerification
+	case "listRentalMeterCalculationGaps":
+		return s.listRentalMeterCalculationGaps
 	case "calculateRentalMeterStatement":
 		return s.calculateRentalMeterStatement
 	case "getRentalMeterStatement":

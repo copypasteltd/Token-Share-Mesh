@@ -160,7 +160,7 @@ type historySource struct {
 // observation time. Locks remain through statement/acceptance commit.
 func (s *Service) meterSourcesTx(ctx context.Context, tx pgx.Tx, r sessionRecord) (map[string]historySource, time.Time, error) {
 	sources := map[string]historySource{}
-	rows, e := tx.Query(ctx, `SELECT DISTINCT src.source_digest,src.source_raw FROM p11.rental_interval_meter_sources src JOIN p11.rental_interval_verifications v ON v.source_digest=src.source_digest WHERE v.session_id=$1 ORDER BY src.source_digest LIMIT 65`, r.Session.ID)
+	rows, e := tx.Query(ctx, `SELECT DISTINCT src.source_digest,src.source_raw FROM p11.rental_interval_meter_sources src WHERE EXISTS(SELECT 1 FROM p11.rental_interval_verifications v WHERE v.source_digest=src.source_digest AND v.session_id=$1) OR EXISTS(SELECT 1 FROM p11.rental_gap_verifications g WHERE g.source_digest=src.source_digest AND g.session_id=$1) ORDER BY src.source_digest LIMIT 65`, r.Session.ID)
 	if e != nil {
 		return nil, time.Time{}, e
 	}
@@ -286,7 +286,7 @@ func (s *Service) verifyHistoryGrant(r sessionRecord, report av.Report, controlR
 // Complete-history scan keeps <=32 original rows/bundles in application memory.
 // emit persists exact bounded per-candidate calculation records in this SAME
 // transaction; a cancellation/failure rolls back the statement and every item.
-func (s *Service) calculateHistoryTx(ctx context.Context, tx pgx.Tx, r sessionRecord, emit func(CalculationItem) error) (HistorySummary, error) {
+func (s *Service) calculateHistoryTx(ctx context.Context, tx pgx.Tx, r sessionRecord, emit func(CalculationItem) error, emitGap func(GapCalculationItem) error) (HistorySummary, error) {
 	var zero HistorySummary
 	funds, e := meterFundsTx(ctx, tx, r)
 	if e != nil {
@@ -310,7 +310,7 @@ func (s *Service) calculateHistoryTx(ctx context.Context, tx pgx.Tx, r sessionRe
 		upper = r.Session.Stopped.Round(0).UTC()
 	}
 	fundsRaw, _ := json.Marshal(funds)
-	meter, e := newHistoryMeter(r.Session, upper, now, paid, terms, outbox.Digest(fundsRaw))
+	meter, e := newGapHistoryMeter(r.Session, upper, now, paid, terms, outbox.Digest(fundsRaw))
 	if e != nil {
 		return zero, e
 	}
@@ -379,6 +379,9 @@ func (s *Service) calculateHistoryTx(ctx context.Context, tx pgx.Tx, r sessionRe
 	}
 	if total != cursor {
 		return zero, ErrMeter
+	}
+	if e = s.meterGapsTx(ctx, tx, r, meter, sources, emitGap); e != nil {
+		return zero, e
 	}
 	// Time may have expired while a different source/report was awaited. Refuse
 	// the entire pending calculation instead of committing an internally mixed view.

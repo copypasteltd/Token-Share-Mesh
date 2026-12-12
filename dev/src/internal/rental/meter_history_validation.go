@@ -48,6 +48,13 @@ func historySeal(v HistorySummary) string {
 	if v.Refund != nil {
 		fields[14] = strconv.FormatInt(int64(*v.Refund), 10)
 	}
+	if v.Profile == HistoryGapMeterProfile {
+		fields[0] = "P11/RENTAL/COMPLETE_HISTORY/2"
+		if v.GapCount == nil || v.GapQualified == nil {
+			return ""
+		}
+		fields = append(fields, strconv.FormatInt(*v.GapCount, 10), strconv.FormatInt(*v.GapQualified, 10), v.GapFaultNS, v.GapHistoryHash)
+	}
 	return av.Digest([]byte(strings.Join(fields, "\n") + "\n"))
 }
 func nanoCounter(value string) (int64, error) {
@@ -62,7 +69,7 @@ func canonicalMeterTime(t time.Time) bool {
 	return e == nil
 }
 func (v HistorySummary) Validate() error {
-	if v.Profile != HistoryMeterProfile || v.SessionVersion < 1 || v.SessionVersion > rentalaccess.CleanupMaximumVersion || !canonicalMeterTime(v.Upper) || !canonicalMeterTime(v.Observed) || v.Upper.After(v.Observed) || v.BuyerAccepted || v.BudgetReleased || v.Price.Validate() != nil || v.Price.Unit != pricing.Hour || v.Budget < 1 || v.Paid < v.Budget || len(v.Terms) < 1 || len(v.Terms) > 128 || !isSHA(v.FundingHash) || !isSHA(v.AnchorHash) || !isSHA(v.TailHash) || !isSHA(v.HistoryHash) || !isSHA(v.LastReportHash) || v.CandidateCount < 0 || v.CandidateCount > MaximumAvailabilityCandidates || v.QualifiedCount < 0 || v.QualifiedCount > v.CandidateCount {
+	if v.Profile != HistoryMeterProfile && v.Profile != HistoryGapMeterProfile || v.SessionVersion < 1 || v.SessionVersion > rentalaccess.CleanupMaximumVersion || !canonicalMeterTime(v.Upper) || !canonicalMeterTime(v.Observed) || v.Upper.After(v.Observed) || v.BuyerAccepted || v.BudgetReleased || v.Price.Validate() != nil || v.Price.Unit != pricing.Hour || v.Budget < 1 || v.Paid < v.Budget || len(v.Terms) < 1 || len(v.Terms) > 128 || !isSHA(v.FundingHash) || !isSHA(v.AnchorHash) || !isSHA(v.TailHash) || !isSHA(v.HistoryHash) || !isSHA(v.LastReportHash) || v.CandidateCount < 0 || v.CandidateCount > MaximumAvailabilityCandidates || v.QualifiedCount < 0 || v.QualifiedCount > v.CandidateCount {
 		return ErrMeter
 	}
 	if _, e := money.New(int64(v.Paid)); e != nil {
@@ -102,7 +109,27 @@ func (v HistorySummary) Validate() error {
 	if available+faults+unknown != elapsed || v.CandidateCount == 0 && (v.LastReportHash != strings.Repeat("0", 64) || v.TailHash != v.AnchorHash) {
 		return ErrMeter
 	}
-	known := v.QualifiedCount > 0 || v.Stopped && v.Started == nil && v.CandidateCount == 0
+	var gapFault int64
+	if v.Profile == HistoryGapMeterProfile {
+		if v.GapCount == nil || v.GapQualified == nil || *v.GapCount < 0 || *v.GapCount > 64 || *v.GapQualified < 0 || *v.GapQualified > *v.GapCount || !isSHA(v.GapHistoryHash) {
+			return ErrMeter
+		}
+		gf, e := nanoCounter(v.GapFaultNS)
+		if e != nil || gf > faults || !v.Stopped && *v.GapCount != 0 || v.Started == nil && (*v.GapCount != 0 || gf != 0) || *v.GapCount == 0 && v.GapHistoryHash != v.AnchorHash || *v.GapQualified == 0 && gf != 0 {
+			return ErrMeter
+		}
+		gapFault = gf
+	} else if v.GapCount != nil || v.GapQualified != nil || v.GapFaultNS != "" || v.GapHistoryHash != "" {
+		return ErrMeter
+	}
+	// A signed UNKNOWN partition does not establish a known zero amount.
+	if v.QualifiedCount == 0 && (available != 0 || faults != gapFault) || (v.CandidateCount == 0 && gap != unknown) {
+		return ErrMeter
+	}
+	known := available+faults > 0 || v.Stopped && v.Started == nil && v.CandidateCount == 0
+	if v.Profile == HistoryMeterProfile {
+		known = v.QualifiedCount > 0 || v.Stopped && v.Started == nil && v.CandidateCount == 0
+	}
 	if !known {
 		if v.Status != "AWAITING_INDEPENDENT_EVIDENCE" || v.VerifiedMS != nil || v.RemainderNS != nil || v.Charge != nil || v.Refund != nil {
 			return ErrMeter

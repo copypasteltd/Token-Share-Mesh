@@ -218,6 +218,13 @@ P11｜v3.0｜2026-10-29｜设计草案；没有已部署服务。仅检查结构
 | GET | `/rental-sessions/{session_id}/meter-calculations/{calculation_id}` | getRentalMeterCalculation | `getRentalMeterCalculation` |
 | GET | `/rental-sessions/{session_id}/meter-calculations/{calculation_id}/items` | listRentalMeterCalculationItems | `listRentalMeterCalculationItems` |
 | POST | `/rental-sessions/{session_id}/meter-decision` | decideRentalMeterStatement | `decideRentalMeterStatement` |
+| GET | `/rental-sessions/{session_id}/gaps` | listRentalGapContexts | `listRentalGapContexts` |
+| POST | `/rental-sessions/{session_id}/gap-verifications` | submitRentalGapVerification | `submitRentalGapVerification` |
+| GET | `/rental-sessions/{session_id}/gap-verifications` | listRentalGapVerifications | `listRentalGapVerifications` |
+| GET | `/rental-sessions/{session_id}/gap-verifications/{verification_id}` | getRentalGapVerification | `getRentalGapVerification` |
+| POST | `/admin/rental-gap-verifications/{verification_id}/review` | reviewRentalGapVerification | `reviewRentalGapVerification` |
+| POST | `/admin/rental-gap-verifications/{verification_id}/revoke` | revokeRentalGapVerification | `revokeRentalGapVerification` |
+| GET | `/rental-sessions/{session_id}/meter-calculations/{calculation_id}/gaps` | listRentalMeterCalculationGaps | `listRentalMeterCalculationGaps` |
 
 ## 实施前必须验证的语义
 

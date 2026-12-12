@@ -1,0 +1,7 @@
+{
+  "source": "docs/技术开发/database/migrations/036_rental_gap_faults.sql",
+  "source_sha256": "67049ab8c5d64d2e5401e8cd9ff5f51dce0e2a4b414c36bcf775e2c97cb78d69",
+  "migration": "036_rental_gap_faults.sql",
+  "migration_sha256": "67049ab8c5d64d2e5401e8cd9ff5f51dce0e2a4b414c36bcf775e2c97cb78d69",
+  "policy": "036 fault-only gaps, independent prequalification, two immutable history chains; source only, unapplied; never create billable time or physical release"
+}

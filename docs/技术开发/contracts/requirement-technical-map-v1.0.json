@@ -1092,7 +1092,14 @@
         "calculateRentalMeterStatement",
         "getRentalMeterCalculation",
         "listRentalMeterCalculationItems",
-        "decideRentalMeterStatement"
+        "decideRentalMeterStatement",
+        "listRentalGapContexts",
+        "submitRentalGapVerification",
+        "listRentalGapVerifications",
+        "getRentalGapVerification",
+        "reviewRentalGapVerification",
+        "revokeRentalGapVerification",
+        "listRentalMeterCalculationGaps"
       ],
       "tables": [
         "usage_evidence",
@@ -1101,6 +1108,7 @@
         "rental_meter_calculations",
         "rental_meter_calculation_items",
         "rental_meter_decisions",
+        "rental_meter_calculation_gaps",
         "quotes",
         "orders",
         "route_contracts",
@@ -1147,7 +1155,9 @@
         "rental_interval_meter_source_reviews",
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
-        "rental_interval_verification_actions"
+        "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -1518,6 +1528,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -1761,6 +1773,7 @@
         "rental_meter_calculations",
         "rental_meter_calculation_items",
         "rental_meter_decisions",
+        "rental_meter_calculation_gaps",
         "quotes",
         "orders",
         "route_contracts",
@@ -2869,6 +2882,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "devices",
         "device_request_nonces",
         "resources",
@@ -2960,6 +2975,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "payments",
         "refunds",
         "channel_requests",
@@ -3054,7 +3071,9 @@
         "rental_interval_meter_source_reviews",
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
-        "rental_interval_verification_actions"
+        "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions"
       ],
       "technical_documents": [
         "docs/技术开发/12-显卡租赁与可用时间计量.md",
@@ -3109,7 +3128,14 @@
         "calculateRentalMeterStatement",
         "getRentalMeterCalculation",
         "listRentalMeterCalculationItems",
-        "decideRentalMeterStatement"
+        "decideRentalMeterStatement",
+        "listRentalGapContexts",
+        "submitRentalGapVerification",
+        "listRentalGapVerifications",
+        "getRentalGapVerification",
+        "reviewRentalGapVerification",
+        "revokeRentalGapVerification",
+        "listRentalMeterCalculationGaps"
       ],
       "tables": [
         "usage_evidence",
@@ -3118,6 +3144,7 @@
         "rental_meter_calculations",
         "rental_meter_calculation_items",
         "rental_meter_decisions",
+        "rental_meter_calculation_gaps",
         "quotes",
         "orders",
         "route_contracts",
@@ -3145,7 +3172,9 @@
         "rental_interval_meter_source_reviews",
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
-        "rental_interval_verification_actions"
+        "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -3210,6 +3239,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "payments",
         "refunds",
         "channel_requests",
@@ -3314,7 +3345,14 @@
         "calculateRentalMeterStatement",
         "getRentalMeterCalculation",
         "listRentalMeterCalculationItems",
-        "decideRentalMeterStatement"
+        "decideRentalMeterStatement",
+        "listRentalGapContexts",
+        "submitRentalGapVerification",
+        "listRentalGapVerifications",
+        "getRentalGapVerification",
+        "reviewRentalGapVerification",
+        "revokeRentalGapVerification",
+        "listRentalMeterCalculationGaps"
       ],
       "tables": [
         "rental_sessions",
@@ -3341,6 +3379,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "payments",
         "refunds",
         "channel_requests",
@@ -3445,6 +3485,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "devices",
         "device_request_nonces",
         "resources",
@@ -3549,6 +3591,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "quotes",
         "orders",
         "route_contracts",
@@ -3853,6 +3897,8 @@
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
         "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions",
         "idempotency_records",
         "outbox_events",
         "inbox_events",
@@ -3957,7 +4003,8 @@
         "native_usage_verifications",
         "rental_meter_calculations",
         "rental_meter_calculation_items",
-        "rental_meter_decisions"
+        "rental_meter_decisions",
+        "rental_meter_calculation_gaps"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",
@@ -4480,7 +4527,14 @@
         "calculateRentalMeterStatement",
         "getRentalMeterCalculation",
         "listRentalMeterCalculationItems",
-        "decideRentalMeterStatement"
+        "decideRentalMeterStatement",
+        "listRentalGapContexts",
+        "submitRentalGapVerification",
+        "listRentalGapVerifications",
+        "getRentalGapVerification",
+        "reviewRentalGapVerification",
+        "revokeRentalGapVerification",
+        "listRentalMeterCalculationGaps"
       ],
       "tables": [
         "usage_evidence",
@@ -4489,6 +4543,7 @@
         "rental_meter_calculations",
         "rental_meter_calculation_items",
         "rental_meter_decisions",
+        "rental_meter_calculation_gaps",
         "quotes",
         "orders",
         "route_contracts",
@@ -4516,7 +4571,9 @@
         "rental_interval_meter_source_reviews",
         "rental_interval_meter_source_revocations",
         "rental_interval_verifications",
-        "rental_interval_verification_actions"
+        "rental_interval_verification_actions",
+        "rental_gap_verifications",
+        "rental_gap_verification_actions"
       ],
       "technical_documents": [
         "docs/技术开发/13-支付退款账务与渠道结算.md",

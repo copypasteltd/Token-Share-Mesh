@@ -34,6 +34,9 @@ type intervalFixture struct {
 }
 
 func intervalOriginal(t *testing.T, qualifyBefore bool) intervalFixture {
+	return intervalOriginalMethod(t, qualifyBefore, rm.Method)
+}
+func intervalOriginalMethod(t *testing.T, qualifyBefore bool, method string) intervalFixture {
 	t.Helper()
 	requireDB(t)
 	authority := financeTestActor(t, "METER_AUTHORITY", "rental:meter:submit")
@@ -47,7 +50,7 @@ func intervalOriginal(t *testing.T, qualifyBefore bool) intervalFixture {
 	var pins *rentalaccess.Verifier
 	f := newRentalFixtureWithMeter(t, "SETTLED", "SANDBOX", func(c *rental.Config) {
 		ready := c.ReadinessSources[0]
-		source = rm.Source{Profile: rm.SourceProfile, ID: ids.New("metersource"), KeyID: ids.New("meterkey"), Authority: authority.UserID, Reviewer: reviewer.UserID, Evidence: ids.New("meterevidence"), PublicKey: base64.RawURLEncoding.EncodeToString(public), DevicePublicKey: ready.DevicePublicKey, Resource: ready.Resource, PhysicalHash: ready.PhysicalHash, EnvironmentHash: ready.EnvironmentHash, Method: rm.Method, ValidFrom: ready.ValidFrom, ValidUntil: ready.ValidUntil}
+		source = rm.Source{Profile: rm.SourceProfile, ID: ids.New("metersource"), KeyID: ids.New("meterkey"), Authority: authority.UserID, Reviewer: reviewer.UserID, Evidence: ids.New("meterevidence"), PublicKey: base64.RawURLEncoding.EncodeToString(public), DevicePublicKey: ready.DevicePublicKey, Resource: ready.Resource, PhysicalHash: ready.PhysicalHash, EnvironmentHash: ready.EnvironmentHash, Method: method, ValidFrom: ready.ValidFrom, ValidUntil: ready.ValidUntil}
 		raw, _ := json.Marshal(source.ApprovalScope())
 		source.EvidenceHash = av.Digest(raw)
 		c.MeterSources = []rm.Source{source}
